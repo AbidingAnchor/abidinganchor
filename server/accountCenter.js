@@ -98,7 +98,7 @@ export async function handleManageSubscription({ method, headers, body, env, str
       body: {
         canceled: result.canceled,
         message: result.canceled > 0
-          ? 'The monthly Stripe subscription is canceled. It will not renew.'
+          ? 'The monthly Stripe subscription has been canceled effective immediately. Access ends now and there will be no further charges.'
           : 'No active Stripe subscription was found for this email. A Google Play subscription must be canceled in Google Play.',
       },
     }

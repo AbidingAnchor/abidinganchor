@@ -15,6 +15,7 @@ export default function PrivacyDataPage() {
   const { user, profile, signOut } = useAuth()
   const draft = useAccountDraft(user?.id)
   const [deleteText, setDeleteText] = useState('')
+  const [deletePassword, setDeletePassword] = useState('')
   const [playAcknowledged, setPlayAcknowledged] = useState(false)
   const [deleteBusy, setDeleteBusy] = useState(false)
   const [exportBusy, setExportBusy] = useState(false)
@@ -82,7 +83,17 @@ export default function PrivacyDataPage() {
       setDataError(t('settings.pages.typeDeleteConfirm'))
       return
     }
+    if (!deletePassword) {
+      setDataError(t('settings.pages.passwordRejected'))
+      return
+    }
     setDeleteBusy(true)
+    const reauth = await supabase.auth.signInWithPassword({ email: user.email, password: deletePassword })
+    if (reauth.error) {
+      setDeleteBusy(false)
+      setDataError(t('settings.pages.passwordRejected'))
+      return
+    }
     const response = await postServer('/api/account-delete', {
       confirm: 'DELETE',
       playAcknowledged,
@@ -93,6 +104,7 @@ export default function PrivacyDataPage() {
       setDataError(body.error || t('settings.pages.deleteFailed'))
       return
     }
+    setDeletePassword('')
     try {
       await signOut()
     } catch {
@@ -148,6 +160,9 @@ export default function PrivacyDataPage() {
           ) : null}
           <Field label={t('settings.pages.typeDelete')}>
             <input value={deleteText} onChange={(event) => setDeleteText(event.target.value)} autoComplete="off" />
+          </Field>
+          <Field label={t('settings.pages.currentPassword')}>
+            <input type="password" autoComplete="current-password" value={deletePassword} onChange={(event) => setDeletePassword(event.target.value)} />
           </Field>
           <Actions>
             <button type="button" className="sx-btn sx-btn-danger" disabled={deleteBusy} onClick={deleteAccount}>

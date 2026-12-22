@@ -1,6 +1,14 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
+    { "source": "/api/account-delete", "destination": "/api/account?route=delete" },
+    { "source": "/api/account-deletion-request", "destination": "/api/account?route=deletion-request" },
+    { "source": "/api/account-export", "destination": "/api/account?route=export" },
+    { "source": "/api/create-checkout", "destination": "/api/billing?route=create-checkout" },
+    { "source": "/api/manage-subscription", "destination": "/api/billing?route=manage-subscription" },
+    { "source": "/api/sync-entitlement", "destination": "/api/billing?route=sync-entitlement" },
+    { "source": "/api/scripture-search", "destination": "/api/scripture?route=search" },
+    { "source": "/api/study-sync", "destination": "/api/study-studio?route=sync" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
