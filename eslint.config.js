@@ -26,4 +26,12 @@ export default defineConfig([
       'no-unused-vars': ['error', { varsIgnorePattern: '^[A-Z_]' }],
     },
   },
+  {
+    files: ['api/**/*.js', 'netlify/functions/**/*.js', 'server/**/*.js'],
+    languageOptions: { globals: globals.nodeBuiltin },
+  },
+  {
+    files: ['netlify/functions/ai-followup.js'],
+    languageOptions: { sourceType: 'commonjs' },
+  },
 ])

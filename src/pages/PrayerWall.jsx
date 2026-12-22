@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
+import { Flag, HandHeart, Shield, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { SHIMMER_KEYFRAMES } from '../hooks/useNameStyle'
+import { membershipNameStyle } from '../utils/membership'
 import { supabase } from '../lib/supabase'
+import { readOwnProfile } from '../lib/ownProfile'
+import { postServer } from '../utils/serverPost'
 import { userStorageKey } from '../utils/userStorage'
 
 const MODERATOR_ROLES = new Set(['founder', 'admin', 'mod'])
@@ -150,7 +154,7 @@ export default function PrayerWall() {
       if (userIds.length > 0) {
         const { data: profileRows, error: profileError } = await supabase
           .from('profiles')
-          .select('id, username, role, avatar_url, supporter_tier')
+          .select('id, username, role, avatar_url, supporter_tier, name_color, profile_border, legacy_cosmetics, is_founding_member')
           .in('id', userIds)
         if (profileError) throw profileError
         profilesById = (profileRows || []).reduce((acc, row) => {
@@ -167,6 +171,10 @@ export default function PrayerWall() {
               role: profilesById[row.user_id].role || 'user',
               avatar_url: profilesById[row.user_id].avatar_url || null,
               supporter_tier: profilesById[row.user_id].supporter_tier || 'free',
+              name_color: profilesById[row.user_id].name_color || null,
+              profile_border: profilesById[row.user_id].profile_border || 'none',
+              legacy_cosmetics: profilesById[row.user_id].legacy_cosmetics === true,
+              is_founding_member: profilesById[row.user_id].is_founding_member === true,
             }
           : {
               username: t('prayerWall.anonymous'),
@@ -186,7 +194,7 @@ export default function PrayerWall() {
 
   const handleRemovePrayer = async (prayerId) => {
     const currentRole = (profile?.role || '').toLowerCase()
-    if (!MODERATOR_ROLES.has(currentRole)) return
+    if (!profile?.is_admin && !MODERATOR_ROLES.has(currentRole)) return
     if (!prayerId) return
 
     try {
@@ -243,11 +251,10 @@ export default function PrayerWall() {
     
     try {
       setSubmitError('')
-      const { data: statusProfile, error: statusError } = await supabase
-        .from('profiles')
-        .select('is_banned, muted_until')
-        .eq('id', user.id)
-        .maybeSingle()
+      const { data: statusProfile, error: statusError } = await readOwnProfile(user.id, [
+        'is_banned',
+        'muted_until',
+      ])
       if (statusError) throw statusError
 
       const isBanned = Boolean(statusProfile?.is_banned)
@@ -338,10 +345,10 @@ export default function PrayerWall() {
     try {
       setModerating(true)
       setModerationError('')
-      const { error } = await supabase
-        .from('profiles')
-        .update({ muted_until: mutedUntilIso })
-        .eq('id', targetUserId)
+      const { error } = await supabase.rpc('moderate_mute_user', {
+        target: targetUserId,
+        until_at: mutedUntilIso,
+      })
       if (error) throw error
       closeModerationModal()
     } catch (error) {
@@ -358,10 +365,9 @@ export default function PrayerWall() {
     try {
       setModerating(true)
       setModerationError('')
-      const { error } = await supabase
-        .from('profiles')
-        .update({ is_banned: true, banned_at: new Date().toISOString() })
-        .eq('id', targetUserId)
+      const { error } = await supabase.rpc('moderate_ban_user', {
+        target: targetUserId,
+      })
       if (error) throw error
       if (targetUserId === user?.id) {
         await signOut()
@@ -392,37 +398,24 @@ export default function PrayerWall() {
       })
       if (error) throw error
 
-      const webhookUrl = import.meta.env.VITE_DISCORD_WEBHOOK_URL
-      if (webhookUrl) {
-        const reporterName =
-          profile?.username ||
-          profile?.full_name ||
-          user?.user_metadata?.full_name ||
-          user?.email ||
-          t('prayerWall.unknownUser')
-        const reportedUserName =
-          selectedPrayer?.profiles?.username ||
-          t('prayerWall.unknownUser')
-
-        const message = [
-          '🚨 New Report — AbidingAnchor',
-          'Type: Prayer Wall Post',
-          `Reported by: ${reporterName}`,
-          `Reported user: ${reportedUserName}`,
-          `Reason: ${reportReason}`,
-          `Content: ${selectedPrayer.content || ''}`,
-          `Time: ${timestamp}`,
-        ].join('\n')
-
-        try {
-          await fetch(webhookUrl, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ content: message }),
-          })
-        } catch (webhookError) {
-          console.error('Discord webhook error:', webhookError)
-        }
+      const reporterName =
+        profile?.username ||
+        profile?.full_name ||
+        user?.user_metadata?.full_name ||
+        user?.email ||
+        t('prayerWall.unknownUser')
+      const message = [
+        'New report',
+        'Type: Prayer Wall Post',
+        `Reported by: ${reporterName}`,
+        `Reason: ${reportReason}`,
+        `Content: ${String(selectedPrayer.content || '').slice(0, 500)}`,
+        `Time: ${timestamp}`,
+      ].join('\n')
+      try {
+        await postServer('/api/notify', { channel: 'report', text: message })
+      } catch (webhookError) {
+        console.error('Report notice error:', webhookError)
       }
 
       closeReportModal()
@@ -439,20 +432,9 @@ export default function PrayerWall() {
   const getPosterMeta = (prayer) => {
     const roleKey = (prayer?.profiles?.role || 'user').toLowerCase()
     const roleStyle = ROLE_STYLES[roleKey] || ROLE_STYLES.user
-    const supporterTier = prayer?.profiles?.supporter_tier || 'free'
-    
     let nameStyle = { color: roleStyle.nameColor }
-    if (supporterTier === 'lifetime') {
-      nameStyle = {
-        background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
-        backgroundSize: '200%',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        animation: 'shimmer-gold 2s infinite linear',
-      }
-    } else if (supporterTier === 'monthly') {
-      nameStyle = { color: '#93c5fd' }
+    if (prayer?.profiles?.legacy_cosmetics) {
+      nameStyle = membershipNameStyle(prayer.profiles, { fallback: roleStyle.nameColor })
     }
     
     return {
@@ -463,92 +445,64 @@ export default function PrayerWall() {
       badgeStyle: roleStyle.badgeStyle,
       avatarUrl: prayer?.profiles?.avatar_url || null,
       userId: prayer?.user_id || null,
-      supporterTier,
     }
   }
 
-  const canModeratePrayers = MODERATOR_ROLES.has((profile?.role || '').toLowerCase())
-  const canBanUsers = new Set(['founder', 'admin']).has((profile?.role || '').toLowerCase())
+  const canModeratePrayers = Boolean(profile?.is_admin) || MODERATOR_ROLES.has((profile?.role || '').toLowerCase())
+  const canBanUsers = Boolean(profile?.is_admin) || new Set(['founder', 'admin']).has((profile?.role || '').toLowerCase())
 
   return (
-    <div className="w-full pt-4">
+    <div className="sanctuary-wall">
       <style>{SHIMMER_KEYFRAMES}</style>
-      {/* Screen Title */}
-      <div className="mb-4">
-        <p className="text-xs font-semibold uppercase tracking-widest" style={{ color: 'rgba(251, 191, 36, 0.86)' }}>
-          {t('prayerWall.title')}
-        </p>
-      </div>
+      <p className="sanctuary-kicker">{t('prayerWall.title')}</p>
+      <p className="sanctuary-wall-subtitle">{t('prayerWall.subtitle')}</p>
 
-      {/* Subtitle */}
-      <p className="text-white/80 italic text-center mb-6 text-sm">
-        {t('prayerWall.subtitle')}
-      </p>
-
-      {/* Share a Prayer Request Button */}
       <button
+        type="button"
+        className="sanctuary-button sanctuary-button-gold sanctuary-wall-share sanctuary-prayer-add"
         onClick={() => {
           setSubmitError('')
           setShowShareModal(true)
         }}
-        className="w-full mb-6"
-        style={{
-          border: 'none',
-          borderRadius: '999px',
-          padding: '14px 18px',
-          background: 'linear-gradient(135deg, #FBBF24 0%, #D4A843 45%, #B8860B 100%)',
-          color: '#0a1428',
-          fontWeight: 800,
-          boxShadow: '0 0 24px rgba(212, 168, 67, 0.25)',
-        }}
       >
-        🙏 {t('prayerWall.shareRequest')}
+        {t('prayerWall.shareRequest')}
       </button>
 
-      <p className="text-xs font-semibold uppercase tracking-widest mb-3" style={{ color: 'rgba(251, 191, 36, 0.86)' }}>
-        SOMEONE IS PRAYING FOR...
-      </p>
+      <p className="sanctuary-kicker">{t('prayerWall.someoneIsPraying')}</p>
 
       {/* Prayer Cards List */}
       {loading ? (
-        <div className="flex items-center justify-center h-48">
-          <p className="text-gold-accent text-lg">Loading prayers…</p>
-        </div>
+        <p className="sanctuary-prayer-status">{t('prayer.loading')}</p>
       ) : prayers.length > 0 ? (
-        <div className="space-y-4">
+        <div className="sanctuary-wall-list">
           {prayers.map((prayer) => {
             const poster = getPosterMeta(prayer)
             return (
-            <div
-              key={prayer.id}
-              className="home-gold-glass rounded-2xl p-5"
-            >
-              <div className="mb-2 flex items-center justify-between gap-3">
-                <p className="text-gold-accent text-xs font-semibold uppercase tracking-wider">
-                  Someone is praying for…
-                </p>
-                <div className="flex items-center gap-2">
+            <article key={prayer.id} className="sanctuary-wall-card">
+              <div className="sanctuary-wall-card-top">
+                <p className="sanctuary-kicker" style={{ margin: 0 }}>{t('prayerWall.someoneIsPraying')}</p>
+                <div className="sanctuary-wall-tools">
                   <button
                     type="button"
+                    className="sanctuary-icon-button"
                     onClick={() => openReportModal(prayer)}
-                    className="text-xs text-white/60 hover:text-white transition-colors"
-                    aria-label="Report prayer post"
+                    aria-label={t('prayer.report')}
                   >
-                    🚩
+                    <Flag size={16} aria-hidden="true" />
                   </button>
                   {canModeratePrayers ? (
                     <button
                       type="button"
+                      className="sanctuary-icon-button"
                       onClick={() => openModerationModal(prayer)}
-                      className="text-xs text-white/60 hover:text-white transition-colors"
                       aria-label="Moderate user"
                     >
-                      🛡️
+                      <Shield size={16} aria-hidden="true" />
                     </button>
                   ) : null}
                 </div>
               </div>
-              <div className="mb-2 flex items-center gap-2">
+              <div className="sanctuary-wall-person" style={{ marginTop: 0 }}>
                 {poster.badgeLabel ? (
                   <span style={poster.badgeStyle}>
                     {poster.badgeLabel}
@@ -557,86 +511,56 @@ export default function PrayerWall() {
                 <button
                   type="button"
                   onClick={() => poster.userId && navigate(`/profile/${poster.userId}`)}
-                  className="flex items-center gap-2 rounded-lg border border-transparent px-1 py-0.5 transition hover:border-white/10"
-                  style={{ background: 'transparent' }}
+                  className="sanctuary-wall-person"
                   aria-label={`Open ${poster.name}'s profile`}
                 >
                   {poster.avatarUrl ? (
-                    <img
-                      src={poster.avatarUrl}
-                      alt=""
-                      aria-hidden
-                      style={{ width: '24px', height: '24px', borderRadius: '50%', objectFit: 'cover' }}
-                    />
+                    <img src={poster.avatarUrl} alt="" aria-hidden className="sanctuary-wall-avatar" />
                   ) : (
-                    <span
-                      aria-hidden
-                      style={{
-                        width: '24px',
-                        height: '24px',
-                        borderRadius: '50%',
-                        display: 'grid',
-                        placeItems: 'center',
-                        background: 'rgba(212,168,67,0.2)',
-                        color: '#D4A843',
-                        fontSize: '11px',
-                        fontWeight: 700,
-                      }}
-                    >
+                    <span aria-hidden className="sanctuary-wall-avatar-fallback">
                       {(poster.name?.[0] || 'A').toUpperCase()}
                     </span>
                   )}
-                  <p className="text-sm font-semibold" style={{ ...poster.nameStyle, margin: 0 }}>
+                  <p className="sanctuary-wall-name" style={poster.nameStyle}>
                     {poster.name}
                   </p>
                 </button>
               </div>
-              <p className="text-white/85 text-base mb-4 leading-relaxed">
-                {prayer.content}
-              </p>
-              <div className="flex items-center justify-between">
-                <p className="text-white/60 text-sm">
-                  🙏 {prayer.praying_count || 0} {prayer.praying_count === 1 ? 'person is' : 'people are'} praying
+              <p className="sanctuary-wall-body">{prayer.content}</p>
+              <div className="sanctuary-wall-card-foot">
+                <p className="sanctuary-wall-meta">
+                  {t('prayerWall.peopleArePraying', { count: prayer.praying_count || 0 })}
                 </p>
-                <div className="flex items-center gap-3">
+                <div className="sanctuary-wall-tools">
                   {canModeratePrayers ? (
                     <button
                       type="button"
+                      className="sanctuary-icon-button"
                       onClick={() => handleRemovePrayer(prayer.id)}
-                      className="text-xs text-red-300/85 hover:text-red-200 transition-colors"
-                      aria-label="Remove prayer post"
+                      aria-label={t('prayerWall.remove')}
                     >
-                      🗑 Remove
+                      <Trash2 size={16} aria-hidden="true" />
                     </button>
                   ) : null}
                   <button
+                    type="button"
                     onClick={() => handlePraying(prayer.id)}
                     disabled={prayedPrayers.has(prayer.id)}
-                    className={`
-                      px-4 py-2 rounded-full text-sm font-semibold transition-all
-                      ${prayedPrayers.has(prayer.id)
-                        ? 'bg-[#D4A843] text-[#1a0533] cursor-default'
-                        : 'bg-white/5 border border-white/10 text-[#D4A843] hover:bg-white/10 cursor-pointer'
-                      }
-                      ${animatingPrayer === prayer.id ? 'animate-prayer-pulse' : ''}
-                    `}
-                    style={animatingPrayer === prayer.id ? {
-                      animation: 'prayerPulse 0.6s ease-out'
-                    } : {}}
+                    className={prayedPrayers.has(prayer.id) ? 'sanctuary-button sanctuary-button-gold' : 'sanctuary-button'}
+                    style={animatingPrayer === prayer.id ? { animation: 'prayerPulse 0.6s ease-out' } : undefined}
                   >
-                    {prayedPrayers.has(prayer.id) ? '🙏 Praying' : '🙏 I\'m praying too'}
+                    <HandHeart size={15} aria-hidden="true" />
+                    {prayedPrayers.has(prayer.id) ? t('prayer.prayed') : t('prayer.prayForThis')}
                   </button>
                 </div>
               </div>
-            </div>
+            </article>
             )
           })}
         </div>
       ) : (
-        <div className="home-gold-glass p-8 rounded-2xl text-center">
-          <p className="text-white/60 text-sm">
-            {t('prayerWall.empty')}
-          </p>
+        <div className="sanctuary-prayer-card sanctuary-prayer-empty">
+          <p>{t('prayerWall.empty')}</p>
         </div>
       )}
 
@@ -645,13 +569,8 @@ export default function PrayerWall() {
         ? createPortal(
           <>
             <div
+              className="sanctuary-prayer-scrim"
               aria-hidden="true"
-              style={{
-                position: 'fixed',
-                inset: 0,
-                background: 'rgba(0, 0, 0, 0.5)',
-                zIndex: 10050,
-              }}
               onClick={() => {
                 setShowShareModal(false)
                 setNewPrayer('')
@@ -661,26 +580,11 @@ export default function PrayerWall() {
             <div
               role="dialog"
               aria-modal="true"
+              className="sanctuary-prayer-sheet"
               onClick={(e) => e.stopPropagation()}
-              className="glass w-full max-w-md rounded-t-3xl p-6 border-t border-white/10"
-              style={{
-                position: 'fixed',
-                top: '50%',
-                left: '50%',
-                transform: 'translate(-50%, -50%)',
-                zIndex: 10051,
-                width: 'min(90vw, 390px)',
-                maxHeight: '85vh',
-                overflowY: 'auto',
-                background: 'rgba(10, 15, 40, 0.97)',
-              }}
             >
-            <h2 className="text-gold-accent text-lg font-bold mb-2 text-center">
-              Share with the body of Christ 🙏
-            </h2>
-            <p className="text-white/60 text-sm text-center mb-4">
-              What can we pray for you about?
-            </p>
+            <h2>{t('prayerWall.shareRequest')}</h2>
+            <p>{t('prayer.prayerPlaceholder')}</p>
             <textarea
               value={newPrayer}
               onChange={(e) => {
@@ -688,43 +592,30 @@ export default function PrayerWall() {
                   setNewPrayer(e.target.value)
                 }
               }}
-              placeholder="What can we pray for you about?"
-              className="w-full text-base outline-none resize-none min-h-[120px] mb-2"
-              style={{
-                background: 'rgba(255, 255, 255, 0.05)',
-                color: '#ffffff',
-                border: '1px solid rgba(255, 255, 255, 0.2)',
-                borderRadius: '12px',
-                padding: '12px',
-              }}
+              placeholder={t('prayer.prayerPlaceholder')}
             />
-            <div className="flex items-center justify-between mb-4">
-              <p className="text-white/40 text-xs">
-                This will be shared anonymously
-              </p>
-              <p className="text-white/40 text-xs">
-                {newPrayer.length}/{CHARACTER_LIMIT}
-              </p>
-            </div>
+            <p className="sanctuary-prayer-hint">{newPrayer.length}/{CHARACTER_LIMIT}</p>
             <button
+              type="button"
               onClick={handleSubmitPrayer}
               disabled={!newPrayer.trim() || submitting}
-              className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sanctuary-button sanctuary-button-gold"
             >
-              {submitting ? 'Sharing…' : 'Submit Prayer'}
+              {submitting ? t('prayer.praying') : t('prayer.savePrayer')}
             </button>
             {submitError ? (
-              <p className="mt-3 text-xs text-red-300">{submitError}</p>
+              <p className="sanctuary-prayer-error">{submitError}</p>
             ) : null}
             <button
+              type="button"
               onClick={() => {
                 setShowShareModal(false)
                 setNewPrayer('')
                 setSubmitError('')
               }}
-              className="w-full mt-3 text-white/50 text-sm py-2 hover:text-white/70 transition-colors border border-transparent hover:border-white/10 rounded-lg"
+              className="sanctuary-button"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             </div>
           </>,
@@ -750,7 +641,7 @@ export default function PrayerWall() {
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="glass w-full max-w-md rounded-t-3xl p-6 border-t border-white/10"
+              className="sanctuary-prayer-sheet"
               style={{
                 position: 'fixed',
                 left: '50%',
@@ -774,11 +665,8 @@ export default function PrayerWall() {
                   key={reason}
                   type="button"
                   onClick={() => setReportReason(reason)}
-                  className={`w-full text-left rounded-xl px-4 py-3 border transition-colors ${
-                    reportReason === reason
-                      ? 'border-[#D4A843] bg-[#D4A843]/20 text-[#D4A843]'
-                      : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10'
-                  }`}
+                  className="sanctuary-choice"
+                  aria-pressed={reportReason === reason}
                 >
                   {reason}
                 </button>
@@ -791,7 +679,7 @@ export default function PrayerWall() {
               type="button"
               onClick={handleSubmitReport}
               disabled={reportSubmitting || !user?.id}
-              className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sanctuary-button sanctuary-button-gold"
             >
               {reportSubmitting ? 'Submitting…' : 'Submit Report'}
             </button>
@@ -826,7 +714,7 @@ export default function PrayerWall() {
               role="dialog"
               aria-modal="true"
               onClick={(e) => e.stopPropagation()}
-              className="glass w-full max-w-md rounded-t-3xl p-6 border-t border-white/10"
+              className="sanctuary-prayer-sheet"
               style={{
                 position: 'fixed',
                 top: '50%',
@@ -853,11 +741,8 @@ export default function PrayerWall() {
                     key={opt.id}
                     type="button"
                     onClick={() => setMuteDurationId(opt.id)}
-                    className={`w-full text-left rounded-xl px-4 py-3 border transition-colors ${
-                      muteDurationId === opt.id
-                        ? 'border-[#D4A843] bg-[#D4A843]/20 text-[#D4A843]'
-                        : 'border-white/15 bg-white/5 text-white/80 hover:bg-white/10'
-                    }`}
+                    className="sanctuary-choice"
+                    aria-pressed={muteDurationId === opt.id}
                   >
                     {opt.label}
                   </button>
@@ -870,7 +755,7 @@ export default function PrayerWall() {
                 type="button"
                 onClick={handleMuteUser}
                 disabled={moderating}
-                className="btn-primary w-full disabled:opacity-50 disabled:cursor-not-allowed"
+                className="sanctuary-button sanctuary-button-gold"
               >
                 {moderating ? 'Applying…' : 'Mute'}
               </button>
@@ -904,7 +789,7 @@ export default function PrayerWall() {
         <div className="fixed top-24 left-1/2 transform -translate-x-1/2 z-50">
           <div className="glass px-6 py-3 rounded-full border border-[#D4A843]/50 bg-[#D4A843]/20">
             <p className="text-gold-accent text-sm font-semibold">
-              Your prayer has been lifted up 🕊️
+              Your prayer has been lifted up
             </p>
           </div>
         </div>

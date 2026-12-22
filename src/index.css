@@ -91,6 +91,13 @@
   --glass-border: rgba(160, 80, 220, 0.25);
   --glass-bg: rgba(60, 20, 90, 0.65);
   --glass-bg-hover: rgba(72, 28, 105, 0.78);
+  --legacy-surface-bg: rgba(60, 20, 90, 0.65);
+  --legacy-surface-border: rgba(160, 80, 220, 0.25);
+  --legacy-surface-ink: rgba(255, 255, 255, 0.75);
+  --legacy-surface-shadow: 0 4px 28px rgba(40, 10, 70, 0.35);
+  --legacy-surface-hover-bg: rgba(72, 28, 105, 0.78);
+  --legacy-surface-hover-border: rgba(180, 100, 235, 0.35);
+  --legacy-surface-hover-shadow: 0 6px 32px rgba(50, 15, 90, 0.4);
 }
 
 [data-theme="day"] {
@@ -166,6 +173,13 @@
   --guided-prayer-card-border: var(--gold);
   --guided-prayer-player-surface: rgba(253, 246, 227, 0.98);
   --guided-prayer-pill-active-text: var(--text-primary);
+  --legacy-surface-bg: var(--card-parchment);
+  --legacy-surface-border: var(--glass-border);
+  --legacy-surface-ink: var(--card-text);
+  --legacy-surface-shadow: var(--glass-shadow);
+  --legacy-surface-hover-bg: var(--card-parchment-hover);
+  --legacy-surface-hover-border: var(--glass-border-hover);
+  --legacy-surface-hover-shadow: var(--glass-shadow);
 }
 
 
@@ -199,9 +213,20 @@ html,
 body {
   margin: 0;
   padding: 0;
-  /* Fallback behind the app shell — never rely on transparency (Electron / negative z-index layers). */
-  background-color: #0a1a3e;
+  /* Sanctuary page color. A transparent route must not reveal the old navy sky. */
+  background-color: var(--sanctuary-page, #17131c);
   overscroll-behavior: contain;
+}
+
+html[data-theme="day"],
+html[data-theme="day"] body,
+html[data-theme="sunset"],
+html[data-theme="sunset"] body,
+html[data-theme="night"],
+html[data-theme="night"] body,
+html[data-theme="celestial"],
+html[data-theme="celestial"] body {
+  background-color: var(--sanctuary-page);
 }
 
 .safe-top {
@@ -219,16 +244,44 @@ body {
 }
 
 #root {
+  box-sizing: border-box;
   height: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
   overflow-x: hidden;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   max-width: 100vw;
   position: relative;
   z-index: 10;
-  background-color: #0a1a3e;
+  background-color: var(--sanctuary-page, #17131c);
   padding-top: env(safe-area-inset-top, 0px);
   scroll-behavior: smooth;
+}
+
+html.sanctuary-auth-route,
+html.sanctuary-auth-route body {
+  background-color: var(--sanctuary-page, #17131c);
+}
+
+html.sanctuary-auth-route #root {
+  height: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  min-height: var(--auth-vvh, 100dvh);
+  padding-top: 0;
+  background-color: transparent;
+  scroll-behavior: auto;
+  overscroll-behavior-y: none;
+}
+
+.sanctuary-sky {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 100%;
+  min-height: 100dvh;
+  min-height: -webkit-fill-available;
 }
 
 /* Legal wall → onboarding: opacity mount (see Onboarding.jsx) */
@@ -239,8 +292,22 @@ body {
 .content-scroll {
   position: relative;
   z-index: 10;
-  animation: page-fade-in 0.3s ease;
   padding-bottom: max(80px, var(--sab)) !important;
+  background: transparent;
+}
+
+html[data-theme="day"] #root,
+html[data-theme="sunset"] #root,
+html[data-theme="night"] #root,
+html[data-theme="celestial"] #root {
+  background-color: var(--sanctuary-page);
+}
+
+html.sanctuary-auth-route[data-theme] #root,
+html.sanctuary-auth-route .sanctuary-app-content,
+html.sanctuary-auth-route .sanctuary-frame,
+html.sanctuary-auth-route .sanctuary-stage {
+  background-color: transparent;
   background: transparent;
 }
 
@@ -260,7 +327,7 @@ body {
 }
 
 /* Home: dark glass panels (same in every time-of-day theme) */
-.home-gold-glass {
+.home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(15, 20, 45, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -276,9 +343,9 @@ body {
 }
 
 /* Day theme: warm white glass panels */
-.theme-day .home-gold-glass,
-.theme-morning .home-gold-glass,
-.theme-afternoon .home-gold-glass {
+.theme-day .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(237, 224, 196, 0.95);
   color: #1A1A2E;
   --text-primary: #1A1A2E;
@@ -299,9 +366,9 @@ body {
 }
 
 /* Home Daily Encounter — premium navy glass (overrides theme parchment/plum on .home-gold-glass) */
-.theme-day .home-gold-glass.daily-encounter-card-premium,
-.theme-morning .home-gold-glass.daily-encounter-card-premium,
-.theme-afternoon .home-gold-glass.daily-encounter-card-premium {
+.theme-day .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(237, 224, 196, 0.95) !important;
   border: 1px solid rgba(180, 130, 50, 0.25) !important;
   box-shadow:
@@ -394,9 +461,9 @@ body {
   color: #1A1A2E !important;
 }
 
-.theme-day .home-gold-glass.daily-encounter-card-premium:hover,
-.theme-morning .home-gold-glass.daily-encounter-card-premium:hover,
-.theme-afternoon .home-gold-glass.daily-encounter-card-premium:hover {
+.theme-day .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .home-gold-glass.daily-encounter-card-premium:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(230, 215, 185, 0.98) !important;
   border-color: rgba(212, 168, 67, 0.45) !important;
 }
@@ -953,7 +1020,7 @@ input[type="time"] {
   from { opacity: 0; }
   to { opacity: 1; }
 }
-.app-card {
+.app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(15, 20, 45, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -971,26 +1038,26 @@ input[type="time"] {
   --streak-text: var(--card-parchment-ink);
 }
 
-.app-card .app-input {
+.app-card .app-input:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(212, 168, 67, 0.35);
   color: rgba(255, 255, 255, 0.95);
 }
 
-.app-card .app-input::placeholder {
+.app-card .app-input:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *))::placeholder {
   color: rgba(255, 255, 255, 0.45);
 }
 
 /* Tailwind `text-white` on parchment surfaces — use ink for contrast */
-.app-card.text-white,
+.app-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 .glass.text-white,
-.glass-panel.text-white,
-.glass-card.text-white {
+.glass-panel.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.glass-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: var(--card-parchment-ink) !important;
 }
 
 /* Literal blur() — some engines mishandle var() inside filter/backdrop-filter */
-.glass-panel {
+.glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(15, 20, 45, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1007,7 +1074,7 @@ input[type="time"] {
   --streak-text: var(--card-parchment-ink);
 }
 
-.glass-panel:hover {
+.glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(22, 28, 58, 0.95);
   border-color: rgba(212, 168, 67, 0.42);
 }
@@ -1856,14 +1923,14 @@ body {
   --label-text: rgba(255, 255, 255, 0.72);
   --streak-text: var(--card-parchment-ink);
 }
-.glass-strong {
+.glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(15, 20, 45, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
 }
 
 /* Compact gold pills (not full-width cards) */
-.glass[class*="rounded-full"] {
+.glass[class*="rounded-full"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(212, 168, 67, 0.18);
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
@@ -1871,7 +1938,7 @@ body {
   color: rgba(255, 255, 255, 0.95);
 }
 
-.glass-card {
+.glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(15, 20, 45, 0.9);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -1887,7 +1954,7 @@ body {
   --streak-text: var(--card-parchment-ink);
 }
 
-.glass-card:hover {
+.glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(22, 28, 58, 0.95);
   border-color: rgba(212, 168, 67, 0.42);
 }
@@ -2071,24 +2138,24 @@ body {
 }
 
 /* ── DAY SKY (morning / afternoon): parchment glass cards only — night & sunset unchanged ── */
-.theme-day .glass-panel,
-.theme-morning .glass-panel,
-.theme-afternoon .glass-panel,
-.theme-day .glass-card,
-.theme-morning .glass-card,
-.theme-afternoon .glass-card,
-.theme-day .glass:not(.glass-nav-bar):not(.glass-scrim),
-.theme-morning .glass:not(.glass-nav-bar):not(.glass-scrim),
-.theme-afternoon .glass:not(.glass-nav-bar):not(.glass-scrim),
-.theme-day .app-card,
-.theme-morning .app-card,
-.theme-afternoon .app-card,
-.theme-day .home-gold-glass,
-.theme-morning .home-gold-glass,
-.theme-afternoon .home-gold-glass,
-.theme-day .glass-strong,
-.theme-morning .glass-strong,
-.theme-afternoon .glass-strong,
+.theme-day .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 .theme-day .stat-card,
 .theme-morning .stat-card,
 .theme-afternoon .stat-card,
@@ -2120,21 +2187,21 @@ body {
   --card-parchment-ink-muted: rgba(42, 31, 14, 0.65);
 }
 
-.theme-day .glass-panel:hover,
-.theme-morning .glass-panel:hover,
-.theme-afternoon .glass-panel:hover,
-.theme-day .glass-card:hover,
-.theme-morning .glass-card:hover,
-.theme-afternoon .glass-card:hover,
-.theme-day .glass-strong:hover,
-.theme-morning .glass-strong:hover,
-.theme-afternoon .glass-strong:hover,
-.theme-day .app-card:hover,
-.theme-morning .app-card:hover,
-.theme-afternoon .app-card:hover,
-.theme-day .home-gold-glass:hover,
-.theme-morning .home-gold-glass:hover,
-.theme-afternoon .home-gold-glass:hover,
+.theme-day .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-day .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-day .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-day .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-day .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-morning .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+.theme-afternoon .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 .theme-day .home-tool-tile:hover,
 .theme-morning .home-tool-tile:hover,
 .theme-afternoon .home-tool-tile:hover {
@@ -2142,21 +2209,21 @@ body {
   border-color: rgba(212, 168, 67, 0.55) !important;
 }
 
-.theme-day .glass-panel *,
-.theme-morning .glass-panel *,
-.theme-afternoon .glass-panel *,
-.theme-day .glass-card *,
-.theme-morning .glass-card *,
-.theme-afternoon .glass-card *,
-.theme-day .glass:not(.glass-nav-bar):not(.glass-scrim) *,
-.theme-morning .glass:not(.glass-nav-bar):not(.glass-scrim) *,
-.theme-afternoon .glass:not(.glass-nav-bar):not(.glass-scrim) *,
-.theme-day .app-card *,
-.theme-morning .app-card *,
-.theme-afternoon .app-card *,
-.theme-day .home-gold-glass *,
-.theme-morning .home-gold-glass *,
-.theme-afternoon .home-gold-glass *,
+.theme-day .glass-panel *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass-panel *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass-panel *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .glass-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .glass:not(.glass-nav-bar):not(.glass-scrim) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .glass:not(.glass-nav-bar):not(.glass-scrim) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .glass:not(.glass-nav-bar):not(.glass-scrim) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .app-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .app-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .app-card *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-day .home-gold-glass *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 .theme-day .home-tool-tile *,
 .theme-morning .home-tool-tile *,
 .theme-afternoon .home-tool-tile * {
@@ -2164,9 +2231,9 @@ body {
   --text-secondary: rgba(42, 31, 14, 0.65);
 }
 
-.theme-day .home-gold-glass.daily-encounter-card-premium *,
-.theme-morning .home-gold-glass.daily-encounter-card-premium *,
-.theme-afternoon .home-gold-glass.daily-encounter-card-premium * {
+.theme-day .home-gold-glass.daily-encounter-card-premium *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass.daily-encounter-card-premium *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass.daily-encounter-card-premium *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   --text-primary: #1A1A2E;
   --text-secondary: #4A4A6A;
 }
@@ -2188,22 +2255,29 @@ body.theme-evening {
   --heading-text: #ffffff;
   --card-bg: rgba(60, 20, 90, 0.65);
   --glass-border: rgba(160, 80, 220, 0.25);
+  --legacy-surface-bg: rgba(60, 20, 90, 0.65);
+  --legacy-surface-border: rgba(160, 80, 220, 0.25);
+  --legacy-surface-ink: rgba(255, 255, 255, 0.75);
+  --legacy-surface-shadow: 0 4px 28px rgba(40, 10, 70, 0.35);
+  --legacy-surface-hover-bg: rgba(72, 28, 105, 0.78);
+  --legacy-surface-hover-border: rgba(180, 100, 235, 0.35);
+  --legacy-surface-hover-shadow: 0 6px 32px rgba(50, 15, 90, 0.4);
 }
 
 /* Shared list: surfaces that should read as “evening cards” app-wide */
-body.theme-evening .glass-card,
+body.theme-evening .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-evening .stat-card,
 body.theme-evening .tool-card,
 body.theme-evening .home-hero,
 body.theme-evening .streak-card,
-body.theme-evening .glass-panel,
-body.theme-evening .home-gold-glass,
+body.theme-evening .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-evening .home-tool-tile,
-body.theme-evening .app-card,
-body.theme-evening [class*="-card"]:not([class*="rounded-full"]),
-body.theme-evening [class*="card-"],
-body.theme-evening .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]),
-body.theme-evening .glass-strong,
+body.theme-evening .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-evening .settings-theme-panel,
 body.theme-evening .fellowship-landing-card,
 body.theme-evening .home-tools-grid > a,
@@ -2216,19 +2290,19 @@ body.theme-evening .prayer-list-card,
 body.theme-evening .testimony-input-section,
 body.theme-evening .testimony-empty-card,
 body.theme-evening .testimony-list-stack,
-[data-theme="sunset"] .glass-card,
+[data-theme="sunset"] .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="sunset"] .stat-card,
 [data-theme="sunset"] .tool-card,
 [data-theme="sunset"] .home-hero,
 [data-theme="sunset"] .streak-card,
-[data-theme="sunset"] .glass-panel,
-[data-theme="sunset"] .home-gold-glass,
+[data-theme="sunset"] .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="sunset"] .home-tool-tile,
-[data-theme="sunset"] .app-card,
-[data-theme="sunset"] [class*="-card"]:not([class*="rounded-full"]),
-[data-theme="sunset"] [class*="card-"],
-[data-theme="sunset"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]),
-[data-theme="sunset"] .glass-strong,
+[data-theme="sunset"] .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="sunset"] .settings-theme-panel,
 [data-theme="sunset"] .fellowship-landing-card,
 [data-theme="sunset"] .home-tools-grid > a,
@@ -2241,12 +2315,12 @@ body.theme-evening .testimony-list-stack,
 [data-theme="sunset"] .testimony-input-section,
 [data-theme="sunset"] .testimony-empty-card,
 [data-theme="sunset"] .testimony-list-stack {
-  background: rgba(60, 20, 90, 0.65) !important;
-  border: 1px solid rgba(160, 80, 220, 0.25) !important;
+  background: var(--legacy-surface-bg) !important;
+  border: 1px solid var(--legacy-surface-border) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  box-shadow: 0 4px 28px rgba(40, 10, 70, 0.35) !important;
-  color: rgba(255, 255, 255, 0.75) !important;
+  box-shadow: var(--legacy-surface-shadow) !important;
+  color: var(--legacy-surface-ink) !important;
   --text-primary: #ffffff;
   --text-secondary: rgba(255, 255, 255, 0.75);
   --verse-text: rgba(255, 255, 255, 0.92);
@@ -2257,19 +2331,19 @@ body.theme-evening .testimony-list-stack,
   --card-parchment-ink-muted: rgba(255, 255, 255, 0.75);
 }
 
-body.theme-evening .glass-card:hover,
+body.theme-evening .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-evening .stat-card:hover,
 body.theme-evening .tool-card:hover,
 body.theme-evening .home-hero:hover,
 body.theme-evening .streak-card:hover,
-body.theme-evening .glass-panel:hover,
-body.theme-evening .home-gold-glass:hover,
+body.theme-evening .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-evening .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-evening .home-tool-tile:hover,
-body.theme-evening .app-card:hover,
-body.theme-evening [class*="-card"]:not([class*="rounded-full"]):hover,
-body.theme-evening [class*="card-"]:hover,
-body.theme-evening .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):hover,
-body.theme-evening .glass-strong:hover,
+body.theme-evening .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-evening [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-evening [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-evening .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-evening .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-evening .settings-theme-panel:hover,
 body.theme-evening .fellowship-landing-card:hover,
 body.theme-evening .home-tools-grid > a:hover,
@@ -2281,19 +2355,19 @@ body.theme-evening .prayer-for-today-card:hover,
 body.theme-evening .prayer-list-card:hover,
 body.theme-evening .testimony-input-section:hover,
 body.theme-evening .testimony-empty-card:hover,
-[data-theme="sunset"] .glass-card:hover,
+[data-theme="sunset"] .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 [data-theme="sunset"] .stat-card:hover,
 [data-theme="sunset"] .tool-card:hover,
 [data-theme="sunset"] .home-hero:hover,
 [data-theme="sunset"] .streak-card:hover,
-[data-theme="sunset"] .glass-panel:hover,
-[data-theme="sunset"] .home-gold-glass:hover,
+[data-theme="sunset"] .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 [data-theme="sunset"] .home-tool-tile:hover,
-[data-theme="sunset"] .app-card:hover,
-[data-theme="sunset"] [class*="-card"]:not([class*="rounded-full"]):hover,
-[data-theme="sunset"] [class*="card-"]:hover,
-[data-theme="sunset"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):hover,
-[data-theme="sunset"] .glass-strong:hover,
+[data-theme="sunset"] .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 [data-theme="sunset"] .settings-theme-panel:hover,
 [data-theme="sunset"] .fellowship-landing-card:hover,
 [data-theme="sunset"] .home-tools-grid > a:hover,
@@ -2305,16 +2379,16 @@ body.theme-evening .testimony-empty-card:hover,
 [data-theme="sunset"] .prayer-list-card:hover,
 [data-theme="sunset"] .testimony-input-section:hover,
 [data-theme="sunset"] .testimony-empty-card:hover {
-  background: rgba(72, 28, 105, 0.78) !important;
-  border-color: rgba(180, 100, 235, 0.35) !important;
-  box-shadow: 0 6px 32px rgba(50, 15, 90, 0.4) !important;
+  background: var(--legacy-surface-hover-bg) !important;
+  border-color: var(--legacy-surface-hover-border) !important;
+  box-shadow: var(--legacy-surface-hover-shadow) !important;
 }
 
 /* Headings on evening cards */
-body.theme-evening .glass-card :where(h1, h2, h3, h4),
-body.theme-evening .glass-panel :where(h1, h2, h3, h4),
-body.theme-evening .home-gold-glass :where(h1, h2, h3, h4),
-body.theme-evening .app-card :where(h1, h2, h3, h4),
+body.theme-evening .glass-card :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .glass-panel :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .home-gold-glass :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-evening .app-card :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-evening .settings-theme-panel :where(h1, h2, h3, h4),
 body.theme-evening .fellowship-landing-card :where(h1, h2, h3, h4),
 body.theme-evening .search-book-card :where(h1, h2, h3, h4),
@@ -2322,10 +2396,10 @@ body.theme-evening .prayer-empty-card :where(h1, h2, h3, h4),
 body.theme-evening .prayer-for-today-card :where(h1, h2, h3, h4),
 body.theme-evening .testimony-input-section :where(h1, h2, h3, h4),
 body.theme-evening .testimony-empty-card :where(h1, h2, h3, h4),
-[data-theme="sunset"] .glass-card :where(h1, h2, h3, h4),
-[data-theme="sunset"] .glass-panel :where(h1, h2, h3, h4),
-[data-theme="sunset"] .home-gold-glass :where(h1, h2, h3, h4),
-[data-theme="sunset"] .app-card :where(h1, h2, h3, h4),
+[data-theme="sunset"] .glass-card :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .glass-panel :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .home-gold-glass :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .app-card :where(h1, h2, h3, h4):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="sunset"] .settings-theme-panel :where(h1, h2, h3, h4),
 [data-theme="sunset"] .fellowship-landing-card :where(h1, h2, h3, h4),
 [data-theme="sunset"] .search-book-card :where(h1, h2, h3, h4),
@@ -2347,10 +2421,18 @@ body.theme-evening .settings-section-label,
 }
 
 /* ── NIGHT: deep dark glassy cards (data-theme=night + body.theme-night only — not sunset, not day) */
-html[data-theme="night"] {
+html[data-theme="night"],
+body.theme-night {
   --section-title: rgba(150, 170, 255, 0.8);
   --label-text: rgba(255, 255, 255, 0.9);
   --text-section-rail: rgba(150, 170, 255, 0.8);
+  --legacy-surface-bg: rgba(10, 15, 40, 0.7);
+  --legacy-surface-border: rgba(100, 120, 255, 0.15);
+  --legacy-surface-ink: rgba(255, 255, 255, 0.9);
+  --legacy-surface-shadow: 0 4px 24px rgba(0, 4, 30, 0.45);
+  --legacy-surface-hover-bg: rgba(16, 22, 55, 0.82);
+  --legacy-surface-hover-border: rgba(120, 140, 255, 0.28);
+  --legacy-surface-hover-shadow: 0 6px 32px rgba(0, 8, 40, 0.55);
 }
 
 html[data-theme="night"] .text-section-header,
@@ -2366,19 +2448,19 @@ body.theme-night .testimony-section-h2 {
 }
 
 /* Shared “night card” treatment (mirrors evening coverage; different chrome) */
-html[data-theme="night"] .glass-card,
+html[data-theme="night"] .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 html[data-theme="night"] .stat-card,
 html[data-theme="night"] .tool-card,
 html[data-theme="night"] .home-hero,
 html[data-theme="night"] .streak-card,
-html[data-theme="night"] .glass-panel,
-html[data-theme="night"] .home-gold-glass,
+html[data-theme="night"] .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 html[data-theme="night"] .home-tool-tile,
-html[data-theme="night"] .app-card,
-html[data-theme="night"] [class*="-card"]:not([class*="rounded-full"]),
-html[data-theme="night"] [class*="card-"],
-html[data-theme="night"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]),
-html[data-theme="night"] .glass-strong,
+html[data-theme="night"] .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 html[data-theme="night"] .settings-theme-panel,
 html[data-theme="night"] .fellowship-landing-card,
 html[data-theme="night"] .home-tools-grid > a,
@@ -2390,19 +2472,19 @@ html[data-theme="night"] .prayer-for-today-card,
 html[data-theme="night"] .prayer-list-card,
 html[data-theme="night"] .testimony-input-section,
 html[data-theme="night"] .testimony-empty-card,
-body.theme-night .glass-card,
+body.theme-night .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-night .stat-card,
 body.theme-night .tool-card,
 body.theme-night .home-hero,
 body.theme-night .streak-card,
-body.theme-night .glass-panel,
-body.theme-night .home-gold-glass,
+body.theme-night .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-night .home-tool-tile,
-body.theme-night .app-card,
-body.theme-night [class*="-card"]:not([class*="rounded-full"]),
-body.theme-night [class*="card-"],
-body.theme-night .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]),
-body.theme-night .glass-strong,
+body.theme-night .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-night .settings-theme-panel,
 body.theme-night .fellowship-landing-card,
 body.theme-night .home-tools-grid > a,
@@ -2414,27 +2496,27 @@ body.theme-night .prayer-for-today-card,
 body.theme-night .prayer-list-card,
 body.theme-night .testimony-input-section,
 body.theme-night .testimony-empty-card {
-  background: rgba(10, 15, 40, 0.7) !important;
-  border: 1px solid rgba(100, 120, 255, 0.15) !important;
+  background: var(--legacy-surface-bg) !important;
+  border: 1px solid var(--legacy-surface-border) !important;
   backdrop-filter: blur(16px) !important;
   -webkit-backdrop-filter: blur(16px) !important;
-  box-shadow: 0 4px 24px rgba(0, 4, 30, 0.45) !important;
-  color: rgba(255, 255, 255, 0.9) !important;
+  box-shadow: var(--legacy-surface-shadow) !important;
+  color: var(--legacy-surface-ink) !important;
 }
 
-html[data-theme="night"] .glass-card:hover,
+html[data-theme="night"] .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 html[data-theme="night"] .stat-card:hover,
 html[data-theme="night"] .tool-card:hover,
 html[data-theme="night"] .home-hero:hover,
 html[data-theme="night"] .streak-card:hover,
-html[data-theme="night"] .glass-panel:hover,
-html[data-theme="night"] .home-gold-glass:hover,
+html[data-theme="night"] .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+html[data-theme="night"] .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 html[data-theme="night"] .home-tool-tile:hover,
-html[data-theme="night"] .app-card:hover,
-html[data-theme="night"] [class*="-card"]:not([class*="rounded-full"]):hover,
-html[data-theme="night"] [class*="card-"]:hover,
-html[data-theme="night"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):hover,
-html[data-theme="night"] .glass-strong:hover,
+html[data-theme="night"] .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+html[data-theme="night"] [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+html[data-theme="night"] [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+html[data-theme="night"] .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+html[data-theme="night"] .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 html[data-theme="night"] .settings-theme-panel:hover,
 html[data-theme="night"] .fellowship-landing-card:hover,
 html[data-theme="night"] .home-tools-grid > a:hover,
@@ -2446,19 +2528,19 @@ html[data-theme="night"] .prayer-for-today-card:hover,
 html[data-theme="night"] .prayer-list-card:hover,
 html[data-theme="night"] .testimony-input-section:hover,
 html[data-theme="night"] .testimony-empty-card:hover,
-body.theme-night .glass-card:hover,
+body.theme-night .glass-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-night .stat-card:hover,
 body.theme-night .tool-card:hover,
 body.theme-night .home-hero:hover,
 body.theme-night .streak-card:hover,
-body.theme-night .glass-panel:hover,
-body.theme-night .home-gold-glass:hover,
+body.theme-night .glass-panel:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-night .home-gold-glass:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-night .home-tool-tile:hover,
-body.theme-night .app-card:hover,
-body.theme-night [class*="-card"]:not([class*="rounded-full"]):hover,
-body.theme-night [class*="card-"]:hover,
-body.theme-night .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):hover,
-body.theme-night .glass-strong:hover,
+body.theme-night .app-card:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-night [class*="-card"]:not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-night [class*="card-"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-night .glass:not(.glass-nav-bar):not(.glass-scrim):not([class*="rounded-full"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-night .glass-strong:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
 body.theme-night .settings-theme-panel:hover,
 body.theme-night .fellowship-landing-card:hover,
 body.theme-night .home-tools-grid > a:hover,
@@ -2470,9 +2552,9 @@ body.theme-night .prayer-for-today-card:hover,
 body.theme-night .prayer-list-card:hover,
 body.theme-night .testimony-input-section:hover,
 body.theme-night .testimony-empty-card:hover {
-  background: rgba(16, 22, 55, 0.82) !important;
-  border-color: rgba(120, 140, 255, 0.28) !important;
-  box-shadow: 0 6px 32px rgba(0, 8, 40, 0.55) !important;
+  background: var(--legacy-surface-hover-bg) !important;
+  border-color: var(--legacy-surface-hover-border) !important;
+  box-shadow: var(--legacy-surface-hover-shadow) !important;
 }
 
 /* Night: Home — tools copy + supporter card (override evening-only gold) */
@@ -2569,12 +2651,12 @@ body.theme-night .testimony-input-section .testimony-textarea-day {
   background: rgba(5, 10, 32, 0.55) !important;
   border: 1px solid rgba(100, 120, 255, 0.2) !important;
 }
-html[data-theme="night"] .testimony-wall-shell .app-card p,
-html[data-theme="night"] .testimony-wall-shell .app-card span,
+html[data-theme="night"] .testimony-wall-shell .app-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+html[data-theme="night"] .testimony-wall-shell .app-card span:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 html[data-theme="night"] .testimony-empty-card p,
 html[data-theme="night"] .testimony-empty-card,
-body.theme-night .testimony-wall-shell .app-card p,
-body.theme-night .testimony-wall-shell .app-card span,
+body.theme-night .testimony-wall-shell .app-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-night .testimony-wall-shell .app-card span:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-night .testimony-empty-card p,
 body.theme-night .testimony-empty-card {
   color: #ffffff !important;
@@ -2798,8 +2880,8 @@ body.theme-evening a[style*="background:#D4A843"],
 }
 
 /* Warm white default on card chrome; inline/accent colors on copy stay intact */
-body.theme-evening .home-gold-glass .daily-encounter-action-btn,
-[data-theme="sunset"] .home-gold-glass .daily-encounter-action-btn {
+body.theme-evening .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="sunset"] .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(10px) !important;
@@ -2807,8 +2889,8 @@ body.theme-evening .home-gold-glass .daily-encounter-action-btn,
   color: #d4a843 !important;
 }
 
-body.theme-evening .home-gold-glass .daily-encounter-action-btn:hover,
-[data-theme="sunset"] .home-gold-glass .daily-encounter-action-btn:hover {
+body.theme-evening .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+[data-theme="sunset"] .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(212, 168, 67, 0.12) !important;
   border-color: rgba(212, 168, 67, 0.5) !important;
 }
@@ -2844,8 +2926,6 @@ body.theme-evening .supporter-page-content .supporter-page-title,
 [data-theme="sunset"] .supporter-page-content .supporter-page-title,
 body.theme-evening .supporter-page-content .supporter-page-lead,
 [data-theme="sunset"] .supporter-page-content .supporter-page-lead,
-body.theme-evening .supporter-bmac-hint,
-[data-theme="sunset"] .supporter-bmac-hint,
 body.theme-evening .supporter-mission-quote,
 body.theme-evening .supporter-mission-sig,
 body.theme-evening .supporter-verse-body,
@@ -2979,7 +3059,7 @@ body.theme-evening .supporter-btn-monthly,
   box-shadow: 0 4px 20px rgba(20, 5, 50, 0.45) !important;
 }
 
-/* Support the Ministry — night: hero, mission, verse, or/BMAC, ministry + roadmap + note (#fff / 0.75) */
+/* Support the Ministry — night: hero, mission, verse, ministry + roadmap + note (#fff / 0.75) */
 html[data-theme="night"] .supporter-page-content .supporter-hero-icon,
 html[data-theme="night"] .supporter-page-content .supporter-page-title,
 html[data-theme="night"] .supporter-ministry-section h2,
@@ -3009,9 +3089,7 @@ body.theme-night .supporter-page-content .supporter-verse-ref {
   -webkit-text-fill-color: rgba(255, 255, 255, 0.75) !important;
 }
 html[data-theme="night"] .supporter-page-content .supporter-or,
-html[data-theme="night"] .supporter-page-content .supporter-bmac-hint,
-body.theme-night .supporter-page-content .supporter-or,
-body.theme-night .supporter-page-content .supporter-bmac-hint {
+body.theme-night .supporter-page-content .supporter-or {
   color: rgba(255, 255, 255, 0.75) !important;
   -webkit-text-fill-color: rgba(255, 255, 255, 0.75) !important;
 }
@@ -3275,11 +3353,11 @@ body.theme-evening .notifications-settings-row-chevron,
 }
 
 /* Force nav text visible in all themes */
-[data-theme="day"] nav span {
+[data-theme="day"] nav span:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: var(--nav-text) !important;
 }
 
-[data-theme="day"] nav button[style*="isActive"] span,
+[data-theme="day"] nav button[style*="isActive"] span:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] .active-nav-link span {
   color: var(--nav-text-active) !important;
 }
@@ -3298,25 +3376,25 @@ body.theme-evening .notifications-settings-row-chevron,
 [data-theme="day"] .modal,
 [data-theme="day"] .bottom-sheet,
 [data-theme="day"] .drawer,
-[data-theme="day"] [class*="card"],
-[data-theme="day"] [class*="Card"],
-[data-theme="day"] [class*="modal"],
-[data-theme="day"] [class*="Modal"],
-[data-theme="day"] [class*="sheet"],
-[data-theme="day"] [class*="Sheet"],
-[data-theme="day"] [class*="panel"],
-[data-theme="day"] [class*="Panel"],
-[data-theme="day"] [class*="container"],
-[data-theme="day"] [class*="Container"],
-[data-theme="day"] [class*="box"],
-[data-theme="day"] [class*="Box"],
-[data-theme="day"] [class*="menu"],
-[data-theme="day"] [class*="Menu"] {
-  background: #F0E8D4 !important;
-  color: #1A1A1A !important;
-  border: 1px solid rgba(212, 168, 67, 0.3) !important;
+[data-theme="day"] [class*="card"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Card"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="modal"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Modal"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="sheet"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Sheet"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="panel"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Panel"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="container"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Container"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="box"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Box"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="menu"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Menu"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
+  background: var(--legacy-surface-bg) !important;
+  color: var(--legacy-surface-ink) !important;
+  border: 1px solid var(--legacy-surface-border) !important;
   backdrop-filter: blur(12px) !important;
-  box-shadow: 0 4px 24px rgba(212, 168, 67, 0.12) !important;
+  box-shadow: var(--legacy-surface-shadow) !important;
 }
 
 /* Bible reader: verse panel uses theme variables (cream on .theme-day*) */
@@ -3413,8 +3491,8 @@ body.theme-evening .notifications-settings-row-chevron,
 .theme-morning .daily-encounter-verse,
 .theme-afternoon .daily-encounter-verse,
 body .theme-day .daily-encounter-verse,
-[class*="theme-day"] .daily-encounter-verse,
-[class*="theme-morning"] .daily-encounter-verse {
+[class*="theme-day"] .daily-encounter-verse:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[class*="theme-morning"] .daily-encounter-verse:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
   -webkit-text-fill-color: #1A1A1A !important;
 }
@@ -3426,9 +3504,9 @@ body .theme-day .daily-encounter-verse,
   -webkit-text-fill-color: #1A1A1A !important;
 }
 
-.theme-day .home-gold-glass p,
-.theme-morning .home-gold-glass p,
-.theme-afternoon .home-gold-glass p {
+.theme-day .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-morning .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+.theme-afternoon .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
   -webkit-text-fill-color: #1A1A1A !important;
 }

@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { Pause, Play, Repeat, SkipBack, SkipForward, Volume1, Volume2 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { WORSHIP_TRACKS } from '../data/worshipTracks'
+import '../styles/sanctuary-tools.css'
+import { INITIAL_WORSHIP_FILE, WORSHIP_CATEGORIES, WORSHIP_TRACKS } from '../data/worshipTracks'
 import { getActiveStorageUserId, userStorageKey } from '../utils/userStorage'
 
-export const INITIAL_AUDIO_URL = '/music/soaking-worship.mp3'
+export const INITIAL_AUDIO_URL = INITIAL_WORSHIP_FILE
 const DEFAULT_WORSHIP_VOLUME = 0.7
 
 function worshipVolumeStorageKey() {
@@ -43,7 +45,7 @@ export function readStoredVolume() {
 
 function formatAudioError(audio) {
   const err = audio?.error
-  if (!err) return 'Could not load or play this track. Check that the file exists under public/music/.'
+  if (!err) return 'Could not load this track. The stream may be unavailable.'
   const codes = {
     1: 'Playback aborted',
     2: 'Network error',
@@ -68,6 +70,7 @@ let worshipState = {
   isPlaying: false,
   isLoading: false,
   audioError: null,
+  repeatMode: 'all',
 }
 
 const listeners = new Set()
@@ -108,6 +111,40 @@ export function useWorshipPlaybackState() {
   return state
 }
 
+const TRACK_FADE_OUT_MS = 560
+const TRACK_FADE_IN_MS = 840
+let outputFade = 0
+let loadGeneration = 0
+
+function cancelOutputFade() {
+  outputFade += 1
+}
+
+function fadeOutput(to, ms) {
+  const audio = globalAudio
+  const token = ++outputFade
+  const from = audio.volume
+  const start = performance.now()
+  return new Promise((resolve) => {
+    const step = (now) => {
+      if (token !== outputFade) {
+        resolve(false)
+        return
+      }
+      const target = to === 'user' ? worshipState.volume : to
+      const t = Math.min(1, (now - start) / ms)
+      const eased = t * t * (3 - 2 * t)
+      audio.volume = from + (target - from) * eased
+      if (t < 1) requestAnimationFrame(step)
+      else {
+        audio.volume = to === 'user' ? worshipState.volume : to
+        resolve(true)
+      }
+    }
+    requestAnimationFrame(step)
+  })
+}
+
 function applySrc(url) {
   const audio = globalAudio
   audio.pause()
@@ -126,19 +163,16 @@ function ensureInitialSrc() {
   }
 }
 
-function pathnameFromAudioSrc(audio) {
-  const u = audio.currentSrc || audio.src
-  if (!u) return null
-  try {
-    return new URL(u, window.location.href).pathname
-  } catch {
-    return null
-  }
-}
-
-function indexForTrackPathname(pathname) {
-  if (!pathname) return null
-  const idx = WORSHIP_TRACKS.findIndex((t) => t.file === pathname)
+function indexForAudioSource(audio) {
+  const src = audio?.currentSrc || audio?.src
+  if (!src) return null
+  const idx = WORSHIP_TRACKS.findIndex((track) => {
+    try {
+      return new URL(track.file, window.location.href).href === src
+    } catch {
+      return src.includes(track.file)
+    }
+  })
   return idx >= 0 ? idx : null
 }
 
@@ -192,24 +226,15 @@ function ensureAudioListeners() {
   })
 
   audio.addEventListener('ended', () => {
-    const next = (worshipState.currentIndex + 1) % WORSHIP_TRACKS.length
-    worshipState = { ...worshipState, currentIndex: next, isLoading: true, audioError: null }
-    notify()
-    const url = WORSHIP_TRACKS[next]?.file
-    if (!url) return
-    applySrc(url)
-    audio.play().catch((e) => {
-      worshipState = {
-        ...worshipState,
-        audioError:
-          e?.name === 'NotAllowedError'
-            ? 'Tap Play to continue — playback after a track ends may need a tap on some devices.'
-            : e?.message || 'Could not play next track',
-        isPlaying: false,
-        isLoading: false,
-      }
+    if (worshipState.repeatMode === 'off') {
+      worshipState = { ...worshipState, isPlaying: false, isLoading: false }
       notify()
-    })
+      return
+    }
+    const next = worshipState.repeatMode === 'one'
+      ? worshipState.currentIndex
+      : (worshipState.currentIndex + 1) % WORSHIP_TRACKS.length
+    void worshipLoadAndPlay(next)
   })
 }
 
@@ -217,8 +242,7 @@ function ensureAudioListeners() {
 export function resyncWorshipStateFromAudio() {
   ensureAudioListeners()
   const audio = globalAudio
-  const pathname = pathnameFromAudioSrc(audio)
-  const idx = indexForTrackPathname(pathname) ?? worshipState.currentIndex
+  const idx = indexForAudioSource(audio) ?? worshipState.currentIndex
   worshipState = {
     ...worshipState,
     currentIndex: idx,
@@ -230,8 +254,11 @@ export function resyncWorshipStateFromAudio() {
 
 export async function worshipLoadAndPlay(index) {
   ensureAudioListeners()
+  const generation = ++loadGeneration
   const url = WORSHIP_TRACKS[index]?.file
   if (!url) return
+  const audio = globalAudio
+  const sameSource = audioSourceMatchesCurrentTrack(audio, index)
   worshipState = {
     ...worshipState,
     currentIndex: index,
@@ -239,10 +266,24 @@ export async function worshipLoadAndPlay(index) {
     isLoading: true,
   }
   notify()
-  applySrc(url)
+  const audible = !audio.paused && !audio.ended && audio.currentTime > 0.15 && Boolean(audio.currentSrc)
+  if (audible) {
+    const faded = await fadeOutput(0, TRACK_FADE_OUT_MS)
+    if (!faded || generation !== loadGeneration) return
+  } else {
+    cancelOutputFade()
+  }
+  if (generation !== loadGeneration) return
+  if (!sameSource || audio.ended) applySrc(url)
+  else audio.currentTime = 0
+  audio.volume = 0
   try {
-    await globalAudio.play()
+    await audio.play()
+    if (generation !== loadGeneration) return
+    await fadeOutput('user', TRACK_FADE_IN_MS)
   } catch (e) {
+    if (generation !== loadGeneration) return
+    audio.volume = worshipState.volume
     worshipState = {
       ...worshipState,
       audioError: formatPlayError(e),
@@ -257,12 +298,13 @@ export function worshipTransportToggle() {
   ensureAudioListeners()
   const audio = globalAudio
   if (!audio.paused) {
-    audio.pause()
+    worshipPause()
     return
   }
   const index = worshipState.currentIndex
   if (audioSourceMatchesCurrentTrack(audio, index)) {
-    audio.play().catch((e) => {
+    audio.volume = 0
+    audio.play().then(() => fadeOutput('user', 420)).catch((e) => {
       worshipState = {
         ...worshipState,
         audioError: formatPlayError(e),
@@ -278,12 +320,23 @@ export function worshipTransportToggle() {
 
 export function worshipPause() {
   ensureAudioListeners()
+  cancelOutputFade()
   globalAudio.pause()
+  globalAudio.volume = worshipState.volume
+}
+
+export function worshipCycleRepeat() {
+  const order = ['off', 'all', 'one']
+  const next = order[(order.indexOf(worshipState.repeatMode) + 1) % order.length]
+  worshipState = { ...worshipState, repeatMode: next }
+  globalAudio.loop = next === 'one'
+  notify()
 }
 
 export function worshipSetVolume(v) {
   ensureAudioListeners()
   const vol = Math.min(1, Math.max(0, v))
+  cancelOutputFade()
   worshipState = { ...worshipState, volume: vol }
   globalAudio.volume = vol
   try {
@@ -323,7 +376,17 @@ export default function WorshipMode() {
   const { user } = useAuth()
   const tracks = WORSHIP_TRACKS
   const wp = useWorshipPlaybackState()
-  const { currentIndex, isPlaying, isLoading, audioError, volume } = wp
+  const { currentIndex, isPlaying, isLoading, audioError, volume, repeatMode } = wp
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('all')
+  const visibleTracks = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return tracks.filter((track) => {
+      const categoryOk = category === 'all' || track.category === category
+      const textOk = !needle || `${track.name} ${track.artist || ''} ${track.album || ''}`.toLowerCase().includes(needle)
+      return categoryOk && textOk
+    })
+  }, [tracks, query, category])
 
   useEffect(() => {
     resyncWorshipStateFromAudio()
@@ -355,275 +418,54 @@ export default function WorshipMode() {
   }
 
   const current = tracks[currentIndex] ?? tracks[0]
-  const gold = '#D4A843'
-  const goldMuted = 'rgba(212, 168, 67, 0.45)'
 
   return (
     <>
-    <div
-      className="content-scroll worship-mode-page"
-      style={{
-        position: 'relative',
-        minHeight: '100dvh',
-        padding: 0,
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'stretch',
-      }}
-    >
-      <div
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          flex: '0 0 auto',
-          width: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'stretch',
-          padding: '0 16px',
-          paddingTop: '88px',
-          /* Scroll clearance above fixed transport + bottom nav */
-          paddingBottom: 'calc(150px + 72px + env(safe-area-inset-bottom, 0px))',
-        }}
-      >
-      {audioError ? (
-        <div
-          role="alert"
-          style={{
-            marginBottom: '12px',
-            padding: '12px 14px',
-            borderRadius: '12px',
-            border: '1px solid rgba(248, 113, 113, 0.5)',
-            background: 'rgba(127, 29, 29, 0.35)',
-            color: '#fecaca',
-            fontSize: '13px',
-            lineHeight: 1.5,
-          }}
-        >
-          {audioError}
+    <div className="content-scroll worship-mode-page sanctuary-worship-page sanctuary-tool">
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/worship.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">Worship</p>
+          <h1>{current.name}</h1>
+          {isLoading ? <p className="sanctuary-tool-status" role="status">Loading…</p> : null}
+          {audioError ? <p className="sanctuary-tool-status" data-kind="error" role="alert">{audioError}</p> : null}
         </div>
-      ) : null}
-
-      <header
-        style={{
-          flex: '0 0 auto',
-          textAlign: 'center',
-          paddingBottom: '14px',
-          marginBottom: '12px',
-          borderBottom: '1px solid var(--card-border)',
-        }}
-      >
-        <div style={{ fontSize: '36px', lineHeight: 1 }} aria-hidden>
-          🎵
-        </div>
-        <p
-          style={{
-            margin: '12px 0 0',
-            color: gold,
-            fontSize: 'clamp(1.25rem, 4.5vw, 1.5rem)',
-            fontWeight: 700,
-            lineHeight: 1.25,
-            letterSpacing: '0.02em',
-          }}
-        >
-          {current.name}
-        </p>
-        <p
-          style={{
-            margin: '8px 0 0',
-            fontSize: '14px',
-            fontWeight: 500,
-            color: 'var(--text-secondary)',
-            letterSpacing: '0.04em',
-          }}
-        >
-          Worship Mode
-        </p>
-        {isLoading ? (
-          <p style={{ margin: '8px 0 0', color: gold, fontSize: '12px', fontWeight: 600 }} aria-live="polite">
-            Loading…
-          </p>
-        ) : null}
       </header>
-
-      <section style={{ flex: '0 0 auto', width: '100%', margin: 0, padding: 0 }}>
-        <p
-          style={{
-            color: 'var(--text-secondary)',
-            fontSize: '11px',
-            fontWeight: 600,
-            letterSpacing: '0.1em',
-            textTransform: 'uppercase',
-            marginBottom: '10px',
-          }}
-        >
-          Playlist
-        </p>
-        <ul
-          style={{
-            listStyle: 'none',
-            margin: 0,
-            padding: 0,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '8px',
-            marginBottom: 0,
-          }}
-        >
-          {tracks.map((track, index) => {
-            const active = index === currentIndex
-            return (
-              <li key={track.file}>
-                <button
-                  type="button"
-                  onClick={() => handleSelectTrack(index)}
-                  style={{
-                    width: '100%',
-                    textAlign: 'left',
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    border: active ? `2px solid ${gold}` : '1px solid var(--card-border)',
-                    background: active ? 'rgba(212, 168, 67, 0.18)' : 'var(--card-bg)',
-                    color: active ? gold : 'var(--text-primary)',
-                    fontSize: '15px',
-                    fontWeight: active ? 700 : 500,
-                    cursor: 'pointer',
-                    boxShadow: active ? `0 0 20px ${goldMuted}` : 'none',
-                  }}
-                >
-                  {active ? '♪ ' : ''}
-                  {track.name}
-                </button>
-              </li>
-            )
-          })}
-        </ul>
+      <section className="sanctuary-tool-stack">
+        <p className="sanctuary-tool-kicker">Playlist</p>
+          <input className="sanctuary-worship-search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search piano and strings" aria-label="Search music" />
+        {WORSHIP_CATEGORIES.length > 1 ? (
+          <div className="sanctuary-worship-filters" role="group" aria-label="Music categories">
+            {WORSHIP_CATEGORIES.map((item) => (
+              <button key={item.id} type="button" aria-pressed={category === item.id} onClick={() => setCategory(item.id)}>{item.label}</button>
+            ))}
+          </div>
+        ) : null}
+        {visibleTracks.length === 0 ? <p className="sanctuary-tool-status">No tracks match that search.</p> : null}
+        {visibleTracks.map((track) => {
+          const index = tracks.indexOf(track)
+          return (
+            <button key={track.file} type="button" className="sanctuary-worship-track" aria-current={index === currentIndex ? 'true' : undefined} onClick={() => handleSelectTrack(index)}>
+              <span>{track.name}</span>
+              <small>{track.artist}</small>
+            </button>
+          )
+        })}
+        {current?.attribution ? <p className="sanctuary-tool-note sanctuary-worship-credit">{current.attribution}</p> : null}
       </section>
-      </div>
     </div>
-
-    {/* Outside worship-mode-page so overflow:hidden does not clip fixed descendants */}
-    <div
-      style={{
-        position: 'fixed',
-        left: '50%',
-        bottom: 'calc(72px + env(safe-area-inset-bottom, 0px))',
-        transform: 'translateX(-50%)',
-        width: 'min(680px, calc(100% - 32px))',
-        maxWidth: '100%',
-        zIndex: 9500,
-        padding: '10px 14px 12px',
-        boxSizing: 'border-box',
-        background: 'var(--card-bg)',
-        border: `1px solid var(--card-border)`,
-        backdropFilter: 'blur(10px)',
-        WebkitBackdropFilter: 'blur(10px)',
-        borderRadius: '18px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '12px',
-        boxShadow: '0 -8px 32px rgba(0, 0, 0, 0.35)',
-        pointerEvents: 'auto',
-      }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '10px',
-          width: '100%',
-          minHeight: 32,
-          padding: '0 2px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <span style={{ fontSize: '16px', lineHeight: 1, opacity: 0.9, flexShrink: 0 }} aria-hidden>
-          🔈
-        </span>
-        <input
-          type="range"
-          className="worship-volume-slider"
-          min={0}
-          max={1}
-          step={0.01}
-          value={volume}
-          onInput={handleVolumeInput}
-          onChange={handleVolumeInput}
-          aria-label="Volume"
-          style={{
-            flex: 1,
-            minWidth: 120,
-            width: '100%',
-            height: 4,
-            minHeight: 28,
-            accentColor: '#D4A843',
-          }}
-        />
-        <span style={{ fontSize: '16px', lineHeight: 1, opacity: 0.9, flexShrink: 0 }} aria-hidden>
-          🔊
-        </span>
+    <div className="sanctuary-worship-dock">
+      <div className="sanctuary-worship-volume">
+        <Volume1 size={16} aria-hidden="true" />
+        <input type="range" className="worship-volume-slider" min={0} max={1} step={0.01} value={volume} onInput={handleVolumeInput} onChange={handleVolumeInput} aria-label="Volume" />
+        <Volume2 size={16} aria-hidden="true" />
       </div>
-      <div
-        role="toolbar"
-        aria-label="Playback controls"
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '28px',
-        }}
-      >
-        <button
-          type="button"
-          onClick={handlePrev}
-          aria-label="Previous track"
-          style={{
-            width: '52px',
-            height: '52px',
-            borderRadius: '50%',
-            border: `1px solid ${goldMuted}`,
-            background: 'var(--btn-secondary-bg)',
-            color: gold,
-            fontSize: '22px',
-            cursor: 'pointer',
-          }}
-        >
-          ⏮
-        </button>
-        <button
-          type="button"
-          onClick={handleTransportPlayPause}
-          aria-label={isPlaying ? 'Pause' : 'Play'}
-          style={{
-            width: '64px',
-            height: '64px',
-            borderRadius: '50%',
-            border: 'none',
-            background: `linear-gradient(135deg, ${gold} 0%, #c9a035 100%)`,
-            color: '#0a1a3e',
-            fontSize: '28px',
-            cursor: 'pointer',
-            boxShadow: '0 4px 20px rgba(212, 168, 67, 0.4)',
-          }}
-        >
-          {isPlaying ? '⏸' : '▶'}
-        </button>
-        <button
-          type="button"
-          onClick={handleNext}
-          aria-label="Next track"
-          style={{
-            width: '52px',
-            height: '52px',
-            borderRadius: '50%',
-            border: `1px solid ${goldMuted}`,
-            background: 'var(--btn-secondary-bg)',
-            color: gold,
-            fontSize: '22px',
-            cursor: 'pointer',
-          }}
-        >
-          ⏭
+      <div className="sanctuary-worship-controls" role="toolbar" aria-label="Playback controls">
+        <button type="button" onClick={handlePrev} aria-label="Previous track"><SkipBack size={18} /></button>
+        <button type="button" data-primary="true" onClick={handleTransportPlayPause} aria-label={isPlaying ? 'Pause' : 'Play'}>{isPlaying ? <Pause size={22} /> : <Play size={22} />}</button>
+        <button type="button" onClick={handleNext} aria-label="Next track"><SkipForward size={18} /></button>
+        <button type="button" onClick={worshipCycleRepeat} aria-pressed={repeatMode !== 'off'} aria-label={repeatMode === 'one' ? 'Repeat this track' : repeatMode === 'all' ? 'Repeat the list' : 'Repeat off'}>
+          <Repeat size={18} />
         </button>
       </div>
     </div>

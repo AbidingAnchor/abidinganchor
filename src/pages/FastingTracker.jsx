@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
+import '../styles/sanctuary-tools.css'
 import { userStorageKey } from '../utils/userStorage'
 
 const fastTypes = [
-  { id: 'sunrise-sunset', label: '🌅 Sunrise to Sunset', hours: 12 },
-  { id: 'intermittent', label: '⏰ Intermittent (16 hours)', hours: 16 },
-  { id: '24-hours', label: '🌙 24 Hours', hours: 24 },
-  { id: 'daniel-3-days', label: '📖 3 Days (Daniel Fast)', hours: 72 },
-  { id: 'custom', label: '✏️ Custom', hours: 8 },
+  { id: 'sunrise-sunset', label: 'Sunrise to sunset', hours: 12 },
+  { id: 'intermittent', label: 'A 16-hour pause', hours: 16 },
+  { id: '24-hours', label: 'One day', hours: 24 },
+  { id: 'daniel-3-days', label: 'Three days, Daniel’s pattern', hours: 72 },
+  { id: 'custom', label: 'A time you choose', hours: 8 },
 ]
 
 const encouragements = [
@@ -96,7 +97,7 @@ export default function FastingTracker() {
 
   const breakFast = () => {
     if (!active) return
-    if (!window.confirm('Break your fast now?')) return
+    if (!window.confirm('End this time of prayer? You can eat whenever you need to.')) return
     const endedAt = new Date().toISOString()
     const durationMs = Date.now() - new Date(active.startedAt).getTime()
     const entry = { ...active, endedAt, durationMs, date: new Date().toLocaleDateString() }
@@ -117,71 +118,64 @@ export default function FastingTracker() {
   }
 
   return (
-    <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '110px', paddingBottom: '110px', maxWidth: '680px', margin: '0 auto' }}>
-      <h1 className="text-2xl font-bold text-white">🕐 <span style={{ color: '#D4A843' }}>Fasting Tracker</span></h1>
-
+    <div className="content-scroll sanctuary-tool">
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/fasting.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">Reflection</p>
+          <h1>Fasting</h1>
+          <p className="sanctuary-tool-caution">A voluntary time for prayer and attention. It is not a measure of faith, and it is not medical advice. Eat whenever your health requires it.</p>
+        </div>
+      </header>
       {active ? (
-        <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
-          <div className="mx-auto flex h-52 w-52 items-center justify-center rounded-full border-4 border-[#D4A843]" style={{ boxShadow: '0 0 20px rgba(212,168,67,0.45)' }}>
-            <p className="text-3xl font-semibold">{formatDuration(elapsedMs)}</p>
+        <section className="sanctuary-tool-card">
+          <div className="sanctuary-fast-ring">{formatDuration(elapsedMs)}</div>
+          <button type="button" onClick={breakFast}>End this time</button>
+          <p>Set aside since {new Date(active.startedAt).toLocaleTimeString()}</p>
+          <p className="sanctuary-tool-kicker">{active.typeLabel}</p>
+          <div className="sanctuary-tool-card">
+            <p className="sanctuary-tool-lede">{versePick.text}</p>
+            <p className="sanctuary-tool-kicker">{versePick.ref}</p>
+            <p>{versePick.note}</p>
           </div>
-          <button type="button" onClick={breakFast} style={{ display: 'block', margin: '16px auto 0', background: 'rgba(220,50,50,0.15)', border: '1px solid rgba(220,50,50,0.4)', borderRadius: '12px', color: '#ff6b6b', fontSize: '15px', fontWeight: 600, padding: '12px 32px', cursor: 'pointer' }}>
-            ⏹ Stop Fast
-          </button>
-          <p className="mt-3 text-center text-sm text-white/80">Fasting since {new Date(active.startedAt).toLocaleTimeString()}</p>
-          <p className="mt-1 text-center text-xs text-[#D4A843]">{active.typeLabel}</p>
-          <div className="mt-4 glass-panel rounded-xl p-3 text-sm">
-            <p className="italic text-white/90">{versePick.text}</p>
-            <p className="mt-1 text-xs text-[#D4A843]">{versePick.ref}</p>
-            <p className="mt-1 text-xs text-white/70">{versePick.note}</p>
-          </div>
-          <div className="mt-3 flex gap-2">
-            <input value={note} onChange={(e) => setNote(e.target.value)} className="flex-1 glass-input-field rounded-lg px-3 py-2 text-sm text-white" placeholder="Add prayer note..." />
-            <button type="button" onClick={addNote} className="rounded-lg px-3 py-2 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>Save</button>
+          <div className="sanctuary-tool-actions">
+            <input value={note} onChange={(e) => setNote(e.target.value)} className="sanctuary-tool-input" placeholder="A prayer from this time" />
+            <button type="button" data-primary="true" onClick={addNote}>Save</button>
           </div>
         </section>
       ) : (
-        <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
-          <p className="text-sm font-semibold text-[#D4A843]">Start Fast</p>
-          <div className="mt-2 space-y-2">
+        <section className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">Set aside a time</p>
+          <div className="sanctuary-tool-stack">
             {fastTypes.map((f) => (
-              <label key={f.id} className="flex items-center gap-2 text-sm">
-                <input type="radio" checked={type === f.id} onChange={() => setType(f.id)} />
-                {f.label}
+              <label key={f.id}>
+                <input type="radio" checked={type === f.id} onChange={() => setType(f.id)} /> {f.label}
               </label>
             ))}
             {type === 'custom' ? (
-              <input type="number" min={1} max={168} value={customHours} onChange={(e) => setCustomHours(e.target.value)} className="w-full glass-input-field rounded-lg px-3 py-2 text-sm text-white" placeholder="Custom hours" />
+              <input type="number" min={1} max={168} value={customHours} onChange={(e) => setCustomHours(e.target.value)} className="sanctuary-tool-input" aria-label="Hours you choose" placeholder="Hours" />
             ) : null}
-            <input value={intention} onChange={(e) => setIntention(e.target.value)} className="w-full glass-input-field rounded-lg px-3 py-2 text-sm text-white" placeholder="What are you seeking God for? (optional)" />
-            <button type="button" onClick={startFast} className="w-full rounded-xl px-4 py-2 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843', padding: '14px 24px', fontSize: '16px' }}>
-              Start Fast
-            </button>
+            <input value={intention} onChange={(e) => setIntention(e.target.value)} className="sanctuary-tool-input" placeholder="What are you seeking God for? (optional)" />
+            <button type="button" data-primary="true" onClick={startFast}>Begin in prayer</button>
           </div>
         </section>
       )}
-
-      <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
-        <p className="text-sm font-semibold text-[#D4A843]">History</p>
-        <button type="button" onClick={() => { if (window.confirm('Clear all fasting history?')) { const next = { ...store, history: [] }; setStore(next); saveStore(storageKey, next) } }} style={{ float: 'right', background: 'transparent', border: 'none', color: 'rgba(255,100,100,0.7)', fontSize: '12px', cursor: 'pointer', fontWeight: 600 }}>
-          🗑 Clear All
-        </button>
-        <p className="mt-1 text-xs text-white/75">Total fasting hours: {totalHours.toFixed(1)} | Personal record: {personalRecord.toFixed(1)}h</p>
-        <div className="mt-3 space-y-2">
+      <section className="sanctuary-tool-card">
+        <div className="sanctuary-tool-actions">
+          <p className="sanctuary-tool-kicker">Remembered times</p>
+          <button type="button" onClick={() => { if (window.confirm('Clear this history?')) { const next = { ...store, history: [] }; setStore(next); saveStore(storageKey, next) } }}>Clear</button>
+        </div>
+        <p className="sanctuary-tool-note">Time set aside: {totalHours.toFixed(1)} hours. Longest time: {personalRecord.toFixed(1)} hours.</p>
+        <div className="sanctuary-tool-stack">
           {loading ? (
-            <>
-              <div className="gold-skeleton" />
-              <div className="gold-skeleton" style={{ width: '72%' }} />
-            </>
+            <p className="sanctuary-tool-status" role="status">Loading…</p>
           ) : store.history.length ? store.history.map((h) => (
-            <article key={h.id} className="glass-panel rounded-xl p-3 text-sm">
-              <p className="text-white/90">{h.typeLabel}</p>
-              <p className="text-xs text-white/70">{h.date} - {(h.durationMs / 3600000).toFixed(1)}h</p>
-              <button type="button" onClick={() => { const next = { ...store, history: store.history.filter(e => e.id !== h.id) }; setStore(next); saveStore(storageKey, next) }} style={{ marginTop: '6px', background: 'transparent', border: 'none', color: 'rgba(255,100,100,0.6)', fontSize: '11px', cursor: 'pointer', padding: 0 }}>
-                🗑 Delete
-              </button>
+            <article key={h.id}>
+              <p>{h.typeLabel}</p>
+              <p className="sanctuary-tool-note">{h.date} — {(h.durationMs / 3600000).toFixed(1)} hours</p>
+              <button type="button" onClick={() => { const next = { ...store, history: store.history.filter((e) => e.id !== h.id) }; setStore(next); saveStore(storageKey, next) }}>Remove</button>
             </article>
-          )) : <p className="text-sm text-white/70">🕐 Your fasting journey begins here.</p>}
+          )) : <p>When you set time aside, it will be remembered here. Nothing is required.</p>}
         </div>
       </section>
     </div>

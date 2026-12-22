@@ -1,0 +1,112 @@
+/* Wider Sanctuary columns once the screen can hold them.
+   Themes stay on the existing tokens: day, sunset (evening), and night. */
+
+[data-theme='sunset'] :is(.sanctuary-app-content, .sanctuary-header, .sanctuary-nav-shell, .sanctuary-drawer) {
+  --sanctuary-ink: #f8f1e7;
+  --sanctuary-muted: #e4d2c2;
+  --sanctuary-gold: #e0b15a;
+  --sanctuary-line: #8d7364;
+  --sanctuary-chrome: #3a3028;
+  --sanctuary-selected: #5c4638;
+  --sanctuary-page: #2e2622;
+}
+
+[data-theme='night'] :is(.sanctuary-app-content, .sanctuary-header, .sanctuary-nav-shell, .sanctuary-drawer),
+[data-theme='celestial'] :is(.sanctuary-app-content, .sanctuary-header, .sanctuary-nav-shell, .sanctuary-drawer) {
+  --sanctuary-ink: #f8efe2;
+  --sanctuary-muted: #cfc1d6;
+  --sanctuary-gold: #c9a66b;
+  --sanctuary-line: #735d49;
+  --sanctuary-chrome: #19141f;
+  --sanctuary-selected: #352737;
+  --sanctuary-page: #17131c;
+}
+
+@media (max-width: 360px) {
+  .sanctuary-nav-item span {
+    font-size: 0.62rem;
+  }
+
+  .sanctuary-auth-langs {
+    gap: 4px;
+  }
+
+  .sanctuary-auth-lang {
+    padding: 6px 8px;
+  }
+}
+
+@media (min-width: 768px) {
+  .content-scroll.sanctuary-community .sanctuary-community-column,
+  .content-scroll.sanctuary-tool,
+  .content-scroll.sanctuary-account {
+    width: min(100%, 860px);
+  }
+
+  .sanctuary-fellowship .sanctuary-fellowship-landing {
+    width: min(100%, 820px);
+  }
+}
+
+@media (min-width: 1024px) {
+  .sanctuary-hero-copy,
+  .sanctuary-home-body,
+  .sanctuary-home > footer {
+    width: min(100%, 1200px);
+  }
+
+  .sanctuary-tools-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .sanctuary-account.sx-settings .sx-settings-column {
+    width: min(100%, 880px);
+    max-width: 880px;
+  }
+
+  .sanctuary-account.sx-settings .sx-settings-column-wide {
+    width: min(100%, 1120px);
+  }
+
+  .content-scroll.sanctuary-community .sanctuary-community-column,
+  .content-scroll.sanctuary-study {
+    width: min(100%, 1040px);
+  }
+
+  .sanctuary-fellowship .sanctuary-fellowship-landing {
+    width: min(100%, 1040px);
+  }
+
+  .sanctuary-fellowship-groups {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sanctuary-fellowship-groups > h2 {
+    grid-column: 1 / -1;
+  }
+
+  .sanctuary-reader .sanctuary-reader-toolbar-inner,
+  .sanctuary-reader .sanctuary-reader-dock-inner,
+  .sanctuary-reader .sanctuary-reader-paper {
+    width: min(100%, 920px);
+  }
+}
+
+@media (min-width: 1440px) {
+  .sanctuary-hero-copy,
+  .sanctuary-home-body,
+  .sanctuary-home > footer {
+    width: min(100%, 1320px);
+  }
+
+  .sanctuary-reader .sanctuary-reader-toolbar-inner,
+  .sanctuary-reader .sanctuary-reader-dock-inner,
+  .sanctuary-reader .sanctuary-reader-paper {
+    width: min(100%, 1040px);
+  }
+
+  .sanctuary-journal .sanctuary-journal-hero-copy,
+  .sanctuary-journal .sanctuary-journal-body {
+    width: min(100%, 980px);
+  }
+}

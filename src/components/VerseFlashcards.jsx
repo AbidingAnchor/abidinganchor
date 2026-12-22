@@ -124,7 +124,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
 
   if (!current) {
     return (
-      <div className="home-gold-glass" style={{ borderRadius: '20px', padding: '16px' }}>
+      <div className="sanctuary-journey-panel" style={{ borderRadius: '20px', padding: '16px' }}>
         <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 12px 0' }}>
           📖 {t('flashcards.title')}
         </p>
@@ -160,7 +160,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
 
   return (
     <div
-      className={`home-gold-glass ${fillVertical ? 'flex min-h-0 w-full max-w-full flex-col' : ''}`}
+      className={`sanctuary-journey-panel ${fillVertical ? 'flex min-h-0 w-full max-w-full flex-col' : ''}`}
       style={{ borderRadius: '20px', padding: '16px' }}
     >
       <style>
@@ -205,7 +205,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
             transform: rotateY(0deg);
             padding: 24px;
             display: flex; flex-direction: column; justify-content: space-between; overflow-y: auto;
-            background: rgba(15,20,45,0.92);
+            background: #28212f;
             backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
             border-top: 1px solid rgba(212,175,55,0.12);
             border-right: 1px solid rgba(212,175,55,0.08);
@@ -228,7 +228,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
             cursor: pointer;
             padding: 24px;
             display: flex; flex-direction: column; overflow: hidden; text-align: center;
-            background: rgba(10,18,50,0.95);
+            background: #211b20;
             backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
             border-top: 1px solid rgba(150,200,255,0.12);
             border-right: 1px solid rgba(150,200,255,0.08);
@@ -240,7 +240,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
 
           /* ── Action buttons ── */
           .fc-btn-learning {
-            background: rgba(15,20,45,0.9);
+            background: #28212f;
             backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
             border-top: 1px solid rgba(180,180,220,0.15);
             border-right: 1px solid rgba(180,180,220,0.1);
@@ -255,7 +255,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
             transition: all 0.2s ease;
           }
           .fc-btn-learning:hover {
-            background: rgba(25,30,65,0.97);
+            background: #28212f;
             border-left-color: rgba(200,200,255,0.8);
             box-shadow: inset 3px 0 18px rgba(180,180,220,0.28), 0 2px 12px rgba(0,0,0,0.35);
             transform: scale(1.02);
@@ -294,7 +294,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
           📖 {t('flashcards.title')}
         </p>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span className="home-gold-glass" style={{ border: '1px solid rgba(212,175,55,0.4)', color: '#fbbf24', fontSize: '11px', fontWeight: 700, padding: '3px 12px', borderRadius: '50px' }}>
+          <span className="sanctuary-journey-panel" style={{ border: '1px solid rgba(212,175,55,0.4)', color: '#fbbf24', fontSize: '11px', fontWeight: 700, padding: '3px 12px', borderRadius: '50px' }}>
             {((idx % safeLen) + 1)}/{safeLen}
           </span>
           <button type="button" onClick={onExit}
@@ -307,7 +307,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
         </div>
       </div>
 
-      <div className="home-gold-glass" style={{ borderRadius: '16px', padding: '12px', marginBottom: '12px', flexShrink: 0, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
+      <div className="sanctuary-journey-panel" style={{ borderRadius: '16px', padding: '12px', marginBottom: '12px', flexShrink: 0, display: 'flex', flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <div style={{ filter: 'drop-shadow(0 0 6px rgba(212,175,55,0.5))' }}>
             <ProgressRing percent={percent} />
@@ -324,7 +324,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
             type="button"
             ref={buttonRef}
             onClick={() => setFilterMenuOpen((o) => !o)}
-            className="home-gold-glass"
+            className="sanctuary-journey-panel"
             style={{ display: 'flex', alignItems: 'center', gap: '6px', borderRadius: '10px', padding: '7px 12px', fontSize: '11px', fontWeight: 600, color: '#D4A843', cursor: 'pointer', border: '1px solid rgba(212,175,55,0.4)', maxWidth: '160px' }}
             aria-expanded={filterMenuOpen}
             aria-haspopup="listbox"
@@ -434,7 +434,7 @@ export default function VerseFlashcards({ onExit, onMemorizedChange, fillVertica
               className="verse-flashcard-filter-scroll max-h-[min(280px,50vh)] w-full min-w-[200px] max-w-[220px] overflow-y-auto rounded-lg py-1 shadow-xl"
               role="listbox"
               style={{
-                background: 'rgba(12, 20, 38, 0.98)',
+                background: '#211b20',
                 border: '1px solid rgba(212, 168, 67, 0.35)',
                 boxShadow: '0 12px 40px rgba(0,0,0,0.45)',
               }}

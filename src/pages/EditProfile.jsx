@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef } from 'react'
-import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { SHIMMER_KEYFRAMES } from '../hooks/useNameStyle'
 import { supabase } from '../lib/supabase'
+import { readOwnProfile } from '../lib/ownProfile'
 import { getAvatarUploadExtension } from '../utils/avatarUrl'
 import { getAvatarBorderStyle, SUPPORTER_BORDER_KEYFRAMES } from '../utils/supporterBorder'
 import UsernameInput from '../components/UsernameInput'
 import { normalizeUsername, checkUsernameTaken, hasProfanityInUsername } from '../utils/usernameAvailability'
 import { hasUnlimitedUsernameChanges } from '../utils/usernameChangeBypass'
+import '../styles/sanctuary-account.css'
+import SanctuaryBackButton from '../components/SanctuaryBackButton'
 
 const BIO_MAX = 150
 /** One free username change after signup; then the field is locked. */
@@ -17,7 +19,6 @@ const SHIMMER_GOLD_TOKEN = 'shimmer-gold'
 
 export default function EditProfile() {
   const { t } = useTranslation()
-  const navigate = useNavigate()
   const { user, profile, refreshProfile } = useAuth()
   const fileInputRef = useRef(null)
 
@@ -38,17 +39,22 @@ export default function EditProfile() {
   const [nameColor, setNameColor] = useState('#FFFFFF')
   const [profileBorder, setProfileBorder] = useState('none')
   const [savingAppearance, setSavingAppearance] = useState(false)
-  const supporterAvatarBorderStyle = getAvatarBorderStyle(profile?.supporter_tier, profileBorder)
+  const supporterAvatarBorderStyle = getAvatarBorderStyle(profile?.supporter_tier, profileBorder, profile?.legacy_cosmetics === true)
   const isShimmerGold = String(nameColor || '').toLowerCase() === SHIMMER_GOLD_TOKEN
 
   useEffect(() => {
     if (!user?.id) return
     const loadProfile = async () => {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('avatar_url, username, username_changes, bio, favorite_verse, is_admin, name_color, profile_border')
-        .eq('id', user.id)
-        .maybeSingle()
+      const { data, error } = await readOwnProfile(user.id, [
+        'avatar_url',
+        'username',
+        'username_changes',
+        'bio',
+        'favorite_verse',
+        'is_admin',
+        'name_color',
+        'profile_border',
+      ])
       if (error || !data) return
 
       setLocalAvatarUrl(data.avatar_url || null)
@@ -130,13 +136,13 @@ export default function EditProfile() {
 
       const { data } = supabase.storage.from('avatars').getPublicUrl(filePath)
       const avatarUrl = data.publicUrl
-      const { data: updatedRow, error: updateErr } = await supabase
+      const { error: updateErr } = await supabase
         .from('profiles')
         .update({ avatar_url: avatarUrl })
         .eq('id', user.id)
-        .select()
-        .single()
       if (updateErr) throw updateErr
+      const { data: updatedRow, error: readErr } = await readOwnProfile(user.id)
+      if (readErr) throw readErr
 
       await refreshProfile(updatedRow)
       setLocalAvatarUrl(avatarUrl)
@@ -174,11 +180,11 @@ export default function EditProfile() {
     try {
       setProfileError('')
       setSaving(true)
-      const { data: latestProfile, error: latestProfileError } = await supabase
-        .from('profiles')
-        .select('username, username_changes, is_admin')
-        .eq('id', user.id)
-        .maybeSingle()
+      const { data: latestProfile, error: latestProfileError } = await readOwnProfile(user.id, [
+        'username',
+        'username_changes',
+        'is_admin',
+      ])
       if (latestProfileError) throw latestProfileError
 
       const dbUsername = latestProfile?.username || ''
@@ -201,13 +207,13 @@ export default function EditProfile() {
         favorite_verse: favoriteVerse.trim() || null,
       }
       if (didUsernameChange) payload.username_changes = dbUsernameChanges + 1
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update(payload)
         .eq('id', user.id)
-        .select()
-        .single()
       if (error) throw error
+      const { data, error: readError } = await readOwnProfile(user.id)
+      if (readError) throw readError
       await refreshProfile(data)
       setUsernameChanges(Number(data?.username_changes) || 0)
       setSaveNoticeVisible(true)
@@ -222,13 +228,13 @@ export default function EditProfile() {
     if (!user?.id || savingAppearance) return
     try {
       setSavingAppearance(true)
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update({ name_color: nameColor, profile_border: profileBorder })
         .eq('id', user.id)
-        .select()
-        .single()
       if (error) throw error
+      const { data, error: readError } = await readOwnProfile(user.id)
+      if (readError) throw readError
       await refreshProfile(data)
       setSaveNoticeVisible(true)
     } catch (err) {
@@ -255,34 +261,16 @@ export default function EditProfile() {
   const remainingUsernameChanges = Math.max(0, USERNAME_FREE_CHANGES - usernameChanges)
 
   return (
-    <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '110px', paddingBottom: '120px', maxWidth: '680px', margin: '0 auto', width: '100%' }}>
+    <div className="content-scroll sanctuary-account">
       <style>{SHIMMER_KEYFRAMES}{SUPPORTER_BORDER_KEYFRAMES}</style>
       <div style={{
         display: 'flex',
         alignItems: 'center',
         padding: '16px 16px 8px 16px',
       }}>
-        <button
-          type="button"
-          onClick={() => navigate(-1)}
-          style={{
-            width: '40px',
-            height: '40px',
-            background: 'rgba(255,255,255,0.08)',
-            border: '1px solid rgba(212,168,67,0.3)',
-            borderRadius: '50%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            cursor: 'pointer',
-            color: '#D4A843',
-            fontSize: '20px',
-          }}
-        >
-          ←
-        </button>
+        <SanctuaryBackButton />
         <div style={{ flex: 1, textAlign: 'center' }}>
-          <span style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff' }}>
+          <span style={{ fontSize: '18px', fontWeight: 700, color: 'var(--sx-ivory)' }}>
             {t('profile.editTitle')}
           </span>
         </div>
@@ -310,7 +298,7 @@ export default function EditProfile() {
                   ...supporterAvatarBorderStyle,
                 }}
               >
-                <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '32px', fontWeight: 600, zIndex: 0 }}>
+                <span style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#2a1c16', fontSize: '32px', fontWeight: 600, zIndex: 0 }}>
                   {displayName.charAt(0).toUpperCase()}
                 </span>
                 {avatarUrl ? (
@@ -486,7 +474,7 @@ export default function EditProfile() {
         </div>
 
         {/* Supporter appearance customization */}
-        {(profile?.supporter_tier === 'monthly' || profile?.supporter_tier === 'lifetime') && (
+        {profile?.legacy_cosmetics === true && (profile?.supporter_tier === 'monthly' || profile?.supporter_tier === 'lifetime') && (
           <div className="glass-panel" style={{ borderRadius: '16px', padding: '20px', marginTop: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <span style={{ fontSize: '20px' }}>
@@ -649,8 +637,8 @@ export default function EditProfile() {
           transition: 'opacity 0.25s ease, transform 0.25s ease',
           pointerEvents: 'none',
           zIndex: 10000,
-          background: 'linear-gradient(135deg, #D4A843, #B8860B)',
-          color: '#fff',
+          background: 'linear-gradient(135deg, #E4C48A, #C9A66B)',
+          color: '#2a1c16',
           padding: '10px 18px',
           borderRadius: '999px',
           boxShadow: '0 4px 24px rgba(212,168,67,0.35)',

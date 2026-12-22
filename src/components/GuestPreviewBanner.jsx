@@ -1,15 +1,31 @@
 import { useTranslation } from 'react-i18next'
+import { ArrowRight, Info } from 'lucide-react'
 import { useIsGuestSession } from '../hooks/useIsGuestSession'
 import { useGuestSignupModal } from '../context/GuestSignupModalContext'
 
 /**
  * Informational strip for guest sessions — does not block the page.
  */
-export default function GuestPreviewBanner() {
+export default function GuestPreviewBanner({ compact = false }) {
   const { t } = useTranslation()
   const isGuest = useIsGuestSession()
   const { openGuestSignupModal } = useGuestSignupModal()
   if (!isGuest) return null
+
+  if (compact) {
+    return (
+      <aside className="sanctuary-guest-banner">
+        <div>
+          <Info size={15} aria-hidden="true" />
+          <p>{t('guest.banner')}</p>
+        </div>
+        <button type="button" onClick={() => openGuestSignupModal()}>
+          {t('guest.signUp')}
+          <ArrowRight size={14} aria-hidden="true" />
+        </button>
+      </aside>
+    )
+  }
 
   return (
     <div

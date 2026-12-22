@@ -1,11 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { Flag, MoreHorizontal, Pencil, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { SHIMMER_KEYFRAMES } from '../hooks/useNameStyle'
 import { supabase } from '../lib/supabase'
+import { postServer } from '../utils/serverPost'
 import { getAvatarBorderStyle, SUPPORTER_BORDER_KEYFRAMES } from '../utils/supporterBorder'
-import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
+import { membershipNameStyle } from '../utils/membership'
+import '../styles/sanctuary-testimony.css'
+import { CardSkeleton } from '../components/SanctuaryPlaceholders'
 
 const CONTENT_MAX = 300
 const TESTIMONY_CATEGORIES = ['Healing', 'Salvation', 'Answered Prayer', 'Provision', 'Protection', 'All']
@@ -41,8 +45,6 @@ export default function TestimonyWall() {
   const { t } = useTranslation()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const themeType = useThemeBackgroundType()
-  const isDaytime = themeType === 'day' || themeType === 'morning' || themeType === 'afternoon'
   const [content, setContent] = useState('')
   const [postAnonymous, setPostAnonymous] = useState(false)
   const [rows, setRows] = useState([])
@@ -57,6 +59,9 @@ export default function TestimonyWall() {
   const [saving, setSaving] = useState(false)
   const [toast, setToast] = useState(null)
   const [activeCategory, setActiveCategory] = useState('All')
+  const [reportId, setReportId] = useState(null)
+  const [reportReason, setReportReason] = useState('Inappropriate')
+  const [reportBusy, setReportBusy] = useState(false)
 
   /** testimonyId -> { amen: n, love: n, ... } */
   const [countsByTestimony, setCountsByTestimony] = useState({})
@@ -81,6 +86,11 @@ export default function TestimonyWall() {
 
   const loadFeed = useCallback(async () => {
     if (!user?.id) return
+    if (typeof navigator !== 'undefined' && !navigator.onLine) {
+      setError(t('testimony.offline'))
+      setLoading(false)
+      return
+    }
     setLoading(true)
     setError('')
     try {
@@ -98,7 +108,7 @@ export default function TestimonyWall() {
       if (authorIds.length > 0) {
         const { data: profs, error: e2 } = await supabase
           .from('profiles')
-          .select('id, username, full_name, avatar_url, supporter_tier, profile_border, name_color')
+          .select('id, username, full_name, avatar_url, supporter_tier, profile_border, name_color, legacy_cosmetics, is_founding_member')
           .in('id', authorIds)
         if (e2) throw e2
         profilesById = (profs || []).reduce((acc, row) => {
@@ -143,7 +153,7 @@ export default function TestimonyWall() {
       setMyReactionByTestimony(mine)
     } catch (err) {
       console.error('TestimonyWall load:', err)
-      setError(t('testimony.loadError'))
+      setError(typeof navigator !== 'undefined' && !navigator.onLine ? t('testimony.offline') : t('testimony.loadError'))
       setRows([])
       setCountsByTestimony({})
       setMyReactionByTestimony({})
@@ -207,6 +217,39 @@ export default function TestimonyWall() {
     } catch (err) {
       console.error('Error deleting testimony:', err)
       setError(t('testimony.deleteError'))
+    }
+  }
+
+  const handleReport = async () => {
+    const testimony = rows.find((row) => row.id === reportId)
+    if (!user?.id || !testimony || testimony.user_id === user.id || reportBusy) return
+    setReportBusy(true)
+    try {
+      const { error: reportError } = await supabase.from('reports').insert({
+        reported_user_id: testimony.user_id || null,
+        content_type: 'testimony',
+        content_id: testimony.id,
+        reason: reportReason,
+        reported_by: user.id,
+      })
+      if (reportError) throw reportError
+      await postServer('/api/notify', {
+        channel: 'report',
+        text: [
+          'New report',
+          'Type: Testimony',
+          `Reason: ${reportReason}`,
+          `Excerpt: ${String(testimony.content || '').slice(0, 300)}`,
+        ].join('\n'),
+      }).catch(() => {})
+      setReportId(null)
+      setToast(t('testimony.reportSent'))
+      setTimeout(() => setToast(null), 3000)
+    } catch (err) {
+      console.error('Error reporting testimony:', err)
+      setError(t('testimony.reportFailed'))
+    } finally {
+      setReportBusy(false)
     }
   }
 
@@ -284,488 +327,209 @@ export default function TestimonyWall() {
 
   return (
     <div
-      className="content-scroll content-scroll--nav-clear testimony-wall-shell"
+      className="content-scroll content-scroll--nav-clear sanctuary-testimony"
       onClick={() => {
         if (menuOpen) {
           setMenuOpen(null)
           setDeleteConfirmOpen(null)
         }
       }}
-      style={{
-        padding: '16px',
-        paddingBottom: '80px',
-        width: '100%',
-        boxSizing: 'border-box',
-      }}
     >
-      <style>{`
-        .tw-input:focus { border-color: rgba(251,191,36,0.5) !important; box-shadow: 0 0 12px rgba(251,191,36,0.2) !important; }
-        .tw-pill-btn { transition: all 0.15s ease; }
-        .tw-card { transition: transform 0.15s ease; }
-        .tw-card:hover { transform: translateY(-1px); }
-      `}</style>
-
-      {/* ── Header ── */}
-      <header style={{ marginBottom: '24px', textAlign: 'center', position: 'relative' }}>
-        <div style={{
-          position: 'absolute', top: '-10px', left: '50%', transform: 'translateX(-50%)',
-          width: '200px', height: '80px',
-          background: 'radial-gradient(ellipse, rgba(212,168,67,0.12) 0%, transparent 70%)',
-          pointerEvents: 'none',
-        }} />
-        <p style={{
-          fontSize: '32px', margin: '0 0 8px 0',
-          filter: 'drop-shadow(0 0 8px rgba(212,168,67,0.6))',
-        }}>⚓</p>
-        <h1 style={{
-          color: '#ffffff', fontSize: '28px', fontWeight: 800,
-          margin: '0 0 8px 0', fontFamily: 'Georgia, serif', letterSpacing: '-0.3px',
-        }}>
-          {t('testimony.title') || 'Testimony Wall'}
-        </h1>
-        <p style={{ color: 'rgba(251,191,36,0.7)', fontSize: '14px', fontStyle: 'italic', margin: '0 0 4px 0' }}>
-          Let the redeemed of the Lord say so.
-        </p>
-        <p style={{ color: 'rgba(212,168,67,0.55)', fontSize: '13px', margin: 0 }}>— Psalm 107:2</p>
+      <style>{SUPPORTER_BORDER_KEYFRAMES}{SHIMMER_KEYFRAMES}</style>
+      <header className="sanctuary-testimony-hero">
+        <img src="/images/sanctuary-testimony.webp" alt="" />
+        <div className="sanctuary-testimony-hero-copy">
+          <p className="sanctuary-testimony-kicker">{t('nav.community')}</p>
+          <h1>{t('testimony.title')}</h1>
+          <p className="sanctuary-testimony-lede">{t('testimony.verseQuote')}</p>
+          <p className="sanctuary-testimony-ref">{t('testimony.verseRef')}</p>
+        </div>
       </header>
 
-      {/* ── Share Your Testimony ── */}
-      <section className="testimony-input-section home-gold-glass" style={{ borderRadius: '24px', padding: '20px', marginBottom: '20px' }}>
-        <p style={{ color: '#D4A843', fontSize: '10px', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 14px 0' }}>
-          {t('testimony.shareYourTestimony')}
-        </p>
-        <textarea
-          className="tw-input"
-          id="testimony-input"
-          value={content}
-          onChange={(e) => setContent(e.target.value.slice(0, CONTENT_MAX))}
-          rows={4}
-          placeholder={t('testimony.placeholder')}
-          style={{
-            width: '100%',
-            borderRadius: '16px',
-            padding: '14px 16px',
-            resize: 'none',
-            color: '#ffffff',
-            fontSize: '15px',
-            background: 'rgba(255,255,255,0.05)',
-            border: '1.5px solid rgba(255,255,255,0.1)',
-            outline: 'none',
-            boxSizing: 'border-box',
-            fontFamily: 'inherit',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-          }}
-        />
-        <style>{`.tw-input::placeholder { color: rgba(255,255,255,0.3); }`}</style>
+      <div className="sanctuary-testimony-body">
+        <section className="sanctuary-testimony-composer">
+          <p>{t('testimony.shareYourTestimony')}</p>
+          <textarea
+            id="testimony-composer"
+            aria-label={t('testimony.placeholder')}
+            value={content}
+            onChange={(event) => setContent(event.target.value.slice(0, CONTENT_MAX))}
+            placeholder={t('testimony.placeholder')}
+            rows={4}
+            maxLength={CONTENT_MAX}
+          />
+          <div className="sanctuary-testimony-anon">
+            <button
+              type="button"
+              className="sanctuary-testimony-switch"
+              role="switch"
+              aria-checked={postAnonymous}
+              aria-label={t('testimony.postAnonymously')}
+              onClick={() => setPostAnonymous((value) => !value)}
+            >
+              <span />
+            </button>
+            {t('testimony.postAnonymously')}
+          </div>
+          <div className="sanctuary-testimony-row">
+            <span>{content.length}/{CONTENT_MAX}</span>
+            <button type="button" className="sanctuary-testimony-post" onClick={handlePost} disabled={posting || !trimmed}>
+              {posting ? t('testimony.posting') : t('testimony.post')}
+            </button>
+          </div>
+        </section>
 
-        {/* Anonymous toggle */}
-        <label
-          htmlFor="testimony-anonymous"
-          style={{ display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer', fontSize: '13px', color: 'rgba(255,255,255,0.7)', userSelect: 'none', marginTop: '12px' }}
-        >
-          <button
-            id="testimony-anonymous"
-            type="button"
-            role="switch"
-            aria-checked={postAnonymous}
-            onClick={() => setPostAnonymous((v) => !v)}
-            style={{
-              width: '44px', height: '26px', borderRadius: '999px',
-              border: '1px solid rgba(212,168,67,0.45)',
-              background: postAnonymous ? 'rgba(212,175,55,0.45)' : 'rgba(255,255,255,0.08)',
-              padding: '3px', cursor: 'pointer', flexShrink: 0,
-              transition: 'background 0.15s ease',
-            }}
-          >
-            <span style={{
-              display: 'block', width: '20px', height: '20px', borderRadius: '50%',
-              background: postAnonymous ? '#D4AF37' : 'rgba(255,255,255,0.4)',
-              marginLeft: postAnonymous ? '18px' : '0',
-              transition: 'margin-left 0.15s ease, background 0.15s ease',
-              boxShadow: '0 1px 3px rgba(0,0,0,0.25)',
-            }} />
-          </button>
-          <span>{t('testimony.postAnonymously')}</span>
-        </label>
+        {error ? <p className="sanctuary-testimony-status" data-kind="error" role="alert">{error}</p> : null}
 
-        {/* Char count + post button */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '12px' }}>
-          <span style={{ fontSize: '12px', color: 'rgba(212,168,67,0.6)' }}>
-            {trimmed.length}/{CONTENT_MAX}
-          </span>
-          <button
-            type="button"
-            onClick={handlePost}
-            disabled={posting || !trimmed}
-            style={{
-              background: 'linear-gradient(135deg,#D4A843,#F0C040)',
-              color: '#1A1200',
-              border: 'none',
-              borderRadius: '50px',
-              padding: '10px 28px',
-              fontWeight: 700,
-              fontSize: '14px',
-              cursor: posting || !trimmed ? 'not-allowed' : 'pointer',
-              opacity: posting || !trimmed ? 0.55 : 1,
-            }}
-          >
-            {posting ? t('testimony.posting') : t('testimony.post')}
-          </button>
-        </div>
-      </section>
-
-      {error ? (
-        <p style={{ color: 'rgba(255,160,160,0.95)', fontSize: '14px', marginBottom: '16px' }}>{error}</p>
-      ) : null}
-
-      <section>
-        <h2 className="testimony-section-h2" style={{
-          fontSize: '10px', letterSpacing: '0.18em', color: '#D4A843',
-          textTransform: 'uppercase', margin: '0 0 12px 0', fontWeight: 700,
-        }}>
-          {t('testimony.testimonies')}
-        </h2>
-
-        {/* Filter pills */}
-        <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '16px' }}>
-          {TESTIMONY_CATEGORIES.map((category) => {
-            const active = category === activeCategory
-            return (
+        <section>
+          <p className="sanctuary-testimony-kicker">{t('testimony.testimonies')}</p>
+          <div className="sanctuary-testimony-filters" role="tablist" aria-label={t('testimony.testimonies')}>
+            {TESTIMONY_CATEGORIES.map((category) => (
               <button
                 key={category}
                 type="button"
-                className="tw-pill-btn"
+                aria-pressed={category === activeCategory}
                 onClick={() => setActiveCategory(category)}
-                style={{
-                  background: active ? 'linear-gradient(135deg,#D4A843,#F0C040)' : (isDaytime ? 'rgba(0,0,0,0.07)' : 'rgba(255,255,255,0.05)'),
-                  color: active ? '#1A1200' : (isDaytime ? 'rgba(0,0,0,0.65)' : 'rgba(255,255,255,0.6)'),
-                  border: active ? 'none' : (isDaytime ? '1px solid rgba(0,0,0,0.15)' : '1px solid rgba(255,255,255,0.1)'),
-                  boxShadow: active ? '0 0 10px rgba(212,168,67,0.3)' : 'none',
-                  borderRadius: '50px',
-                  padding: '7px 16px',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  whiteSpace: 'nowrap',
-                  flexShrink: 0,
-                }}
               >
                 {category}
               </button>
-            )
-          })}
-        </div>
-
-        {loading ? (
-          <p style={{ color: 'rgba(255,255,255,0.45)', padding: '20px 0' }}>{t('common.loading')}</p>
-        ) : filteredRows.length === 0 ? (
-          <div className="home-gold-glass" style={{ borderRadius: '16px', padding: '48px 20px', textAlign: 'center' }}>
-            <p style={{ fontSize: '40px', margin: '0 0 12px 0', filter: 'drop-shadow(0 0 10px rgba(212,168,67,0.5))' }}>⚓</p>
-            <p style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px 0' }}>
-              Be the first to share
-            </p>
-            <p style={{ color: 'rgba(251,191,36,0.6)', fontSize: '13px', margin: 0 }}>
-              Your testimony encourages others
-            </p>
+            ))}
           </div>
-        ) : (
-          <div className="testimony-list-stack" style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-            <style>{SUPPORTER_BORDER_KEYFRAMES}{SHIMMER_KEYFRAMES}</style>
-            {filteredRows.map((testimony) => {
-              const isAnon = Boolean(testimony.is_anonymous)
-              const name = isAnon ? t('testimony.anonymousBeliever') : displayAuthorName(testimony.author_profile, t)
-              const avatarUrl = isAnon ? null : testimony.author_profile?.avatar_url
-              const authorTier = testimony.author_profile?.supporter_tier
-              const authorBorder = testimony.author_profile?.profile_border
-              const authorColor = testimony.author_profile?.name_color
-              const avatarBorderStyle = isAnon ? {} : getAvatarBorderStyle(authorTier, authorBorder)
-              const counts = countsByTestimony[testimony.id] || { amen: 0, love: 0, fire: 0, cross: 0 }
-              const my = myReactionByTestimony[testimony.id]
-              const isOwnPost = testimony.user_id === user?.id
 
-              const getNameStyle = (tier) => {
-                const colorToken = String(authorColor || '').toLowerCase()
-                if (colorToken === 'shimmer-gold') {
-                  return {
-                    background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
-                    backgroundSize: '200%',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                    animation: 'shimmer-gold 2s infinite linear',
-                  }
-                }
-                if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(String(authorColor || ''))) {
-                  return { color: authorColor }
-                }
-                if (tier === 'lifetime') {
-                  return {
-                    background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
-                    backgroundSize: '200%',
-                    WebkitBackgroundClip: 'text',
-                    WebkitTextFillColor: 'transparent',
-                    backgroundClip: 'text',
-                    animation: 'shimmer-gold 2s infinite linear',
-                  }
-                } else if (tier === 'monthly') {
-                  return { color: '#93c5fd' }
-                }
-                return { color: 'var(--text-primary)' }
-              }
-              return (
-                <article key={testimony.id} className="tw-card home-gold-glass" style={{ borderRadius: '16px', padding: '16px', position: 'relative' }}>
-                  {isOwnPost && (
+          {loading ? (
+            <CardSkeleton label={t('common.loading')} />
+          ) : filteredRows.length === 0 ? (
+            <div className="sanctuary-testimony-empty">
+              <strong>{rows.length === 0 ? t('testimony.beFirst') : t('testimony.noTopic')}</strong>
+              <p>{rows.length === 0 ? t('testimony.emptyDetail') : t('testimony.subtitle')}</p>
+            </div>
+          ) : (
+            <div className="sanctuary-testimony-list">
+              {filteredRows.map((testimony) => {
+                const isAnon = Boolean(testimony.is_anonymous)
+                const name = isAnon ? t('testimony.anonymousBeliever') : displayAuthorName(testimony.author_profile, t)
+                const avatarUrl = isAnon ? null : testimony.author_profile?.avatar_url
+                const authorTier = testimony.author_profile?.supporter_tier
+                const authorBorder = testimony.author_profile?.profile_border
+                const avatarBorderStyle = isAnon ? {} : getAvatarBorderStyle(authorTier, authorBorder, testimony.author_profile?.legacy_cosmetics === true)
+                const counts = countsByTestimony[testimony.id] || { amen: 0, love: 0, fire: 0, cross: 0 }
+                const my = myReactionByTestimony[testimony.id]
+                const isOwnPost = testimony.user_id === user?.id
+                const nameStyle = isAnon ? undefined : membershipNameStyle(testimony.author_profile)
+                return (
+                  <article key={testimony.id} className="sanctuary-testimony-card">
                     <button
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
+                      className="sanctuary-testimony-more"
+                      aria-label={isOwnPost ? t('testimony.edit') : t('testimony.report')}
+                      aria-expanded={menuOpen === testimony.id}
+                      onClick={(event) => {
+                        event.stopPropagation()
                         setMenuOpen(menuOpen === testimony.id ? null : testimony.id)
                         setDeleteConfirmOpen(null)
                       }}
-                      style={{
-                        position: 'absolute',
-                        top: '12px',
-                        right: '12px',
-                        background: 'transparent',
-                        color: 'rgba(255,255,255,0.5)',
-                        fontSize: '18px',
-                        cursor: 'pointer',
-                        padding: '4px 8px',
-                        borderRadius: '8px',
-                        border: 'none',
-                        transition: 'color 0.15s ease',
-                      }}
-                      onMouseEnter={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.9)'}
-                      onMouseLeave={(e) => e.currentTarget.style.color = 'rgba(255,255,255,0.5)'}
                     >
-                      ⋮
+                      <MoreHorizontal size={18} aria-hidden="true" />
                     </button>
-                  )}
-                  {menuOpen === testimony.id && (
-                    <div
-                      onClick={(e) => e.stopPropagation()}
-                      style={{
-                        position: 'absolute',
-                        top: '36px',
-                        right: '12px',
-                        background: 'rgba(10,20,50,0.98)',
-                        border: '1px solid rgba(212,168,67,0.2)',
-                        borderRadius: '12px',
-                        padding: deleteConfirmOpen === testimony.id ? '8px' : '8px 0',
-                        zIndex: 100,
-                        boxShadow: '0 8px 32px rgba(0,0,0,0.4)',
-                        minWidth: '160px',
-                      }}
-                    >
-                      {deleteConfirmOpen === testimony.id ? (
-                        <div style={{ padding: '8px 12px' }}>
-                          <p style={{ margin: '0 0 8px 0', fontSize: '13px', color: '#ffffff', opacity: 1, WebkitTextFillColor: '#ffffff' }}>
-                            {t('testimony.deleteConfirm')}
-                          </p>
-                          <div style={{ display: 'flex', gap: '8px' }}>
-                            <button
-                              type="button"
-                              onClick={() => handleDeleteTestimony(testimony.id)}
-                              style={{
-                                flex: 1,
-                                padding: '6px 12px',
-                                background: 'rgba(255,107,107,0.2)',
-                                color: '#ff6b6b',
-                                border: '1px solid rgba(255,107,107,0.3)',
-                                borderRadius: '6px',
-                                fontSize: '12px',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              Delete
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setDeleteConfirmOpen(null)}
-                              style={{
-                                flex: 1,
-                                padding: '6px 12px',
-                                background: 'rgba(255,255,255,0.1)',
-                                color: 'rgba(255,255,255,0.8)',
-                                border: '1px solid rgba(255,255,255,0.1)',
-                                borderRadius: '6px',
-                                fontSize: '12px',
-                                cursor: 'pointer',
-                              }}
-                            >
-                              Cancel
-                            </button>
-                          </div>
+                    {menuOpen === testimony.id && !isOwnPost ? (
+                      <div className="sanctuary-testimony-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+                        <button type="button" role="menuitem" onClick={() => { setReportId(testimony.id); setReportReason('Inappropriate'); setMenuOpen(null) }}>
+                          <Flag size={14} aria-hidden="true" /> {t('testimony.report')}
+                        </button>
+                      </div>
+                    ) : null}
+                    {menuOpen === testimony.id && isOwnPost ? (
+                      deleteConfirmOpen === testimony.id ? (
+                        <div className="sanctuary-testimony-dialog" role="dialog" aria-label={t('testimony.deleteConfirm')} onClick={(event) => event.stopPropagation()}>
+                          <p>{t('testimony.deleteConfirm')}</p>
+                          <button type="button" data-danger="true" onClick={() => handleDeleteTestimony(testimony.id)}>{t('testimony.deleteAction')}</button>
+                          <button type="button" onClick={() => setDeleteConfirmOpen(null)}>{t('testimony.cancel')}</button>
                         </div>
                       ) : (
-                        <div>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingId(testimony.id)
-                              setEditContent(testimony.content)
-                              setMenuOpen(null)
-                            }}
-                            style={{
-                              padding: '10px 16px',
-                              color: 'rgba(255,255,255,0.9)',
-                              fontSize: '14px',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '8px',
-                              background: 'transparent',
-                              border: 'none',
-                              width: '100%',
-                            }}
-                          >
-                            ✏️ Edit
+                        <div className="sanctuary-testimony-menu" role="menu" onClick={(event) => event.stopPropagation()}>
+                          <button type="button" role="menuitem" onClick={() => { setEditingId(testimony.id); setEditContent(testimony.content); setMenuOpen(null) }}>
+                            <Pencil size={14} aria-hidden="true" /> {t('testimony.edit')}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => setDeleteConfirmOpen(testimony.id)}
-                            style={{
-                              padding: '10px 16px',
-                              color: '#ff6b6b',
-                              fontSize: '14px',
-                              cursor: 'pointer',
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '8px',
-                              background: 'transparent',
-                              border: 'none',
-                              width: '100%',
-                            }}
-                          >
-                            🗑️ {t('testimony.deleteAction')}
+                          <button type="button" role="menuitem" data-danger="true" onClick={() => setDeleteConfirmOpen(testimony.id)}>
+                            <Trash2 size={14} aria-hidden="true" /> {t('testimony.deleteAction')}
                           </button>
                         </div>
+                      )
+                    ) : null}
+                    <div className="sanctuary-testimony-person">
+                      {avatarUrl ? (
+                        <img src={avatarUrl} alt="" style={avatarBorderStyle} />
+                      ) : (
+                        <span className="sanctuary-testimony-avatar" style={avatarBorderStyle} aria-hidden="true">{(name[0] || 'A').toUpperCase()}</span>
                       )}
-                    </div>
-                  )}
-                  <div className="flex items-start gap-3" style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
-                    {avatarUrl ? (
-                      <img src={avatarUrl} alt="" style={{ width: '44px', height: '44px', borderRadius: '50%', objectFit: 'cover', flexShrink: 0, ...avatarBorderStyle }} />
-                    ) : (
-                      <span style={{
-                        width: '44px', height: '44px', borderRadius: '50%', flexShrink: 0,
-                        background: 'linear-gradient(135deg,#78350f,#D4A843)',
-                        display: 'flex', alignItems: 'center', justifyContent: 'center',
-                        fontWeight: 700, color: '#ffffff', fontSize: isAnon ? '18px' : '17px',
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.3)',
-                        ...avatarBorderStyle,
-                      }} aria-hidden={isAnon}>
-                        {isAnon ? '✝️' : (name[0] || 'A').toUpperCase()}
-                      </span>
-                    )}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      {/* Name row */}
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                        {isAnon ? (
-                          <p style={{ margin: 0, fontWeight: 700, fontSize: '15px', color: '#ffffff' }}>{name}</p>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div className="sanctuary-testimony-row" style={{ marginTop: 0 }}>
+                          {isAnon ? (
+                            <strong>{name}</strong>
+                          ) : (
+                            <button type="button" style={nameStyle} onClick={() => testimony.user_id && navigate(`/profile/${testimony.user_id}`)}>
+                              {name}
+                            </button>
+                          )}
+                          <span className="sanctuary-testimony-time">{timeAgo(testimony.created_at)}</span>
+                        </div>
+                        {editingId === testimony.id ? (
+                          <div className="sanctuary-testimony-edit">
+                            <textarea value={editContent} onChange={(event) => setEditContent(event.target.value.slice(0, CONTENT_MAX))} rows={4} />
+                            <div className="sanctuary-testimony-row">
+                              <span>{editContent.length}/{CONTENT_MAX}</span>
+                              <button type="button" onClick={() => { setEditingId(null); setEditContent('') }}>{t('testimony.cancel')}</button>
+                              <button type="button" data-primary="true" onClick={() => handleEditSave(testimony.id)} disabled={saving || !editContent.trim()}>
+                                {saving ? t('testimony.saving') : t('testimony.save')}
+                              </button>
+                            </div>
+                          </div>
                         ) : (
-                          <button type="button" onClick={() => testimony.user_id && navigate(`/profile/${testimony.user_id}`)}
-                            style={{ background: 'none', border: 'none', padding: 0, cursor: testimony.user_id ? 'pointer' : 'default', fontWeight: 700, fontSize: '15px', ...getNameStyle(authorTier), textAlign: 'left' }}>
-                            {name}
-                            {authorTier === 'monthly' && <span style={{ marginLeft: '4px', fontSize: '12px' }}>⭐</span>}
-                            {authorTier === 'lifetime' && <span style={{ marginLeft: '4px', fontSize: '12px' }}>👑</span>}
-                          </button>
+                          <p className="sanctuary-testimony-body-text">{testimony.content}</p>
                         )}
-                        <span style={{ fontSize: '11px', color: 'rgba(212,168,67,0.6)', flexShrink: 0 }}>{timeAgo(testimony.created_at)}</span>
-                      </div>
-
-                      {/* Edit mode or content */}
-                      {editingId === testimony.id ? (
-                        <div style={{ marginTop: '8px' }}>
-                          <textarea
-                            value={editContent}
-                            onChange={(e) => setEditContent(e.target.value.slice(0, CONTENT_MAX))}
-                            rows={4}
-                            style={{
-                              width: '100%', borderRadius: '12px', padding: '10px 14px', resize: 'none',
-                              color: '#ffffff', fontSize: '14px', background: 'rgba(255,255,255,0.07)',
-                              border: '1.5px solid rgba(212,168,67,0.35)', outline: 'none', boxSizing: 'border-box', fontFamily: 'inherit',
-                            }}
-                          />
-                          <div style={{ display: 'flex', gap: '8px', marginTop: '8px', alignItems: 'center' }}>
-                            <span style={{ fontSize: '11px', color: 'rgba(212,168,67,0.5)', flex: 1 }}>{editContent.length}/{CONTENT_MAX}</span>
-                            <button type="button" onClick={() => handleEditSave(testimony.id)} disabled={saving || !editContent.trim()}
-                              style={{ padding: '6px 16px', background: 'linear-gradient(135deg,#D4A843,#F0C040)', color: '#1A1200', border: 'none', borderRadius: '50px', fontSize: '12px', fontWeight: 700, cursor: saving || !editContent.trim() ? 'not-allowed' : 'pointer', opacity: saving || !editContent.trim() ? 0.6 : 1 }}>
-                              {saving ? t('testimony.saving') : t('testimony.save')}
-                            </button>
-                            <button type="button" onClick={() => { setEditingId(null); setEditContent('') }}
-                              style={{ padding: '6px 14px', background: 'rgba(255,255,255,0.08)', color: 'rgba(255,255,255,0.7)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '50px', fontSize: '12px', cursor: 'pointer' }}>
-                              {t('testimony.cancel')}
-                            </button>
-                          </div>
+                        <div className="sanctuary-testimony-reacts">
+                          {reactions.map((reaction) => {
+                            const active = my === reaction.key
+                            const count = counts[reaction.key] ?? 0
+                            return (
+                              <button
+                                key={reaction.key}
+                                type="button"
+                                className="sanctuary-testimony-react"
+                                aria-pressed={active}
+                                aria-label={reaction.label}
+                                disabled={!user?.id || reactionBusy === testimony.id}
+                                onClick={() => toggleReaction(testimony.id, reaction.key)}
+                              >
+                                <span aria-hidden="true">{reaction.icon}</span>
+                                {count > 0 ? <span>{count}</span> : null}
+                              </button>
+                            )
+                          })}
+                          <span className="sanctuary-testimony-tag">{categorizeTestimony(testimony.content)}</span>
                         </div>
-                      ) : (
-                        <p style={{ margin: '8px 0 0', fontSize: '14px', lineHeight: 1.65, color: 'rgba(220,220,220,0.92)' }}>{testimony.content}</p>
-                      )}
-
-                      {/* Reactions + category tag */}
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '12px', alignItems: 'center' }}>
-                        {reactions.map((r) => {
-                          const active = my === r.key
-                          const n = counts[r.key] ?? 0
-                          return (
-                            <button key={r.key} type="button"
-                              disabled={!user?.id || reactionBusy === testimony.id}
-                              onClick={() => toggleReaction(testimony.id, r.key)}
-                              title={r.label}
-                              style={{
-                                display: 'flex', alignItems: 'center', gap: '4px',
-                                borderRadius: '50px', padding: '5px 10px', fontSize: '15px',
-                                border: active ? '1px solid rgba(212,168,67,0.45)' : '1px solid rgba(255,255,255,0.1)',
-                                background: active ? 'rgba(212,168,67,0.18)' : 'rgba(255,255,255,0.06)',
-                                color: active ? '#D4A843' : 'rgba(255,255,255,0.7)',
-                                cursor: user?.id ? 'pointer' : 'not-allowed',
-                                backdropFilter: 'blur(6px)',
-                              }}>
-                              <span aria-hidden>{r.icon}</span>
-                              {n > 0 && <span style={{ fontSize: '12px' }}>{n}</span>}
-                            </button>
-                          )
-                        })}
-                        {/* Category tag */}
-                        <span style={{
-                          marginLeft: 'auto', padding: '4px 10px', borderRadius: '50px',
-                          background: 'rgba(255,255,255,0.1)', fontSize: '11px',
-                          color: '#D4A843', fontWeight: 600,
-                        }}>
-                          {categorizeTestimony(testimony.content)}
-                        </span>
                       </div>
                     </div>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        )}
-      </section>
+                  </article>
+                )
+              })}
+            </div>
+          )}
+        </section>
+      </div>
 
-      {toast && (
-        <div style={{
-          position: 'fixed',
-          bottom: '100px',
-          left: '50%',
-          transform: 'translateX(-50%)',
-          background: 'rgba(212, 168, 67, 0.95)',
-          color: '#0a1428',
-          padding: '12px 24px',
-          borderRadius: '50px',
-          fontSize: '14px',
-          fontWeight: 600,
-          zIndex: 1000,
-          boxShadow: '0 4px 20px rgba(0,0,0,0.3)',
-        }}>
-          {toast}
+      {reportId ? (
+        <div className="sanctuary-testimony-dialog sanctuary-testimony-report" role="dialog" aria-label={t('testimony.reportTitle')}>
+          <p>{t('testimony.reportTitle')}</p>
+          {['Inappropriate', 'Offensive', 'Spam', 'Other'].map((reason) => (
+            <button key={reason} type="button" aria-pressed={reportReason === reason} onClick={() => setReportReason(reason)}>{reason}</button>
+          ))}
+          <button type="button" data-danger="true" onClick={handleReport} disabled={reportBusy} aria-busy={reportBusy}>{reportBusy ? t('common.loading') : t('testimony.report')}</button>
+          <button type="button" onClick={() => setReportId(null)}>{t('testimony.cancel')}</button>
         </div>
-      )}
+      ) : null}
 
+      {toast ? <div className="sanctuary-testimony-toast" role="status">{toast}</div> : null}
     </div>
   )
 }

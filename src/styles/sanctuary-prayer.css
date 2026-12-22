@@ -1,0 +1,1101 @@
+.sanctuary-prayer,
+.sanctuary-prayer-sheet,
+.sanctuary-prayer-player,
+.sanctuary-prayer-player-layer,
+.sanctuary-narrator-layer,
+.sanctuary-narrator-sheet {
+  --sanctuary-serif: 'Lora', Georgia, serif;
+  color: var(--sanctuary-ink);
+}
+
+.content-scroll.sanctuary-prayer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 0 !important;
+  background: var(--sanctuary-page);
+  color: var(--sanctuary-ink);
+}
+
+.sanctuary-prayer-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(268px, 32vw, 380px);
+  overflow: hidden;
+  background: var(--sx-surface);
+}
+
+.sanctuary-prayer-hero-image,
+.sanctuary-prayer-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sanctuary-prayer-hero-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 76% 70%;
+}
+
+.sanctuary-prayer-hero::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--sanctuary-page) 0%, rgb(20 16 24 / 82%) 16%, transparent 58%),
+    linear-gradient(90deg, rgb(14 10 18 / 84%), rgb(22 16 28 / 42%) 46%, transparent 74%);
+}
+
+.sanctuary-prayer-hero-copy {
+  width: min(100%, 760px);
+  margin-inline: auto;
+  padding: 88px max(18px, env(safe-area-inset-right, 0px)) 28px max(18px, env(safe-area-inset-left, 0px));
+}
+
+.sanctuary-prayer-hero .sanctuary-hero-kicker {
+  margin-bottom: 10px;
+}
+
+.sanctuary-prayer-body {
+  width: min(100%, 760px);
+  margin: 0 auto;
+  padding: 16px max(18px, env(safe-area-inset-right, 0px)) 96px max(18px, env(safe-area-inset-left, 0px));
+}
+
+.sanctuary-prayer .sanctuary-guest-banner {
+  align-items: flex-start;
+  gap: 6px 14px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  overflow: visible;
+  border: 1px solid #594653;
+  border-radius: 14px;
+  background: linear-gradient(110deg, var(--sx-surface), var(--sx-surface-2) 72%);
+}
+
+.sanctuary-prayer .sanctuary-guest-banner > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.sanctuary-prayer .sanctuary-guest-banner p {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-prayer .sanctuary-guest-banner button {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.sanctuary-prayer-title {
+  max-width: 11em;
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: 400 clamp(2.5rem, 6.4vw, 4.4rem)/1.05 var(--sanctuary-serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.sanctuary-prayer-title em {
+  color: var(--sanctuary-gold);
+  font-style: italic;
+}
+
+.sanctuary-prayer-lede {
+  max-width: 34rem;
+  margin: 12px 0 0;
+  color: #efe4d4;
+  font: italic 400 clamp(1rem, 2.2vw, 1.2rem)/1.5 var(--sanctuary-serif);
+}
+
+.sanctuary-prayer-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.sanctuary-prayer-stat {
+  padding: 16px 18px 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--sx-surface), var(--sx-surface-2) 72%);
+  text-align: start;
+  box-shadow: none;
+}
+
+.sanctuary-prayer-stat strong {
+  display: block;
+  color: var(--sanctuary-gold);
+  font: 400 1.7rem/1 var(--sanctuary-serif);
+}
+
+.sanctuary-prayer-stat span {
+  display: block;
+  margin-top: 4px;
+  color: var(--sanctuary-muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sanctuary-prayer-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding: 4px;
+  border: 1px solid #6a5344;
+  border-radius: 999px;
+  background: var(--sx-surface-2);
+}
+
+.sanctuary-prayer-tab {
+  min-height: 44px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sanctuary-muted);
+  font-family: var(--sanctuary-serif);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.sanctuary-prayer-tab[aria-selected='true'] {
+  background: linear-gradient(180deg, #f6dfb1 0%, #e2bc86 48%, #c89962 100%);
+  color: #2a1c16;
+  box-shadow: none;
+}
+
+.sanctuary-prayer-add {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 16px;
+  border-radius: 14px;
+  font-family: var(--sanctuary-serif);
+  font-size: 1.08rem;
+  box-shadow: none;
+}
+
+.sanctuary-prayer-panel {
+  display: grid;
+  gap: 14px;
+}
+
+.sanctuary-prayer-card,
+.sanctuary-guided-card,
+.sanctuary-wall-card {
+  border: 1px solid #6a5344;
+  border-radius: 18px;
+  background: var(--sx-surface);
+  box-shadow: none;
+}
+
+.sanctuary-prayer-scripture {
+  padding: clamp(18px, 4vw, 28px);
+  text-align: center;
+}
+
+.sanctuary-prayer-scripture .sanctuary-kicker {
+  justify-content: center;
+}
+
+.sanctuary-prayer-quote {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: italic 400 clamp(1.15rem, 2.4vw, 1.45rem)/1.5 var(--sanctuary-serif);
+  text-wrap: pretty;
+}
+
+.sanctuary-prayer-reference {
+  margin: 14px 0 0;
+  color: var(--sanctuary-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sanctuary-prayer-empty {
+  padding: 32px 24px 28px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgb(231 180 110 / 10%), transparent 58%),
+    var(--sx-surface);
+}
+
+.sanctuary-prayer-empty-icon {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin: 0 auto 14px;
+  border: 1px solid #9c7d62;
+  border-radius: 14px;
+  background: var(--sanctuary-page);
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-prayer-empty h2,
+.sanctuary-wall-card h3,
+.sanctuary-guided-title {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: 400 1.55rem/1.25 var(--sanctuary-serif);
+}
+
+.sanctuary-prayer-empty p,
+.sanctuary-prayer-status,
+.sanctuary-wall-meta,
+.sanctuary-prayer-date {
+  margin: 8px 0 0;
+  color: var(--sanctuary-muted);
+  font-size: 0.94rem;
+  line-height: 1.55;
+}
+
+.sanctuary-prayer-empty .sanctuary-button {
+  margin-top: 18px;
+}
+
+.sanctuary-prayer-item {
+  padding: 16px 16px 14px;
+}
+
+.sanctuary-prayer-item[data-answered='true'] {
+  opacity: 0.92;
+}
+
+.sanctuary-prayer-item-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.sanctuary-prayer-status-mark {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.sanctuary-prayer-dot,
+.sanctuary-prayer-check {
+  display: grid;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.sanctuary-prayer-dot {
+  width: 10px;
+  height: 10px;
+  margin-inline: 9px;
+  background: var(--sanctuary-gold);
+  box-shadow: 0 0 12px rgb(231 196 141 / 55%);
+}
+
+.sanctuary-prayer-check {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #d6ae7c;
+  background: #d6ae7c;
+  color: #251921;
+}
+
+.sanctuary-prayer-status-copy {
+  min-width: 0;
+  text-align: start;
+}
+
+.sanctuary-prayer-status-copy strong {
+  display: block;
+  color: var(--sanctuary-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sanctuary-prayer-text {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: 400 1.05rem/1.6 var(--sanctuary-serif);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-prayer-actions,
+.sanctuary-prayer-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.sanctuary-prayer-actions .sanctuary-button,
+.sanctuary-prayer-confirm .sanctuary-button {
+  flex: 1 1 140px;
+}
+
+.sanctuary-prayer-delete {
+  flex: 0 0 auto;
+  margin-inline-start: auto;
+  color: var(--sanctuary-muted);
+}
+
+.sanctuary-button-danger {
+  border-color: #8a4d55;
+  color: #ffc9cf;
+  background: rgb(138 61 72 / 16%);
+}
+
+.sanctuary-prayer-fab {
+  position: fixed;
+  z-index: 80;
+  right: max(18px, env(safe-area-inset-right, 0px));
+  bottom: calc(88px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid #e5c493;
+  border-radius: 50%;
+  background: linear-gradient(170deg, #f6dfb1 0%, #e6c18d 46%, #c89962 100%);
+  color: #281a16;
+  box-shadow: inset 0 1px rgb(255 252 239 / 46%), 0 8px 22px rgb(13 8 13 / 35%);
+  cursor: pointer;
+}
+
+.sanctuary-prayer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  background: rgb(12 9 16 / 72%);
+}
+
+.sanctuary-prayer-sheet {
+  position: fixed;
+  z-index: 10051;
+  left: 50%;
+  bottom: 0;
+  width: min(100%, 520px);
+  max-height: min(85dvh, 720px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 22px 20px max(18px, env(safe-area-inset-bottom, 0px));
+  border: 1px solid var(--sanctuary-line);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--sanctuary-chrome);
+  color: var(--sanctuary-ink);
+  transform: translateX(-50%);
+}
+
+.sanctuary-prayer-sheet h2,
+.sanctuary-prayer-player h2 {
+  margin: 0 0 6px;
+  color: var(--sanctuary-ink);
+  font: 400 1.55rem/1.2 var(--sanctuary-serif);
+}
+
+.sanctuary-prayer-sheet p,
+.sanctuary-prayer-hint {
+  margin: 0 0 14px;
+  color: var(--sanctuary-muted);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.sanctuary-prayer-sheet textarea,
+.sanctuary-prayer-player textarea {
+  width: 100%;
+  min-height: 140px;
+  margin-bottom: 8px;
+  padding: 14px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 14px;
+  background: var(--sx-surface-2);
+  color: var(--sanctuary-ink);
+  font: 400 1rem/1.5 var(--sanctuary-serif);
+  resize: vertical;
+}
+
+.sanctuary-prayer-sheet textarea:focus,
+.sanctuary-prayer-player textarea:focus {
+  outline: 2px solid var(--sanctuary-gold);
+  outline-offset: 1px;
+}
+
+.sanctuary-prayer-sheet .sanctuary-button,
+.sanctuary-prayer-player .sanctuary-button {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.sanctuary-prayer-prompt {
+  margin: 0 0 14px;
+  color: var(--sanctuary-gold);
+  font: italic 400 0.92rem/1.45 var(--sanctuary-serif);
+}
+
+.sanctuary-guided {
+  margin-bottom: 28px;
+}
+
+.sanctuary-guided-rail {
+  display: flex;
+  gap: 12px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.sanctuary-guided-rail::-webkit-scrollbar {
+  display: none;
+}
+
+.sanctuary-guided-card {
+  display: flex;
+  flex: 0 0 168px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-height: 196px;
+  padding: 16px 12px 14px;
+  scroll-snap-align: start;
+  color: var(--sanctuary-ink);
+  text-align: center;
+  cursor: pointer;
+}
+
+.sanctuary-guided-icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #9c7d62;
+  border-radius: 12px;
+  background: var(--sx-surface);
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-guided-title {
+  font-size: 1.05rem;
+}
+
+.sanctuary-guided-meta {
+  color: var(--sanctuary-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sanctuary-guided-play {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-top: auto;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #f6dfb1, #c89962);
+  color: #281a16;
+  box-shadow: none;
+}
+
+.sanctuary-prayer-player-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10061;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(72px + env(safe-area-inset-top, 0px)) 16px calc(88px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
+  pointer-events: none;
+}
+
+.sanctuary-prayer-player {
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 440px);
+  max-height: min(88dvh, 760px);
+  padding: 18px 18px 16px;
+  overflow: auto;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 22px;
+  background: var(--sanctuary-chrome);
+  color: var(--sanctuary-ink);
+  pointer-events: auto;
+  box-shadow: 0 18px 50px rgb(8 5 12 / 45%);
+}
+
+.sanctuary-prayer-player-top,
+.sanctuary-narrator-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+button.sanctuary-back {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #9c7d62;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--sanctuary-gold);
+  cursor: pointer;
+}
+
+.sanctuary-prayer-player-copy {
+  margin: 8px 0 18px;
+  text-align: center;
+}
+
+.sanctuary-prayer-player-copy p {
+  margin: 8px 0 0;
+  color: var(--sanctuary-muted);
+}
+
+.sanctuary-prayer-player-stage {
+  display: grid;
+  place-items: center;
+  gap: 16px;
+  min-height: 140px;
+  margin-bottom: 12px;
+  color: var(--sanctuary-ink);
+  text-align: center;
+}
+
+.sanctuary-prayer-play {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border: 1px solid #e5c493;
+  border-radius: 50%;
+  background: linear-gradient(170deg, #f6dfb1, #c89962);
+  color: #281a16;
+  cursor: pointer;
+}
+
+.sanctuary-prayer-progress {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--sanctuary-gold);
+}
+
+.sanctuary-prayer-times {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 6px;
+  color: var(--sanctuary-muted);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sanctuary-prayer-mix {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.sanctuary-prayer-mix label {
+  display: grid;
+  gap: 4px;
+  color: var(--sanctuary-muted);
+  font-size: 0.78rem;
+}
+
+.sanctuary-prayer-mix input[type='range'] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--sanctuary-gold);
+}
+
+.sanctuary-prayer-speeds {
+  display: flex;
+  gap: 8px;
+}
+
+.sanctuary-prayer-speeds button {
+  flex: 1;
+  min-height: 44px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sanctuary-ink);
+  cursor: pointer;
+}
+
+.sanctuary-prayer-speeds button[aria-pressed='true'] {
+  border-color: var(--sanctuary-gold);
+  background: color-mix(in srgb, var(--sanctuary-gold) 22%, transparent);
+}
+
+.sanctuary-narrator-launch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  margin-top: 16px;
+  padding: 10px 14px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 14px;
+  background: var(--sx-surface-2);
+  color: var(--sanctuary-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-narrator-launch span {
+  color: var(--sanctuary-gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sanctuary-narrator-launch strong {
+  min-width: 0;
+  font-family: var(--sanctuary-serif);
+  font-size: 1.02rem;
+  font-weight: 400;
+}
+
+.sanctuary-narrator-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 10080;
+  display: flex;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--sanctuary-page);
+  -webkit-overflow-scrolling: touch;
+}
+
+.sanctuary-narrator-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  padding:
+    calc(12px + env(safe-area-inset-top, 0px))
+    max(16px, env(safe-area-inset-right, 0px))
+    calc(24px + env(safe-area-inset-bottom, 0px))
+    max(16px, env(safe-area-inset-left, 0px));
+  overflow: visible;
+  background: var(--sanctuary-chrome);
+  color: var(--sanctuary-ink);
+}
+
+.sanctuary-narrator-head {
+  margin-bottom: 8px;
+}
+
+.sanctuary-narrator-head h2 {
+  margin: 4px 0 6px;
+}
+
+.sanctuary-narrator-head p {
+  margin: 0;
+  color: var(--sanctuary-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.sanctuary-narrator-list {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sanctuary-narrator-card {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #6a5344;
+  border-radius: 18px;
+  background: var(--sx-surface);
+}
+
+.sanctuary-narrator-card.is-selected {
+  border-color: var(--sanctuary-gold);
+  box-shadow: inset 3px 0 0 var(--sanctuary-gold);
+}
+
+.sanctuary-narrator-copy strong,
+.sanctuary-narrator-copy span,
+.sanctuary-narrator-selected {
+  display: block;
+}
+
+.sanctuary-narrator-copy strong {
+  color: var(--sanctuary-ink);
+  font-family: var(--sanctuary-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  line-height: 1.3;
+}
+
+.sanctuary-narrator-copy > span:not(.sanctuary-narrator-selected) {
+  margin-top: 6px;
+  color: #efe4d4;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.sanctuary-narrator-selected {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--sanctuary-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sanctuary-narrator-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+
+.sanctuary-narrator-actions .sanctuary-button {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+
+@media (min-width: 768px) {
+  .sanctuary-narrator-layer {
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 28px 20px;
+    background: rgb(12 9 16 / 72%);
+  }
+
+  .sanctuary-narrator-sheet {
+    width: min(100%, 680px);
+    min-height: 0;
+    max-height: min(86dvh, 860px);
+    overflow: auto;
+    border: 1px solid var(--sanctuary-line);
+    border-radius: 22px;
+    box-shadow: 0 18px 50px rgb(8 5 12 / 45%);
+  }
+
+  .sanctuary-narrator-actions {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .sanctuary-narrator-actions .sanctuary-button-gold {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 1100px) {
+  .sanctuary-narrator-sheet {
+    width: min(100%, 980px);
+  }
+
+  .sanctuary-narrator-list {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.sanctuary-prayer-player-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.sanctuary-wall {
+  display: grid;
+  gap: 14px;
+}
+
+.sanctuary-wall-subtitle {
+  margin: -6px 0 4px;
+  color: var(--sanctuary-muted);
+  font: italic 400 1rem/1.5 var(--sanctuary-serif);
+  text-align: center;
+}
+
+.sanctuary-wall-share {
+  width: 100%;
+}
+
+.sanctuary-wall-list {
+  display: grid;
+  gap: 12px;
+}
+
+.sanctuary-wall-card {
+  padding: 16px;
+}
+
+.sanctuary-wall-card-top,
+.sanctuary-wall-card-foot,
+.sanctuary-wall-person {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.sanctuary-wall-person {
+  justify-content: flex-start;
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.sanctuary-wall-avatar,
+.sanctuary-wall-avatar-fallback {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sanctuary-wall-avatar-fallback {
+  display: grid;
+  place-items: center;
+  border: 1px solid #9c7d62;
+  background: var(--sx-surface);
+  color: var(--sanctuary-gold);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.sanctuary-wall-name {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font-weight: 650;
+}
+
+.sanctuary-wall-body {
+  margin: 12px 0;
+  color: var(--sanctuary-ink);
+  font: 400 1.05rem/1.6 var(--sanctuary-serif);
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-wall-tools {
+  display: flex;
+  gap: 4px;
+}
+
+.sanctuary-icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sanctuary-gold);
+  cursor: pointer;
+}
+
+.sanctuary-choice {
+  width: 100%;
+  margin-bottom: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 12px;
+  background: var(--sx-surface-2);
+  color: var(--sanctuary-ink);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-choice[aria-pressed='true'] {
+  border-color: var(--sanctuary-gold);
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-prayer-error {
+  margin-top: 10px;
+  color: #ffc9cf;
+  font-size: 0.82rem;
+}
+
+.sanctuary-prayer .sanctuary-button-gold,
+.sanctuary-prayer-sheet .sanctuary-button-gold,
+.sanctuary-prayer-player .sanctuary-button-gold {
+  box-shadow: none;
+}
+
+.sanctuary-prayer .prayer-faithful-toast,
+.sanctuary-prayer-toast {
+  border-color: #6a5344;
+  background: var(--sx-surface);
+  color: var(--sanctuary-ink);
+  box-shadow: none;
+}
+
+.sanctuary-prayer :is(a, button):focus-visible,
+.sanctuary-prayer-sheet :is(button, textarea):focus-visible,
+.sanctuary-prayer-player :is(button, input):focus-visible,
+.sanctuary-narrator-sheet :is(button):focus-visible {
+  outline: 2px solid var(--sanctuary-gold);
+  outline-offset: 2px;
+}
+
+@media (max-width: 767px) {
+  .sanctuary-prayer-player-layer {
+    align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding:
+      calc(12px + env(safe-area-inset-top, 0px))
+      12px
+      calc(96px + env(safe-area-inset-bottom, 0px));
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .sanctuary-prayer-player {
+    width: min(100%, 440px);
+    max-height: none;
+    margin-top: 4px;
+  }
+}
+
+@media (max-width: 540px) {
+  .sanctuary-prayer-hero {
+    min-height: clamp(236px, 62vw, 300px);
+  }
+
+  .sanctuary-prayer-hero-image {
+    object-position: 80% 74%;
+  }
+
+  .sanctuary-prayer-hero::after {
+    background: linear-gradient(0deg, var(--sanctuary-page) 0%, rgb(20 16 24 / 90%) 22%, rgb(20 16 24 / 55%) 48%, transparent 78%);
+  }
+
+  .sanctuary-prayer-hero-copy {
+    padding-top: 84px;
+    padding-bottom: 20px;
+  }
+
+  .sanctuary-prayer .sanctuary-guest-banner {
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .sanctuary-prayer .sanctuary-guest-banner > div {
+    flex: 1 1 auto;
+  }
+
+  .sanctuary-prayer .sanctuary-guest-banner button {
+    margin-inline-start: 0;
+  }
+
+  .sanctuary-prayer-title {
+    max-width: 8em;
+    font-size: clamp(2.35rem, 11vw, 3rem);
+  }
+}
+
+@media (hover: hover) {
+  .sanctuary-prayer-tab:hover,
+  .sanctuary-guided-card:hover,
+  .sanctuary-icon-button:hover,
+  .sanctuary-prayer-fab:hover {
+    filter: brightness(1.08);
+  }
+}
+
+[data-theme='day'] .sanctuary-prayer :is(h1, h2, h3, .sanctuary-prayer-title, .sanctuary-prayer-quote, .sanctuary-prayer-text, .sanctuary-wall-body, .sanctuary-wall-name, .sanctuary-guided-title),
+[data-theme='day'] .sanctuary-prayer-sheet :is(h2, p, button, span, .sanctuary-prayer-prompt),
+[data-theme='day'] .sanctuary-prayer-player :is(h2, p, .sanctuary-prayer-player-stage),
+[data-theme='day'] .sanctuary-narrator-sheet :is(h2, strong) {
+  color: var(--sanctuary-ink) !important;
+}
+
+[data-theme='day'] .sanctuary-prayer-tab[aria-selected='true'] {
+  color: #2a1c16 !important;
+}
+
+[data-theme='day'] .sanctuary-prayer :is(.sanctuary-kicker, .sanctuary-prayer-reference, .sanctuary-prayer-stat strong, .sanctuary-prayer-status-copy strong, .sanctuary-guided-meta, .sanctuary-guided-icon, .sanctuary-icon-button),
+[data-theme='day'] .sanctuary-prayer-sheet .sanctuary-prayer-prompt,
+[data-theme='day'] .sanctuary-choice[aria-pressed='true'] {
+  color: var(--sanctuary-gold) !important;
+}
+
+[data-theme='day'] .sanctuary-prayer :is(.sanctuary-prayer-lede, .sanctuary-prayer-stat span, .sanctuary-prayer-date, .sanctuary-prayer-empty p, .sanctuary-prayer-status, .sanctuary-wall-subtitle, .sanctuary-wall-meta, .sanctuary-guest-banner p) {
+  color: var(--sanctuary-muted) !important;
+}
+
+[data-theme='day'] .sanctuary-narrator-sheet :is(p, .sanctuary-narrator-copy span) {
+  color: var(--sanctuary-ink) !important;
+}
+
+[data-theme='day'] .sanctuary-narrator-selected,
+[data-theme='day'] .sanctuary-narrator-launch span,
+[data-theme='day'] .sanctuary-narrator-sheet .sanctuary-button:not(.sanctuary-button-gold) {
+  color: var(--sanctuary-gold) !important;
+}
+
+[data-theme='day'] :is(.sanctuary-prayer, .sanctuary-prayer-sheet, .sanctuary-prayer-player, .sanctuary-narrator-sheet) :is(.sanctuary-button-gold, .sanctuary-prayer-fab, .sanctuary-guided-play, .sanctuary-prayer-play, .sanctuary-prayer-check) {
+  color: #281a16 !important;
+}
+
+[data-theme='day'] :is(.sanctuary-prayer-sheet, .sanctuary-prayer-player) :is(textarea, input) {
+  background: var(--sx-surface-2) !important;
+  color: var(--sanctuary-ink) !important;
+  border-color: var(--sanctuary-line) !important;
+}
+
+[data-theme='day'] :is(.sanctuary-prayer-sheet, .sanctuary-prayer-player) :is(textarea, input)::placeholder {
+  color: var(--sanctuary-muted) !important;
+}
+
+[data-theme='day'] .sanctuary-prayer-error,
+[data-theme='day'] .sanctuary-button-danger {
+  color: #ffc9cf !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sanctuary-prayer,
+  .sanctuary-prayer-fab,
+  .prayer-faithful-toast,
+  .prayer-faithful-toast__sparkle {
+    animation: none !important;
+  }
+}

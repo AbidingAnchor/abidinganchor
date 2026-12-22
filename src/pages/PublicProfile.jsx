@@ -1,9 +1,14 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link, useParams, useNavigate } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
+import SanctuaryBackButton from '../components/SanctuaryBackButton'
 import { SHIMMER_KEYFRAMES } from '../hooks/useNameStyle'
+import { membershipNameStyle, membershipRecognition } from '../utils/membership'
+import '../styles/sanctuary-membership.css'
+import '../styles/sanctuary-account.css'
+import { ProfileSkeleton } from '../components/SanctuaryPlaceholders'
 
 function formatMemberSince(iso, t) {
   if (!iso) return t('profile.unknown')
@@ -36,7 +41,6 @@ function buildFaithBadges({ profile, hasReadChapter, hasPrayerWallPost, t }) {
 export default function PublicProfile() {
   const { t } = useTranslation()
   const { userId } = useParams()
-  const navigate = useNavigate()
   const { user } = useAuth()
   const [profile, setProfile] = useState(null)
   const [loading, setLoading] = useState(true)
@@ -59,11 +63,18 @@ export default function PublicProfile() {
       setLoading(true)
       setError('')
       try {
-        const { data, error: fetchError } = await supabase
-          .from('profiles')
-          .select('id, username, full_name, avatar_url, bio, favorite_verse, is_supporter, is_founding_member, reading_streak, weekly_active_days, verses_read, last_chapter, created_at, supporter_tier')
-          .eq('id', userId)
-          .maybeSingle()
+        const visible = await supabase.rpc('get_visible_profile', { p_id: userId })
+        let data = visible.data
+        let fetchError = visible.error
+        if (fetchError?.code === 'PGRST202') {
+          const fallback = await supabase
+            .from('profiles')
+            .select('id, username, full_name, avatar_url, bio, favorite_verse, is_supporter, is_founding_member, reading_streak, verses_read, created_at, supporter_tier, name_color, profile_border, legacy_cosmetics')
+            .eq('id', userId)
+            .maybeSingle()
+          data = fallback.data
+          fetchError = fallback.error
+        }
         if (fetchError) throw fetchError
         if (!data) {
           setError(t('profile.notFound'))
@@ -103,24 +114,10 @@ export default function PublicProfile() {
 
   const bio = profile?.bio?.trim() || ''
   const favoriteVerse = profile?.favorite_verse?.trim() || ''
-  const hasReadChapter = Math.max(0, Number(profile?.verses_read) || 0) > 0 || Boolean(profile?.last_chapter)
+  const hasReadChapter = Math.max(0, Number(profile?.verses_read) || 0) > 0 || Math.max(0, Number(profile?.reading_streak) || 0) > 0
   const faithBadges = buildFaithBadges({ profile, hasReadChapter, hasPrayerWallPost, t })
 
-  const getNameStyle = (supporterTier) => {
-    if (supporterTier === 'lifetime') {
-      return {
-        background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
-        backgroundSize: '200%',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        animation: 'shimmer-gold 2s infinite linear',
-      }
-    } else if (supporterTier === 'monthly') {
-      return { color: '#93c5fd' }
-    }
-    return { color: 'var(--text-primary)' }
-  }
+  const getNameStyle = (row) => membershipNameStyle(row)
 
   const handlePrayForUser = async () => {
     if (!profile?.id || praying) return
@@ -172,7 +169,7 @@ export default function PublicProfile() {
 
   return (
     <div
-      className="content-scroll content-scroll--nav-clear"
+      className="content-scroll content-scroll--nav-clear sanctuary-account"
       style={{
         padding: '60px 16px 120px',
         maxWidth: '680px',
@@ -184,11 +181,7 @@ export default function PublicProfile() {
       }}
     >
       <style>{SHIMMER_KEYFRAMES}</style>
-      {loading && (
-        <div className="flex items-center justify-center h-48">
-          <p className="text-gold-accent text-lg">{t('profile.loading')}</p>
-        </div>
-      )}
+      {loading && <ProfileSkeleton label={t('profile.loading')} />}
       {error && (
         <div className="flex items-center justify-center h-48">
           <p className="text-red-300 text-lg">{error}</p>
@@ -196,30 +189,8 @@ export default function PublicProfile() {
       )}
       {!loading && !error && profile && (
         <>
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <button
-              type="button"
-              onClick={() => navigate(-1)}
-              style={{
-                width: '40px',
-                height: '40px',
-                background: 'rgba(255,255,255,0.08)',
-                border: '1px solid rgba(212,168,67,0.3)',
-                borderRadius: '50%',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'pointer',
-                color: '#D4A843',
-                fontSize: '20px',
-              }}
-            >
-              ←
-            </button>
-            <div style={{ flex: 1, textAlign: 'center' }}>
-              <span style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff' }}>{t('profile.title')}</span>
-            </div>
-            <div style={{ width: '40px' }} />
+          <div className="mb-4 flex items-center gap-3">
+            <SanctuaryBackButton />
           </div>
           <div className="mb-4 flex items-center justify-between gap-3">
             <button
@@ -293,7 +264,10 @@ export default function PublicProfile() {
                 </div>
               )}
               <div style={{ minWidth: 0, flex: 1 }}>
-                <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, ...getNameStyle(profile.supporter_tier) }}>{displayName}</p>
+                <p style={{ margin: 0, fontSize: '20px', fontWeight: 700, ...getNameStyle(profile) }}>
+                  {displayName}
+                  {membershipRecognition(profile) ? <> <span className="sx-membership-recognition">{membershipRecognition(profile)}</span></> : null}
+                </p>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '8px' }}>
                   {faithBadges.length > 0 ? faithBadges.map((badge) => (
                     <span

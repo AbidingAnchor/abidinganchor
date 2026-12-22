@@ -1,4 +1,5 @@
 import { supabase } from '../lib/supabase'
+import { readOwnProfile } from '../lib/ownProfile'
 import { applyDailyStreakOnAppOpen } from '../lib/dailyAppStreak'
 import { getLocalCalendarDateKey } from './localCalendarDate'
 
@@ -10,7 +11,7 @@ export async function getStreak() {
   try {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user?.id) return { currentStreak: 0, lastReadDate: null, longestStreak: 0 }
-    const { data, error } = await supabase.from('profiles').select('reading_streak,last_active_date,longest_streak').eq('id', user.id).single()
+    const { data, error } = await readOwnProfile(user.id, ['reading_streak', 'last_active_date', 'longest_streak'])
     console.log('[getStreak] Reading from profiles:', {
       userId: user.id,
       reading_streak: data?.reading_streak,
@@ -36,11 +37,7 @@ export async function recordReadingToday() {
     const { data: { user } } = await supabase.auth.getUser()
     if (!user?.id) return { currentStreak: 0, lastReadDate: null, longestStreak: 0 }
     const result = await applyDailyStreakOnAppOpen(user.id)
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('last_active_date, longest_streak')
-      .eq('id', user.id)
-      .maybeSingle()
+    const { data: profile } = await readOwnProfile(user.id, ['last_active_date', 'longest_streak'])
     return {
       currentStreak: result.currentStreak,
       longestStreak: Number(profile?.longest_streak || 0),

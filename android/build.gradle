@@ -17,7 +17,12 @@ buildscript {
 
 apply from: "variables.gradle"
 
-allprojects {
+def redirectedBuildRoot = providers.gradleProperty('abidingBuildRoot')
+allprojects { project ->
+    if (redirectedBuildRoot.isPresent()) {
+        def projectPath = project.path == ':' ? 'root' : project.path.substring(1).replace(':', '/')
+        project.layout.buildDirectory.fileValue(new File(redirectedBuildRoot.get(), projectPath))
+    }
     repositories {
         google()
         mavenCentral()

@@ -1,7 +1,32 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Check, Compass, Feather, Heart, Moon, Pause, Play, Shield, Sparkles, Sunrise, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import SanctuaryBackButton from './SanctuaryBackButton'
 import { GUIDED_PRAYERS } from '../data/guidedPrayers'
+import { NARRATOR_CANDIDATES, RECORDED_NARRATOR_ID, narratorPrayerUrl } from '../data/narratorCandidates'
+import {
+  GUIDED_PLAYBACK_RATES,
+  narrationVolume,
+  playbackRate,
+  rememberedNarrator,
+  storeNarrationVolume,
+  storeNarrator,
+  storePlaybackRate,
+} from '../lib/guidedVoice'
+
+const GUIDED_ICONS = {
+  morning: Sunrise,
+  evening: Moon,
+  peace: Feather,
+  strength: Shield,
+  healing: Heart,
+  guidance: Compass,
+  gratitude: Sparkles,
+  family: Users,
+}
+
+const RECORDED_PREVIEW_SECONDS = 16
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds) || seconds < 0) return '0:00'
@@ -10,48 +35,83 @@ function formatTime(seconds) {
   return `${m}:${s.toString().padStart(2, '0')}`
 }
 
+function initialNarrator() {
+  const id = rememberedNarrator()
+  if (id === RECORDED_NARRATOR_ID || NARRATOR_CANDIDATES.some((item) => item.id === id)) return id
+  return RECORDED_NARRATOR_ID
+}
+
 export default function GuidedPrayersSection() {
   const { t } = useTranslation()
   const [modalPrayer, setModalPrayer] = useState(null)
+  const [voiceOpen, setVoiceOpen] = useState(false)
   const [playing, setPlaying] = useState(false)
   const [loading, setLoading] = useState(false)
   const [currentTime, setCurrentTime] = useState(0)
   const [duration, setDuration] = useState(0)
+  const [voiceLevel, setVoiceLevel] = useState(() => narrationVolume())
+  const [rate, setRate] = useState(() => playbackRate())
+  const [narrationId, setNarrationId] = useState(initialNarrator)
+  const [previewKey, setPreviewKey] = useState('')
   const audioRef = useRef(null)
+  const previewRef = useRef(null)
+  const mixRef = useRef({ voiceLevel, rate })
+
+  const narratorName = useCallback((id) => {
+    if (id === RECORDED_NARRATOR_ID) return t('prayer.guided.currentRecording')
+    const candidate = NARRATOR_CANDIDATES.find((item) => item.id === id)
+    return candidate ? t(candidate.nameKey) : t('prayer.guided.currentRecording')
+  }, [t])
+
+  const stopPreview = useCallback(() => {
+    const preview = previewRef.current
+    if (preview) {
+      preview.onended = null
+      preview.ontimeupdate = null
+      preview.pause()
+      preview.removeAttribute('src')
+      preview.load()
+    }
+    setPreviewKey('')
+  }, [])
 
   const openPlayer = useCallback((prayer) => {
     setModalPrayer(prayer)
   }, [])
 
   const closePlayer = useCallback(() => {
+    stopPreview()
     const el = audioRef.current
     if (el) {
       el.pause()
       el.removeAttribute('src')
       el.load()
     }
+    setVoiceOpen(false)
     setModalPrayer(null)
     setPlaying(false)
     setLoading(false)
     setCurrentTime(0)
     setDuration(0)
-  }, [])
+  }, [stopPreview])
 
   const goPrev = useCallback(() => {
     if (!modalPrayer || GUIDED_PRAYERS.length === 0) return
     let idx = GUIDED_PRAYERS.findIndex((p) => p.id === modalPrayer.id)
     if (idx < 0) idx = 0
     const prev = GUIDED_PRAYERS[(idx - 1 + GUIDED_PRAYERS.length) % GUIDED_PRAYERS.length]
+    stopPreview()
     setModalPrayer(prev)
-  }, [modalPrayer])
+  }, [modalPrayer, stopPreview])
 
   const goNext = useCallback(() => {
     if (!modalPrayer || GUIDED_PRAYERS.length === 0) return
     let idx = GUIDED_PRAYERS.findIndex((p) => p.id === modalPrayer.id)
     if (idx < 0) idx = 0
     const next = GUIDED_PRAYERS[(idx + 1) % GUIDED_PRAYERS.length]
+    stopPreview()
     setModalPrayer(next)
-  }, [modalPrayer])
+  }, [modalPrayer, stopPreview])
 
   useEffect(() => {
     const audio = audioRef.current
@@ -101,14 +161,15 @@ export default function GuidedPrayersSection() {
     setCurrentTime(0)
     setDuration(0)
     audio.pause()
-    audio.src = modalPrayer.url
+    audio.src = narratorPrayerUrl(modalPrayer, narrationId)
     audio.load()
 
     const onReady = () => {
       setLoading(false)
-      audio.play().catch(() => {
-        setPlaying(false)
-      })
+      const mix = mixRef.current
+      audio.volume = mix.voiceLevel
+      audio.playbackRate = mix.rate
+      audio.play().catch(() => setPlaying(false))
     }
     const onErr = () => setLoading(false)
 
@@ -119,18 +180,107 @@ export default function GuidedPrayersSection() {
       audio.removeEventListener('canplay', onReady)
       audio.removeEventListener('error', onErr)
     }
+  }, [modalPrayer, narrationId])
+
+  useEffect(() => {
+    if (!modalPrayer) return undefined
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
   }, [modalPrayer])
+
+  const applyMix = useCallback((level, nextRate) => {
+    const audio = audioRef.current
+    const preview = previewRef.current
+    if (audio) {
+      audio.volume = level
+      audio.playbackRate = nextRate
+    }
+    if (preview && preview.src) {
+      preview.volume = level
+      preview.playbackRate = nextRate
+    }
+  }, [])
+
+  const changeVoiceLevel = (value) => {
+    mixRef.current = { ...mixRef.current, voiceLevel: value }
+    setVoiceLevel(value)
+    storeNarrationVolume(value)
+    applyMix(value, mixRef.current.rate)
+  }
+
+  const changeRate = (value) => {
+    mixRef.current = { ...mixRef.current, rate: value }
+    setRate(value)
+    storePlaybackRate(value)
+    applyMix(mixRef.current.voiceLevel, value)
+  }
+
+  const playSource = (url) => {
+    const audio = audioRef.current
+    if (!audio || !url) return
+    stopPreview()
+    setLoading(true)
+    setCurrentTime(0)
+    audio.pause()
+    audio.src = url
+    audio.volume = voiceLevel
+    audio.playbackRate = rate
+    audio.load()
+    const onReady = () => {
+      setLoading(false)
+      audio.play().catch(() => setPlaying(false))
+    }
+    audio.addEventListener('canplay', onReady, { once: true })
+  }
+
+  const approveNarrator = (id) => {
+    storeNarrator(id)
+    setVoiceOpen(false)
+    if (id === narrationId) {
+      playSource(narratorPrayerUrl(modalPrayer, id))
+      return
+    }
+    stopPreview()
+    setNarrationId(id)
+  }
+
+  const startPreview = (id) => {
+    const preview = previewRef.current
+    if (!preview || !modalPrayer) return
+    audioRef.current?.pause()
+    const candidate = NARRATOR_CANDIDATES.find((item) => item.id === id)
+    const url = id === RECORDED_NARRATOR_ID ? modalPrayer.url : candidate?.preview
+    if (!url) return
+    const key = `${id}:voice`
+    setPreviewKey(key)
+    preview.pause()
+    preview.src = url
+    preview.volume = mixRef.current.voiceLevel
+    preview.playbackRate = mixRef.current.rate
+    const cap = id === RECORDED_NARRATOR_ID ? RECORDED_PREVIEW_SECONDS : 0
+    preview.ontimeupdate = () => {
+      if (cap && preview.currentTime >= cap) stopPreview()
+    }
+    preview.onended = () => stopPreview()
+    preview.play().catch(() => setPreviewKey(''))
+  }
 
   const togglePlayPause = useCallback(() => {
     const audio = audioRef.current
     if (!audio || !modalPrayer) return
     if (playing) {
       audio.pause()
-    } else {
-      setLoading(true)
-      audio.play().catch(() => setLoading(false))
+      return
     }
-  }, [modalPrayer, playing])
+    stopPreview()
+    audio.volume = voiceLevel
+    audio.playbackRate = rate
+    setLoading(true)
+    audio.play().catch(() => setLoading(false))
+  }, [modalPrayer, playing, voiceLevel, rate, stopPreview])
 
   const seek = useCallback(
     (e) => {
@@ -145,222 +295,215 @@ export default function GuidedPrayersSection() {
   )
 
   useEffect(() => {
-    if (!modalPrayer) return
+    if (!modalPrayer) return undefined
     const onKey = (e) => {
-      if (e.key === 'Escape') closePlayer()
+      if (e.key !== 'Escape') return
+      if (voiceOpen) {
+        stopPreview()
+        setVoiceOpen(false)
+        return
+      }
+      closePlayer()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [modalPrayer, closePlayer])
+  }, [modalPrayer, voiceOpen, closePlayer, stopPreview])
+
+  const narrators = [
+    {
+      id: RECORDED_NARRATOR_ID,
+      name: t('prayer.guided.currentRecording'),
+      detail: t('prayer.guided.currentDetail'),
+    },
+    ...NARRATOR_CANDIDATES.map((candidate) => ({
+      id: candidate.id,
+      name: t(candidate.nameKey),
+      detail: t(candidate.detailKey),
+    })),
+  ]
 
   return (
-    <section className="mb-8" aria-labelledby="guided-prayers-heading">
-      <style>{`
-        @keyframes breathing-circle {
-          0%, 100% { transform: scale(1); opacity: 0.3; }
-          50% { transform: scale(1.08); opacity: 0.5; }
-        }
-        @keyframes gold-glow-pulse {
-          0%, 100% { transform: scale(1); opacity: 0.4; box-shadow: 0 0 20px rgba(212, 168, 67, 0.3); }
-          50% { transform: scale(1.05); opacity: 0.7; box-shadow: 0 0 40px rgba(212, 168, 67, 0.5); }
-        }
-        @keyframes rotating-ring {
-          0% { transform: rotate(0deg); opacity: 0.3; }
-          100% { transform: rotate(360deg); opacity: 0.3; }
-        }
-        @keyframes ripple-wave {
-          0% { transform: scale(0.8); opacity: 0.2; }
-          50% { transform: scale(1.2); opacity: 0.4; }
-          100% { transform: scale(0.8); opacity: 0.2; }
-        }
-        @keyframes floating-particle {
-          0%, 100% { transform: translateY(0) scale(1); opacity: 0.3; }
-          50% { transform: translateY(-10px) scale(1.1); opacity: 0.6; }
-        }
-      `}</style>
+    <section className="sanctuary-guided" aria-labelledby="guided-prayers-heading">
       <audio ref={audioRef} preload="metadata" playsInline hidden />
+      <audio ref={previewRef} preload="none" playsInline hidden />
 
-      <h2
-        id="guided-prayers-heading"
-        className="font-semibold text-lg mb-4"
-        style={{
-          color: 'rgba(251, 191, 36, 0.86)',
-          fontSize: '11px',
-          letterSpacing: '0.18em',
-          textTransform: 'uppercase',
-        }}
-      >
+      <h2 id="guided-prayers-heading" className="sanctuary-kicker">
         {t('prayer.guided.title')}
       </h2>
 
-      <div style={{
-        display: 'flex',
-        flexDirection: 'row',
-        gap: '16px',
-        overflowX: 'auto',
-        paddingBottom: '12px',
-        scrollbarWidth: 'none',
-        msOverflowStyle: 'none',
-        width: '100%',
-        scrollSnapType: 'x mandatory',
-        scrollBehavior: 'smooth',
-      }}>
-        {GUIDED_PRAYERS.map((prayer) => (
-          <div
-            key={prayer.id}
-            className="home-gold-glass rounded-2xl p-4"
-            style={{
-              minWidth: '160px',
-              width: '160px',
-              minHeight: '200px',
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              cursor: 'pointer',
-              transition: 'all 0.2s ease',
-              flexShrink: 0,
-              scrollSnapAlign: 'start',
-            }}
-            onClick={() => openPlayer(prayer)}
-          >
-            <div>
-              <div style={{ fontSize: '36px', marginBottom: '14px', textAlign: 'center' }}>{prayer.emoji}</div>
-              <h3 style={{ color: '#ffffff', fontSize: '16px', fontWeight: 700, marginBottom: '8px', textAlign: 'center' }}>{t(prayer.title)}</h3>
-              <p style={{ color: 'rgba(251, 191, 36, 0.72)', fontSize: '12px', textAlign: 'center', fontWeight: 600 }}>
+      <div className="sanctuary-guided-rail">
+        {GUIDED_PRAYERS.map((prayer) => {
+          const Icon = GUIDED_ICONS[prayer.category] || Heart
+          return (
+            <button
+              key={prayer.id}
+              type="button"
+              className="sanctuary-guided-card"
+              onClick={() => openPlayer(prayer)}
+            >
+              <span className="sanctuary-guided-icon"><Icon size={18} aria-hidden="true" /></span>
+              <span className="sanctuary-guided-title">{t(prayer.title)}</span>
+              <span className="sanctuary-guided-meta">
                 {t('prayer.guided.durationMinutes', { count: prayer.duration, n: prayer.duration })}
-              </p>
-            </div>
-            <div style={{
-              width: '44px',
-              height: '44px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, #FBBF24 0%, #D4A843 45%, #B8860B 100%)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#0a0f28',
-              fontSize: '18px',
-              margin: '0 auto',
-              boxShadow: '0 0 22px rgba(212, 168, 67, 0.45)',
-            }}>▶</div>
-          </div>
-        ))}
+              </span>
+              <span className="sanctuary-guided-play" aria-hidden="true"><Play size={16} /></span>
+            </button>
+          )
+        })}
       </div>
 
       {modalPrayer && typeof document !== 'undefined'
         ? createPortal(
             <>
-              <div
-                className="fixed inset-0 glass-scrim backdrop-blur-md z-[10060]"
-                style={{
-                  paddingTop: 'var(--sat)',
-                  paddingBottom: 'var(--sab)',
-                }}
-                aria-hidden
-                onClick={closePlayer}
-              />
-              <div
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="guided-player-title"
-                className="fixed inset-0 z-[10061] flex flex-col pointer-events-none"
-                style={{
-                  paddingTop: 'var(--sat)',
-                  paddingBottom: 'var(--sab)',
-                }}
-              >
-                <div className="flex-1 flex items-stretch justify-center p-4 pointer-events-auto min-h-0">
-                  <div className="guided-prayer-player-panel w-full max-w-md flex flex-col p-6 shadow-2xl max-h-full min-h-0 relative overflow-hidden">
-                    <div className="flex justify-end mb-2 shrink-0">
-                      <button
-                        type="button"
-                        className="rounded-full px-3 py-1.5 text-sm font-medium guided-prayer-nav-btn"
-                        onClick={closePlayer}
-                        aria-label={t('prayer.guided.closePlayer')}
-                      >
-                        {t('common.close')}
-                      </button>
-                    </div>
+              <div className="sanctuary-prayer-scrim" aria-hidden="true" onClick={closePlayer} />
+              <div className="sanctuary-prayer-player-layer">
+                <div
+                  className="sanctuary-prayer-player"
+                  role="dialog"
+                  aria-modal={voiceOpen ? undefined : true}
+                  aria-hidden={voiceOpen ? true : undefined}
+                  aria-labelledby="guided-player-title"
+                >
+                  <div className="sanctuary-prayer-player-top">
+                    <SanctuaryBackButton onClick={closePlayer} label={t('prayer.guided.closePlayer')} />
+                  </div>
 
-                    <div className="text-center mb-6 shrink-0">
-                      <p id="guided-player-title" className="text-xl font-bold leading-tight px-2">
-                        {t(modalPrayer.title)}
-                      </p>
-                      <p className="text-sm mt-2">
-                        {t(`prayer.guided.${modalPrayer.category}`)}
-                      </p>
-                    </div>
+                  <div className="sanctuary-prayer-player-copy">
+                    <h2 id="guided-player-title">{t(modalPrayer.title)}</h2>
+                    <p>{t(`prayer.guided.${modalPrayer.category}`)}</p>
+                  </div>
 
-                    <div className="flex-1 flex flex-col items-center justify-center min-h-[120px] mb-6">
-                      <div className="text-center px-4 mb-6">
-                        {modalPrayer.content || t(modalPrayer.title)}
-                      </div>
-                      <div className="relative">
-                        <button
-                          type="button"
-                          className="guided-prayer-play-main"
-                          onClick={togglePlayPause}
-                          aria-label={playing ? t('prayer.guided.pause') : t('prayer.guided.play')}
-                          aria-busy={loading && !playing}
-                        >
-                          {loading && !playing ? (
-                            <span
-                              className="inline-block h-8 w-8 rounded-full border-2 border-current border-t-transparent animate-spin"
-                              aria-hidden
-                            />
-                          ) : playing ? (
-                            <svg width="36" height="36" viewBox="0 0 24 24" fill="currentColor" aria-hidden>
-                              <path d="M6 4h4v16H6V4zm8 0h4v16h-4V4z" />
-                            </svg>
-                          ) : (
-                            <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor" aria-hidden className="ml-1">
-                              <path d="M8 5v14l11-7z" />
-                            </svg>
-                          )}
-                        </button>
-                      </div>
-                    </div>
+                  <div className="sanctuary-prayer-player-stage">
+                    {modalPrayer.content ? <p>{modalPrayer.content}</p> : null}
+                    <button
+                      type="button"
+                      className="sanctuary-prayer-play"
+                      onClick={togglePlayPause}
+                      aria-label={playing ? t('prayer.guided.pause') : t('prayer.guided.play')}
+                      aria-busy={loading && !playing}
+                    >
+                      {loading && !playing ? (
+                        <span className="inline-block h-7 w-7 rounded-full border-2 border-current border-t-transparent animate-spin" aria-hidden="true" />
+                      ) : playing ? (
+                        <Pause size={30} aria-hidden="true" />
+                      ) : (
+                        <Play size={30} aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
 
-                    <div className="mb-6 shrink-0">
-                      <input
-                        type="range"
-                        className="guided-prayer-progress"
-                        min={0}
-                        max={duration > 0 ? duration : 1}
-                        step={0.1}
-                        value={Number.isFinite(currentTime) ? Math.min(currentTime, duration || 1) : 0}
-                        onChange={seek}
-                        aria-valuemin={0}
-                        aria-valuemax={duration}
-                        aria-valuenow={currentTime}
-                        aria-label={t('prayer.guided.progressAria')}
-                      />
-                      <div className="flex justify-between text-xs mt-2 tabular-nums">
-                        <span>{formatTime(currentTime)}</span>
-                        <span>{formatTime(duration)}</span>
-                      </div>
-                    </div>
+                  <input
+                    type="range"
+                    className="sanctuary-prayer-progress"
+                    min={0}
+                    max={duration > 0 ? duration : 1}
+                    step={0.1}
+                    value={Number.isFinite(currentTime) ? Math.min(currentTime, duration || 1) : 0}
+                    onChange={seek}
+                    aria-valuemin={0}
+                    aria-valuemax={duration}
+                    aria-valuenow={currentTime}
+                    aria-label={t('prayer.guided.progressAria')}
+                  />
+                  <div className="sanctuary-prayer-times">
+                    <span>{formatTime(currentTime)}</span>
+                    <span>{formatTime(duration)}</span>
+                  </div>
 
-                    <div className="flex justify-between gap-3 mt-auto shrink-0">
-                      <button
-                        type="button"
-                        className="guided-prayer-nav-btn flex-1"
-                        onClick={goPrev}
-                      >
-                        {t('prayer.guided.prev')}
-                      </button>
-                      <button
-                        type="button"
-                        className="guided-prayer-nav-btn flex-1"
-                        onClick={goNext}
-                      >
-                        {t('prayer.guided.next')}
-                      </button>
+                  <div className="sanctuary-prayer-mix">
+                    <label>
+                      {t('prayer.guided.narrationVolume')}
+                      <input type="range" min="0" max="1" step="0.05" value={voiceLevel} aria-label={t('prayer.guided.narrationVolume')} onChange={(event) => changeVoiceLevel(Number(event.target.value))} />
+                    </label>
+                    <div className="sanctuary-prayer-speeds" role="group" aria-label={t('prayer.guided.speed')}>
+                      {GUIDED_PLAYBACK_RATES.map((option) => (
+                        <button key={option} type="button" aria-pressed={rate === option} onClick={() => changeRate(option)}>{option === 1 ? '1×' : `${option}×`}</button>
+                      ))}
                     </div>
+                  </div>
+
+                  <button type="button" className="sanctuary-narrator-launch" onClick={() => setVoiceOpen(true)}>
+                    <span>{t('prayer.guided.openNarrators')}</span>
+                    <strong>{narratorName(narrationId)}</strong>
+                  </button>
+
+                  <div className="sanctuary-prayer-player-nav">
+                    <button type="button" className="sanctuary-button" onClick={goPrev}>
+                      {t('prayer.guided.prev')}
+                    </button>
+                    <button type="button" className="sanctuary-button" onClick={goNext}>
+                      {t('prayer.guided.next')}
+                    </button>
                   </div>
                 </div>
               </div>
             </>,
+            document.body,
+          )
+        : null}
+
+      {modalPrayer && voiceOpen && typeof document !== 'undefined'
+        ? createPortal(
+            <div className="sanctuary-narrator-layer" onClick={() => { stopPreview(); setVoiceOpen(false) }}>
+              <div
+                className="sanctuary-narrator-sheet"
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="narrator-sheet-title"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <div className="sanctuary-narrator-head">
+                  <SanctuaryBackButton
+                    onClick={() => { stopPreview(); setVoiceOpen(false) }}
+                    label={t('prayer.guided.closeNarrators')}
+                  />
+                  <div>
+                    <h2 id="narrator-sheet-title">{t('prayer.guided.narratorTitle')}</h2>
+                    <p>{t('prayer.guided.narratorLead')}</p>
+                  </div>
+                </div>
+                <ul className="sanctuary-narrator-list">
+                  {narrators.map((narrator) => {
+                    const selected = narrationId === narrator.id
+                    return (
+                      <li key={narrator.id}>
+                        <article className={`sanctuary-narrator-card${selected ? ' is-selected' : ''}`} aria-current={selected ? 'true' : undefined}>
+                          <div className="sanctuary-narrator-copy">
+                            <strong>{narrator.name}</strong>
+                            <span>{narrator.detail}</span>
+                            {selected ? (
+                              <span className="sanctuary-narrator-selected">
+                                <Check size={15} aria-hidden="true" />
+                                {t('prayer.guided.selected')}
+                              </span>
+                            ) : null}
+                          </div>
+                          <div className="sanctuary-narrator-actions">
+                            <button
+                              type="button"
+                              className="sanctuary-button"
+                              aria-pressed={previewKey === `${narrator.id}:voice`}
+                              onClick={() => startPreview(narrator.id)}
+                            >
+                              <Play size={16} aria-hidden="true" />
+                              {t('prayer.guided.voiceOnly')}
+                            </button>
+                            <button
+                              type="button"
+                              className="sanctuary-button sanctuary-button-gold"
+                              aria-pressed={selected}
+                              onClick={() => approveNarrator(narrator.id)}
+                            >
+                              {t('prayer.guided.useVoice')}
+                            </button>
+                          </div>
+                        </article>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </div>
+            </div>,
             document.body,
           )
         : null}

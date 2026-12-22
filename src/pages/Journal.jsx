@@ -21,9 +21,31 @@ import FirstJournalEntryCelebration from '../components/FirstJournalEntryCelebra
 import GuestPreviewBanner from '../components/GuestPreviewBanner'
 import { useIsGuestSession } from '../hooks/useIsGuestSession'
 import { useGuestSignupModal } from '../context/GuestSignupModalContext'
-import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
+import {
+  Check,
+  CloudRain,
+  Feather,
+  Flame,
+  Heart,
+  HelpCircle,
+  PenLine,
+  Plus,
+  Search,
+  Shield,
+  Sparkles,
+} from 'lucide-react'
+import '../styles/sanctuary-journal.css'
 
-const ACCENT_GOLD = '#c9922a'
+const MOOD_ICONS = {
+  grateful: Heart,
+  hopeful: Sparkles,
+  faithful: Shield,
+  struggling: CloudRain,
+  loved: Heart,
+  inspired: Flame,
+  peaceful: Feather,
+  seeking: HelpCircle,
+}
 const JOURNAL_MOUNT_DELAY_MS = 600
 
 const MOOD_OPTIONS = [
@@ -39,7 +61,18 @@ const MOOD_OPTIONS = [
 
 function getMoodDisplay(moodId) {
   const mood = MOOD_OPTIONS.find(m => m.id === moodId)
-  return mood || { emoji: '✍️', label: 'Reflection', color: '#D4A843' }
+  return mood || { id: '', emoji: '✍️', label: 'Reflection', color: '#D4A843' }
+}
+
+function MoodMark({ moodId }) {
+  const mood = getMoodDisplay(moodId)
+  const Icon = MOOD_ICONS[mood.id] || PenLine
+  return (
+    <span className="sanctuary-journal-mood">
+      <Icon size={14} aria-hidden="true" />
+      {mood.label}
+    </span>
+  )
 }
 
 function getPromptForEntryDate(iso, prompts) {
@@ -103,8 +136,6 @@ function Journal() {
   const { openGuestSignupModal } = useGuestSignupModal()
   const navigate = useNavigate()
   const location = useLocation()
-  const themeType = useThemeBackgroundType()
-  const isDaytime = themeType === 'day' || themeType === 'morning' || themeType === 'afternoon'
   const [entries, setEntries] = useState([])
   const [loading, setLoading] = useState(true)
   const [showModal, setShowModal] = useState(false)
@@ -196,14 +227,22 @@ function Journal() {
 
   useEffect(() => {
     const de = location.state?.dailyEncounter
-    if (!de) return
-    setVerseReference(de.reference || '')
-    setVerseText(de.verseText || '')
-    setReflection([de.reflection, de.prompt].filter(Boolean).join('\n\n'))
-    setCurrentStep(2)
-    setShowModal(true)
+    if (de) {
+      setVerseReference(de.reference || '')
+      setVerseText(de.verseText || '')
+      setReflection([de.reflection, de.prompt].filter(Boolean).join('\n\n'))
+      setCurrentStep(2)
+      setShowModal(true)
+      navigate(location.pathname, { replace: true, state: {} })
+      return
+    }
+    const openEntryId = location.state?.openEntryId
+    if (!openEntryId || !entries.length) return
+    const match = entries.find((entry) => String(entry.id) === String(openEntryId))
+    if (!match) return
+    setShowReaderModal(match)
     navigate(location.pathname, { replace: true, state: {} })
-  }, [location.state, location.pathname, navigate])
+  }, [location.state, location.pathname, navigate, entries])
 
   // Guided entry flow state
   const [currentStep, setCurrentStep] = useState(1)
@@ -560,628 +599,234 @@ function Journal() {
   const visibleEntries = entriesExpanded ? filteredEntries : filteredEntries.slice(0, 5)
 
   return (
-    <div style={{ background: 'transparent', minHeight: '100vh', animation: 'fadeIn 0.6s ease-out' }}>
-      <div className="content-scroll" style={{ padding: '60px 16px 80px', maxWidth: '680px', margin: '0 auto' }}>
-        <GuestPreviewBanner />
-        
-        {/* Header */}
-        {!showReaderModal && (
-          <div style={{ 
-            marginBottom: '32px', 
-            animation: 'fadeIn 0.6s ease-out',
-            position: 'relative',
-          }}>
-            <div style={{
-              position: 'absolute',
-              top: '-20px',
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '200px',
-              height: '120px',
-              background: 'radial-gradient(circle, rgba(212, 168, 67, 0.15) 0%, transparent 70%)',
-              pointerEvents: 'none',
-              zIndex: -1,
-            }} />
-            <h1 style={{
-              color: isDaytime ? '#1A1A1A' : '#ffffff',
-              fontSize: '42px',
-              fontWeight: 700,
-              marginBottom: '4px',
-              margin: '0 0 4px 0',
-              fontFamily: 'Georgia, "Times New Roman", serif',
-              letterSpacing: '-0.5px',
-            }}>
-              {t('journal.pageTitle')}
-            </h1>
-            <p style={{
-              color: isDaytime ? 'rgba(26, 26, 26, 0.6)' : 'rgba(255, 255, 255, 0.5)',
-              fontSize: '14px',
-              margin: '0 0 8px 0',
-              fontWeight: 500,
-            }}>
-              {t('journal.pageSubtitle')}
-            </p>
-            <p style={{
-              color: isDaytime ? 'rgba(212,168,67,0.7)' : 'rgba(212, 168, 67, 0.7)',
-              fontSize: '13px',
-              margin: 0,
-              fontStyle: 'italic',
-              fontWeight: 400,
-            }}>
-              {dailyQuote}
-            </p>
+    <>
+    <main className="content-scroll sanctuary-journal">
+      {!showReaderModal && (
+        <section className="sanctuary-journal-hero" aria-labelledby="sanctuary-journal-title">
+          <img
+            className="sanctuary-journal-hero-image"
+            src={`${import.meta.env.BASE_URL}images/sanctuary-journal.webp`}
+            alt=""
+            fetchPriority="high"
+            width="1600"
+            height="900"
+          />
+          <div className="sanctuary-journal-hero-copy">
+            <p className="sanctuary-hero-kicker">{t('journal.pageTitle')}</p>
+            <h1 id="sanctuary-journal-title" className="sanctuary-journal-title">{t('journal.myJournal')}</h1>
+            <p className="sanctuary-journal-lede">{t('journal.pageSubtitle')}</p>
+            <p className="sanctuary-journal-quote">{dailyQuote}</p>
           </div>
-        )}
+        </section>
+      )}
 
-        {/* Stats Bar */}
-        {showReaderModal ? null : (
-          <div style={{
-            display: 'flex',
-            flexDirection: 'column',
-            marginBottom: '32px',
-            padding: '24px',
-            background: 'rgba(255, 255, 255, 0.05)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            border: '1px solid rgba(255, 255, 255, 0.1)',
-            borderRadius: '24px',
-            animation: 'fadeIn 0.6s ease-out 0.1s both',
-          }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-around',
-              marginBottom: '16px',
-            }}>
-              <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '24px', marginBottom: '4px' }}>📝</div>
-                <p style={{ color: '#fbbf24', fontSize: '30px', fontWeight: 700, margin: '0 0 4px 0', lineHeight: 1 }}>{totalEntries}</p>
-                <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '11px', letterSpacing: '1px', margin: 0, fontWeight: 500, textTransform: 'uppercase' }}>{totalEntries === 1 ? t('journal.entrySingular') : t('journal.entryPlural')}</p>
+      <div className="sanctuary-journal-body">
+        {!showReaderModal && (
+          <>
+            <GuestPreviewBanner compact />
+            <div className="sanctuary-journal-stats">
+              <div className="sanctuary-journal-stat">
+                <strong>{totalEntries}</strong>
+                <span>{totalEntries === 1 ? t('journal.entrySingular') : t('journal.entryPlural')}</span>
               </div>
-              <div style={{ width: '1px', height: '40px', background: 'rgba(255, 255, 255, 0.1)' }} />
-              <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '24px', marginBottom: '4px' }}>📅</div>
-                <p style={{ color: '#fbbf24', fontSize: '30px', fontWeight: 700, margin: '0 0 4px 0', lineHeight: 1 }}>{writingStreak}</p>
-                <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '11px', letterSpacing: '1px', margin: 0, fontWeight: 500, textTransform: 'uppercase' }}>{writingStreak === 1 ? t('journal.day') : t('journal.days')}</p>
+              <div className="sanctuary-journal-stat">
+                <strong>{writingStreak}</strong>
+                <span>{t('journal.dayStreaklabel')}</span>
               </div>
-              <div style={{ width: '1px', height: '40px', background: 'rgba(255, 255, 255, 0.1)' }} />
-              <div style={{ textAlign: 'center', flex: 1 }}>
-                <div style={{ fontSize: '24px', marginBottom: '4px' }}>🔥</div>
-                <p style={{ 
-                  color: '#fbbf24', 
-                  fontSize: '30px', 
-                  fontWeight: 700, 
-                  margin: '0 0 4px 0', 
-                  lineHeight: 1,
-                  textShadow: writingStreak > 0 ? '0 0 12px rgba(251,191,36,0.6)' : 'none'
-                }}>{writingStreak}</p>
-                <p style={{ color: 'rgba(255, 255, 255, 0.5)', fontSize: '11px', letterSpacing: '1px', margin: 0, fontWeight: 500, textTransform: 'uppercase' }}>{t('journal.dayStreakLabel', { n: writingStreak })}</p>
+              <div className="sanctuary-journal-stat">
+                <strong>{prayerCount}</strong>
+                <span>{t('journal.prayersLabel')}</span>
               </div>
             </div>
-            {entries.length > 0 && (
-              <div style={{
-                textAlign: 'center',
-                paddingTop: '12px',
-                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
-              }}>
-                <p style={{
-                  color: 'rgba(255, 255, 255, 0.4)',
-                  fontSize: '12px',
-                  margin: 0,
-                  fontWeight: 400,
-                }}>
-                  {new Date(entries[entries.length - 1].created_at).toLocaleDateString(i18n.language, { month: 'long', year: 'numeric' })}
-                </p>
-              </div>
-            )}
-          </div>
+            <div className="sanctuary-journal-week">
+              {weekHeatmapDays.map((day) => (
+                <span
+                  key={day.ymd}
+                  className="sanctuary-journal-day"
+                  data-filled={day.filled || undefined}
+                  data-today={day.isToday || undefined}
+                  title={day.label}
+                >
+                  <i />
+                  {day.label}
+                </span>
+              ))}
+            </div>
+            <button type="button" className="sanctuary-button sanctuary-button-gold sanctuary-journal-new" onClick={handleOpenModal}>
+              <Plus size={18} aria-hidden="true" />
+              {t('journal.newEntry')}
+            </button>
+          </>
         )}
 
         {!showReaderModal ? (
-          <>
-            {loading ? (
-              <div style={{
-                textAlign: 'center',
-                padding: '48px 24px',
-                color: 'rgba(255, 255, 255, 0.5)',
-                animation: 'fadeIn 0.6s ease-out 0.2s both',
-              }}>
-                {t('common.loading')}
+          loading ? (
+            <p className="sanctuary-journal-loading">{t('common.loading')}</p>
+          ) : entries.length > 0 ? (
+            <div>
+              <div className="sanctuary-journal-toolbar">
+                <p>{t('journal.entriesLabel')}</p>
+                <button
+                  type="button"
+                  className="sanctuary-journal-icon-button"
+                  onClick={() => setSearchOpen((open) => !open)}
+                  aria-label={t('journal.searchAria')}
+                  aria-pressed={searchOpen}
+                >
+                  <Search size={18} aria-hidden="true" />
+                </button>
               </div>
-            ) : entries.length > 0 ? (
-          <div style={{ animation: 'fadeIn 0.6s ease-out 0.2s both' }}>
-            <div style={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              marginBottom: '16px',
-            }}>
-              <p style={{
-                margin: 0,
-                fontSize: '11px',
-                letterSpacing: '1.5px',
-                color: 'rgba(212, 168, 67, 0.7)',
-                textTransform: 'uppercase',
-                fontWeight: 600,
-              }}>
-                {t('journal.entriesLabel').toUpperCase()}
-              </p>
-              <button
-                type="button"
-                onClick={() => setSearchOpen((o) => !o)}
-                aria-label={t('journal.searchAria')}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  padding: '8px',
-                  cursor: 'pointer',
-                  color: '#D4A843',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  transition: 'all 0.2s ease',
-                }}
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                  <circle cx="11" cy="11" r="7" />
-                  <path d="M20 20l-3-3" />
-                </svg>
-              </button>
+              {searchOpen && (
+                <input
+                  type="search"
+                  className="sanctuary-journal-search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder={t('journal.searchPlaceholder')}
+                />
+              )}
+              <div className="sanctuary-journal-filters">
+                {(['all', 'week', 'month']).map((key) => {
+                  const label = key === 'all' ? t('journal.filterAll') : key === 'week' ? t('journal.filterWeek') : t('journal.filterMonth')
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      className="sanctuary-journal-filter"
+                      aria-pressed={entryFilter === key}
+                      onClick={() => setEntryFilter(key)}
+                    >
+                      {label}
+                    </button>
+                  )
+                })}
+              </div>
+              {filteredEntries.length === 0 ? (
+                <p className="sanctuary-journal-empty-filter">{t('journal.noMatch')}</p>
+              ) : (
+                <>
+                  <div className="sanctuary-journal-list">
+                    {visibleEntries.map((entry) => {
+                      const date = new Date(entry.created_at || Date.now())
+                      const dateLabel = date.toLocaleDateString(i18n.language, {
+                        weekday: 'long',
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })
+                      const full = (entry.note || '').trim()
+                      const first = full.split('\n')[0]?.trim() || ''
+                      const title = first
+                        ? (first.length > 96 ? `${first.slice(0, 96).trim()}…` : first)
+                        : t('journal.untitled')
+                      const rest = full.slice(first.length).replace(/\s+/g, ' ').trim()
+                      const preview = rest || (first.length > 96 ? first.slice(96).trim() : (!full ? getEntryBodyPreview(entry) : ''))
+                      const wordCount = full.split(/\s+/).filter(Boolean).length
+                      const readTime = Math.max(1, Math.ceil(wordCount / 200))
+                      return (
+                        <article
+                          key={entry.id}
+                          className="sanctuary-journal-card"
+                          onClick={() => setShowReaderModal(entry)}
+                          onKeyDown={(event) => {
+                            if (event.key === 'Enter' || event.key === ' ') {
+                              event.preventDefault()
+                              setShowReaderModal(entry)
+                            }
+                          }}
+                          role="button"
+                          tabIndex={0}
+                        >
+                          <p className="sanctuary-journal-date">{dateLabel}</p>
+                          <h2>{title}</h2>
+                          {preview ? <p className="sanctuary-journal-preview">{preview}</p> : null}
+                          <div className="sanctuary-journal-card-meta">
+                            {entry.mood ? <MoodMark moodId={entry.mood} /> : null}
+                            {entry.entry_type === 'prayer' && entry.answered ? (
+                              <span className="sanctuary-journal-answered">
+                                <Check size={14} aria-hidden="true" />
+                                {t('prayer.statAnswered')}
+                              </span>
+                            ) : null}
+                            <span>{wordCount} {t('journal.wordsLabel', { count: wordCount })}</span>
+                            <span>{readTime} {t('journal.minReadLabel')}</span>
+                          </div>
+                        </article>
+                      )
+                    })}
+                  </div>
+                  {filteredEntries.length > 5 && (
+                    <button type="button" className="sanctuary-journal-more" onClick={() => setEntriesExpanded((expanded) => !expanded)}>
+                      {entriesExpanded ? t('journal.showFewer') : t('journal.seeAll')}
+                    </button>
+                  )}
+                </>
+              )}
             </div>
-            {searchOpen && (
-              <input
-                type="search"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={t('journal.searchPlaceholder')}
-                style={{
-                  width: '100%',
-                  marginBottom: '16px',
-                  padding: '12px 16px',
-                  borderRadius: '12px',
-                  border: '1px solid rgba(212, 168, 67, 0.2)',
-                  background: 'rgba(255, 255, 255, 0.04)',
-                  color: '#ffffff',
-                  fontSize: '14px',
-                  outline: 'none',
-                  boxSizing: 'border-box',
-                }}
-              />
-            )}
-            <div style={{
-              display: 'flex',
-              flexWrap: 'wrap',
-              gap: '10px',
-              marginBottom: '24px',
-            }}>
-              {(['all', 'week', 'month']).map((key) => {
-                const label = key === 'all' ? t('journal.filterAll') : key === 'week' ? t('journal.filterWeek') : t('journal.filterMonth')
-                const active = entryFilter === key
+          ) : (
+            <div className="sanctuary-journal-empty">
+              <h2>{t('journal.emptyTitle')}</h2>
+              <p>{t('journal.emptySub')}</p>
+            </div>
+          )
+        ) : (
+          <div className="sanctuary-journal-reader">
+            <div className="sanctuary-journal-reader-bar">
+              <button type="button" className="sanctuary-journal-text-button" onClick={() => setShowReaderModal(null)}>
+                {t('journal.backStep')}
+              </button>
+              <div className="sanctuary-journal-reader-actions">
+                <button type="button" className="sanctuary-journal-quiet-button" onClick={() => handleEditEntry(showReaderModal)}>
+                  {t('common.edit')}
+                </button>
+                <button type="button" className="sanctuary-journal-quiet-button" data-danger onClick={() => handleDeleteEntry(showReaderModal)}>
+                  {t('common.delete')}
+                </button>
+              </div>
+            </div>
+            <div>
+              <p className="sanctuary-journal-date">
+                {new Date(showReaderModal.created_at || Date.now()).toLocaleDateString(i18n.language, {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                })}
+              </p>
+              <h1>{getEntryTitle(showReaderModal)}</h1>
+              {showReaderModal.mood ? <MoodMark moodId={showReaderModal.mood} /> : null}
+            </div>
+            <p className="sanctuary-journal-note">{showReaderModal.note || getEntryBodyPreview(showReaderModal)}</p>
+            {showReaderModal.reference ? <p className="sanctuary-journal-reference">{showReaderModal.reference}</p> : null}
+            <p className="sanctuary-journal-reader-meta">
+              {(showReaderModal.note || '').split(/\s+/).filter(Boolean).length} {t('journal.wordsLabel', { count: (showReaderModal.note || '').split(/\s+/).filter(Boolean).length })}
+              {' · '}
+              {Math.max(1, Math.ceil((showReaderModal.note || '').split(/\s+/).filter(Boolean).length / 200))} {t('journal.minReadLabel')}
+            </p>
+          </div>
+        )}
+      </div>
+    </main>
+      {/* Mood Picker Modal */}
+      {showMoodPicker && typeof document !== 'undefined' ? createPortal(
+        <>
+          <div className="sanctuary-journal-scrim" aria-hidden="true" onClick={() => setShowMoodPicker(false)} />
+          <div className="sanctuary-journal-sheet" role="dialog" aria-modal="true" onClick={(event) => event.stopPropagation()}>
+            <h2>How are you feeling?</h2>
+            <p>Choose a mood to tag your entry</p>
+            <div className="sanctuary-journal-moods">
+              {MOOD_OPTIONS.map((mood) => {
+                const Icon = MOOD_ICONS[mood.id] || PenLine
                 return (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setEntryFilter(key)}
-                    style={{
-                      padding: '12px 24px',
-                      borderRadius: '50px',
-                      border: active ? 'none' : '1px solid rgba(255, 255, 255, 0.1)',
-                      cursor: 'pointer',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      background: active
-                        ? 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)'
-                        : 'rgba(255, 255, 255, 0.05)',
-                      backdropFilter: active ? 'none' : 'blur(10px)',
-                      WebkitBackdropFilter: active ? 'none' : 'blur(10px)',
-                      color: active ? '#0a1428' : 'rgba(255, 255, 255, 0.6)',
-                      transition: 'all 0.3s ease',
-                      boxShadow: active ? '0 4px 16px rgba(212, 168, 67, 0.4)' : 'none',
-                    }}
-                  >
-                    {label}
+                  <button key={mood.id} type="button" className="sanctuary-journal-mood-choice" onClick={() => handleMoodSelect(mood)}>
+                    <Icon size={16} aria-hidden="true" />
+                    <span>{mood.label}</span>
                   </button>
                 )
               })}
             </div>
-            {filteredEntries.length === 0 ? (
-              <p style={{
-                textAlign: 'center',
-                color: 'rgba(255,255,255,0.5)',
-                fontSize: '14px',
-                padding: '48px 24px',
-                margin: 0,
-              }}>
-                {t('journal.noMatch')}
-              </p>
-            ) : (
-              <>
-                {visibleEntries.map((entry, index) => {
-                  const date = new Date(entry.created_at || Date.now())
-                  const dateLabel = date.toLocaleDateString(i18n.language, { month: 'long', day: 'numeric' })
-                  const dayName = date.toLocaleDateString(i18n.language, { weekday: 'long' })
-                  const wordCount = (entry.note || '').split(/\s+/).filter(w => w).length
-                  const readTime = Math.max(1, Math.ceil(wordCount / 200))
-                  const moodDisplay = getMoodDisplay(entry.mood)
-                  return (
-                    <div
-                      key={entry.id}
-                      onClick={() => setShowReaderModal(entry)}
-                      style={{
-                        background: 'rgba(255, 255, 255, 0.05)',
-                        backdropFilter: 'blur(16px)',
-                        WebkitBackdropFilter: 'blur(16px)',
-                        border: '1px solid rgba(255, 255, 255, 0.1)',
-                        borderRadius: '24px',
-                        padding: '20px',
-                        marginBottom: '16px',
-                        cursor: 'pointer',
-                        transition: 'all 0.3s ease',
-                        animation: `fadeIn 0.6s ease-out ${0.3 + index * 0.08}s both`,
-                        borderLeft: `3px solid ${moodDisplay.color}`,
-                        position: 'relative',
-                      }}
-                      onMouseEnter={(e) => {
-                        e.currentTarget.style.transform = 'translateY(-2px)'
-                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.2)'
-                      }}
-                      onMouseLeave={(e) => {
-                        e.currentTarget.style.transform = 'translateY(0)'
-                        e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)'
-                      }}
-                    >
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px' }}>
-                        <div>
-                          <p style={{
-                            color: '#ffffff',
-                            fontSize: '32px',
-                            fontWeight: 700,
-                            marginBottom: '2px',
-                            lineHeight: 1,
-                          }}>
-                            {dateLabel}
-                          </p>
-                          <p style={{
-                            color: 'rgba(212, 168, 67, 0.7)',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            textTransform: 'capitalize',
-                          }}>
-                            {dayName}
-                          </p>
-                        </div>
-                        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-                          <span
-                            style={{
-                              padding: '6px 14px',
-                              borderRadius: '20px',
-                              background: `${moodDisplay.color}20`,
-                              border: `1px solid ${moodDisplay.color}40`,
-                              color: moodDisplay.color,
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              display: 'flex',
-                              alignItems: 'center',
-                              gap: '4px',
-                            }}
-                          >
-                            {moodDisplay.emoji} {moodDisplay.label}
-                          </span>
-                          {entry.entry_type === 'prayer' && entry.answered && (
-                            <div style={{
-                              width: '32px',
-                              height: '32px',
-                              borderRadius: '50%',
-                              background: 'linear-gradient(135deg, #10B981 0%, #059669 100%)',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'center',
-                              color: '#ffffff',
-                              fontSize: '16px',
-                              fontWeight: 600,
-                            }}>
-                              ✓
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <p style={{
-                        color: 'rgba(255, 255, 255, 0.7)',
-                        fontSize: '15px',
-                        lineHeight: 1.7,
-                        marginTop: '8px',
-                        marginBottom: '16px',
-                        display: '-webkit-box',
-                        WebkitLineClamp: 3,
-                        WebkitBoxOrient: 'vertical',
-                        overflow: 'hidden',
-                        position: 'relative',
-                      }}>
-                        {entry.note || getEntryBodyPreview(entry)}
-                      </p>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px', color: 'rgba(255, 255, 255, 0.4)', fontSize: '12px' }}>
-                        <span>{wordCount} {t('journal.wordsLabel', { count: wordCount })}</span>
-                        <span style={{ color: 'rgba(255, 255, 255, 0.2)' }}>•</span>
-                        <span>{readTime} {t('journal.minReadLabel')}</span>
-                      </div>
-                    </div>
-                  )
-                })}
-                {filteredEntries.length > 5 && (
-                  <button
-                    type="button"
-                    onClick={() => setEntriesExpanded((e) => !e)}
-                    style={{
-                      display: 'block',
-                      width: '100%',
-                      textAlign: 'center',
-                      background: 'none',
-                      border: 'none',
-                      color: '#D4A843',
-                      fontSize: '14px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      padding: '12px 0',
-                    }}
-                  >
-                    {entriesExpanded ? t('journal.showFewer') : t('journal.seeAll')}
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        ) : (
-          <div style={{
-            background: isDaytime ? 'rgba(255, 255, 255, 0.8)' : 'rgba(255, 255, 255, 0.03)',
-            backdropFilter: 'blur(20px)',
-            WebkitBackdropFilter: 'blur(20px)',
-            border: isDaytime ? '1px solid rgba(0, 0, 0, 0.08)' : '1px solid rgba(255, 255, 255, 0.08)',
-            borderRadius: '24px',
-            padding: '56px 32px',
-            textAlign: 'center',
-            boxShadow: isDaytime ? '0 8px 32px rgba(0, 0, 0, 0.1)' : '0 8px 32px rgba(0, 0, 0, 0.3)',
-            animation: 'fadeIn 0.6s ease-out 0.3s both',
-          }}>
-            <div style={{
-              fontSize: '64px',
-              marginBottom: '24px',
-              filter: 'drop-shadow(0 0 24px rgba(212, 168, 67, 0.4))',
-            }}>
-              🕯️
-            </div>
-            <h3 style={{
-              color: isDaytime ? '#1A1A1A' : '#ffffff',
-              fontSize: '24px',
-              fontWeight: 600,
-              marginBottom: '8px',
-              fontFamily: 'Georgia, "Times New Roman", serif',
-            }}>
-              Your story with God starts here
-            </h3>
-            <p style={{
-              color: isDaytime ? 'rgba(26, 26, 26, 0.6)' : 'rgba(255, 255, 255, 0.5)',
-              fontSize: '15px',
-              marginBottom: '32px',
-              lineHeight: 1.6,
-            }}>
-              Begin your journey of reflection and faith
-            </p>
-            <button
-              type="button"
-              onClick={handleOpenModal}
-              style={{
-                padding: '14px 28px',
-                borderRadius: '99px',
-                border: 'none',
-                background: 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                color: '#0a0f28',
-                fontSize: '15px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                boxShadow: '0 4px 20px rgba(212, 168, 67, 0.4)',
-              }}
-              onMouseEnter={(e) => {
-                e.currentTarget.style.transform = 'translateY(-2px)'
-                e.currentTarget.style.boxShadow = '0 6px 24px rgba(212, 168, 67, 0.5)'
-              }}
-              onMouseLeave={(e) => {
-                e.currentTarget.style.transform = 'translateY(0)'
-                e.currentTarget.style.boxShadow = '0 4px 20px rgba(212, 168, 67, 0.4)'
-              }}
-            >
-              Write your first entry
-            </button>
-          </div>
-        )}
-          </>
-        ) : null}
-
-        {/* Reader View (inline, not overlay) */}
-        {showReaderModal && (
-          <div style={{ animation: 'fadeIn 0.3s ease-out' }}>
-            {/* Top buttons */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-              <button onClick={() => setShowReaderModal(null)} style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.7)', fontSize: '15px', cursor: 'pointer', padding: '8px 0' }}>← Back</button>
-              <div style={{ display: 'flex', gap: '10px' }}>
-                <button onClick={() => handleEditEntry(showReaderModal)} style={{ background: 'transparent', borderWidth: '1px', borderStyle: 'solid', borderColor: '#D4A843', color: '#D4A843', borderRadius: '8px', padding: '6px 16px', fontSize: '13px', cursor: 'pointer' }}>{t('common.edit')}</button>
-                <button onClick={() => handleDeleteEntry(showReaderModal)} style={{ background: 'rgba(239,68,68,0.15)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'rgba(239,68,68,0.4)', color: '#ef4444', borderRadius: '8px', padding: '6px 16px', fontSize: '13px', cursor: 'pointer' }}>{t('common.delete')}</button>
-              </div>
-            </div>
-
-            {/* Date + mood */}
-            <div style={{ marginBottom: '24px' }}>
-              <h1 style={{ fontSize: '36px', fontWeight: '700', color: '#ffffff', marginTop: '0', marginBottom: '4px', fontFamily: 'Georgia, serif' }}>{new Date(showReaderModal.created_at || Date.now()).toLocaleDateString(i18n.language, { month: 'short', day: 'numeric' })}</h1>
-              <p style={{ fontSize: '11px', color: '#D4A843', marginTop: '0', marginBottom: '12px', letterSpacing: '0.15em', textTransform: 'uppercase' }}>{new Date(showReaderModal.created_at || Date.now()).toLocaleDateString(i18n.language, { weekday: 'long' }).toUpperCase()}</p>
-              {showReaderModal.mood && (() => {
-                const moodDisplay = getMoodDisplay(showReaderModal.mood)
-                return (
-                  <div style={{ display: 'inline-block', background: moodDisplay.color + '22', borderRadius: '20px', paddingTop: '4px', paddingBottom: '4px', paddingLeft: '12px', paddingRight: '12px', borderWidth: '1px', borderStyle: 'solid', borderColor: moodDisplay.color + '44' }}>
-                    <span style={{ fontSize: '13px', color: moodDisplay.color, fontWeight: '500' }}>{moodDisplay.emoji} {moodDisplay.label}</span>
-                  </div>
-                )
-              })()}
-            </div>
-
-            {/* Entry text card */}
-            <div style={{ background: 'rgba(255,255,255,0.15)', backdropFilter: 'blur(10px)', WebkitBackdropFilter: 'blur(10px)', borderWidth: '1px', borderStyle: 'solid', borderColor: 'rgba(255,255,255,0.2)', borderRadius: '16px', padding: '24px' }}>
-              <p style={{ fontSize: '17px', color: 'rgba(255,255,255,0.9)', lineHeight: '1.8', marginTop: '0', marginBottom: '20px', fontFamily: 'Georgia, serif', whiteSpace: 'pre-wrap' }}>{showReaderModal.note || getEntryBodyPreview(showReaderModal)}</p>
-              {showReaderModal.reference && (
-                <p style={{ fontSize: '14px', color: '#D4A843', fontWeight: '600', marginTop: '16px', marginBottom: '20px', fontFamily: 'Georgia, serif' }}>{showReaderModal.reference}</p>
-              )}
-              <p style={{ fontSize: '12px', color: 'rgba(255,255,255,0.35)', marginTop: '0', marginBottom: '0' }}>{(showReaderModal.note || '').split(/\s+/).filter(w => w).length} {t('journal.wordsLabel', { count: (showReaderModal.note || '').split(/\s+/).filter(w => w).length })} · {Math.max(1, Math.ceil((showReaderModal.note || '').split(/\s+/).filter(w => w).length / 200))} {t('journal.minReadLabel')}</p>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* Floating Compose Button */}
-      {!showReaderModal && (
-        <button
-          type="button"
-          className="journal-fab"
-          onClick={handleOpenModal}
-          style={{
-            position: 'fixed',
-            bottom: '90px',
-            right: '20px',
-            width: '64px',
-            height: '64px',
-            borderRadius: '50%',
-            border: 'none',
-            background: 'linear-gradient(135deg, #f59e0b 0%, #ca8a04 100%)',
-            color: '#0a1428',
-            fontSize: '32px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            boxShadow: '0 0 18px rgba(245, 158, 11, 0.45)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.3s ease',
-            zIndex: 100,
-            animation: 'fadeIn 0.6s ease-out 0.4s both, journalFabGlow 2.4s ease-in-out 1s infinite',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.transform = 'scale(1.05)'
-            e.currentTarget.style.boxShadow = '0 0 28px rgba(245, 158, 11, 0.75)'
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.transform = 'scale(1)'
-            e.currentTarget.style.boxShadow = '0 0 18px rgba(245, 158, 11, 0.45)'
-          }}
-        >
-          +
-        </button>
-      )}
-
-      {/* Mood Picker Modal */}
-      {showMoodPicker && typeof document !== 'undefined' ? createPortal(
-        <>
-          <div
-            aria-hidden="true"
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.6)',
-              zIndex: 10050,
-            }}
-            onClick={() => setShowMoodPicker(false)}
-          />
-          <div
-            role="dialog"
-            aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              width: '100%',
-              maxWidth: '390px',
-              margin: '0 auto',
-              maxHeight: '85vh',
-              overflowY: 'auto',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(212, 168, 67, 0.25)',
-              borderTop: '1px solid rgba(212, 168, 67, 0.4)',
-              borderRadius: '24px 24px 0 0',
-              padding: '24px',
-              zIndex: 10051,
-              animation: 'slideUp 0.3s ease-out',
-            }}
-          >
-            <h2 style={{
-              color: '#D4A843',
-              fontSize: '20px',
-              fontWeight: 600,
-              marginBottom: '8px',
-            }}>
-              How are you feeling?
-            </h2>
-            <p style={{
-              color: 'rgba(255, 255, 255, 0.6)',
-              fontSize: '13px',
-              marginBottom: '20px',
-            }}>
-              Choose a mood to tag your entry
-            </p>
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, 1fr)',
-              gap: '12px',
-            }}>
-              {MOOD_OPTIONS.map((mood) => (
-                <button
-                  key={mood.id}
-                  type="button"
-                  onClick={() => handleMoodSelect(mood)}
-                  style={{
-                    padding: '16px',
-                    borderRadius: '16px',
-                    border: `1px solid ${mood.color}40`,
-                    background: `${mood.color}15`,
-                    color: '#ffffff',
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                  }}
-                  onMouseEnter={(e) => {
-                    e.currentTarget.style.background = `${mood.color}25`
-                    e.currentTarget.style.borderColor = `${mood.color}60`
-                  }}
-                  onMouseLeave={(e) => {
-                    e.currentTarget.style.background = `${mood.color}15`
-                    e.currentTarget.style.borderColor = `${mood.color}40`
-                  }}
-                >
-                  <span style={{ fontSize: '20px' }}>{mood.emoji}</span>
-                  <span>{mood.label}</span>
-                </button>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setShowMoodPicker(false)}
-              style={{
-                width: '100%',
-                padding: '12px',
-                borderRadius: '16px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                background: 'transparent',
-                color: 'rgba(255, 255, 255, 0.6)',
-                fontSize: '14px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-                marginTop: '16px',
-              }}
-            >
-              Cancel
+            <button type="button" className="sanctuary-journal-text-button" onClick={() => setShowMoodPicker(false)}>
+              {t('common.cancel')}
             </button>
           </div>
         </>,
@@ -1192,160 +837,71 @@ function Journal() {
       {showSimpleComposeModal && typeof document !== 'undefined' ? createPortal(
         <>
           <div
+            className="sanctuary-journal-scrim"
             aria-hidden="true"
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0, 0, 0, 0.6)',
-              zIndex: 10050,
-            }}
             onClick={() => setShowSimpleComposeModal(false)}
           />
           <div
+            className="sanctuary-journal-editor"
             role="dialog"
             aria-modal="true"
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              width: '100%',
-              maxWidth: '390px',
-              margin: '0 auto',
-              maxHeight: '85vh',
-              overflowY: 'auto',
-              backdropFilter: 'blur(20px)',
-              WebkitBackdropFilter: 'blur(20px)',
-              border: '1px solid rgba(212, 168, 67, 0.25)',
-              borderTop: '1px solid rgba(212, 168, 67, 0.4)',
-              borderRadius: '24px 24px 0 0',
-              padding: '24px',
-              zIndex: 10051,
-              animation: 'slideUp 0.3s ease-out',
-            }}
+            aria-label={editingEntry ? t('common.edit') : t('journal.newEntry')}
+            onClick={(event) => event.stopPropagation()}
           >
-            <h2 style={{
-              color: '#D4A843',
-              fontSize: '20px',
-              fontWeight: 600,
-              marginBottom: '8px',
-            }}>
-              {editingEntry ? 'Edit Entry' : 'New Entry'}
-            </h2>
-            <p style={{
-              color: 'rgba(255, 255, 255, 0.6)',
-              fontSize: '13px',
-              marginBottom: '8px',
-            }}>
-              {new Date().toLocaleDateString(i18n.language, { weekday: 'long', month: 'long', day: 'numeric' })}
-            </p>
-            <textarea
-              value={simpleComposeDraft}
-              onChange={(e) => setSimpleComposeDraft(e.target.value)}
-              style={{
-                width: '100%',
-                minHeight: '200px',
-                borderRadius: '16px',
-                border: '1px solid rgba(212, 168, 67, 0.2)',
-                background: 'rgba(255, 255, 255, 0.04)',
-                color: '#ffffff',
-                padding: '16px',
-                fontSize: '16px',
-                lineHeight: 1.6,
-                outline: 'none',
-                resize: 'none',
-                marginBottom: '12px',
-              }}
-              placeholder="Write your thoughts, prayers, or reflections..."
-              onFocus={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(212, 168, 67, 0.8)'
-                e.currentTarget.style.boxShadow = '0 0 0 3px rgba(212, 168, 67, 0.1)'
-              }}
-              onBlur={(e) => {
-                e.currentTarget.style.borderColor = 'rgba(212, 168, 67, 0.2)'
-                e.currentTarget.style.boxShadow = 'none'
-              }}
-            />
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              marginBottom: '16px',
-            }}>
-              <p style={{
-                color: '#D4A843',
-                fontSize: '13px',
-                fontWeight: 500,
-              }}>
-                {simpleComposeDraft.trim().split(/\s+/).filter(w => w).length} {t('journal.wordsLabel', { count: simpleComposeDraft.trim().split(/\s+/).filter(w => w).length })}
+            <div className="sanctuary-journal-editor-bar">
+              <button
+                type="button"
+                className="sanctuary-journal-text-button"
+                onClick={() => {
+                  setShowSimpleComposeModal(false)
+                  setSimpleComposeDraft('')
+                  setSelectedMoodForNew(null)
+                  setEditingEntry(null)
+                }}
+              >
+                {t('common.cancel')}
+              </button>
+              <p className="sanctuary-journal-editor-date">
+                {new Date().toLocaleDateString(i18n.language, { weekday: 'long', month: 'long', day: 'numeric' })}
               </p>
-              <p style={{
-                color: 'rgba(255, 255, 255, 0.4)',
-                fontSize: '12px',
-              }}>
-                ~{Math.max(1, Math.ceil(simpleComposeDraft.trim().split(/\s+/).filter(w => w).length / 200))} {t('journal.minReadLabel')}
-              </p>
+              <button
+                type="button"
+                className="sanctuary-button sanctuary-button-gold sanctuary-journal-save"
+                onClick={handleSimpleComposeSave}
+                disabled={simpleComposeSaving || !simpleComposeDraft.trim()}
+              >
+                {simpleComposeSaving ? t('common.saving') : t('journal.saveEntry')}
+              </button>
             </div>
-            <button
-              type="button"
-              onClick={handleSimpleComposeSave}
-              disabled={simpleComposeSaving || !simpleComposeDraft.trim()}
-              style={{
-                width: '100%',
-                padding: '14px',
-                borderRadius: '16px',
-                border: 'none',
-                background: simpleComposeSaving || !simpleComposeDraft.trim()
-                  ? 'rgba(212, 168, 67, 0.3)'
-                  : 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                color: '#0a0f28',
-                fontSize: '15px',
-                fontWeight: 600,
-                cursor: simpleComposeSaving || !simpleComposeDraft.trim() ? 'not-allowed' : 'pointer',
-                opacity: simpleComposeSaving || !simpleComposeDraft.trim() ? 0.6 : 1,
-                marginBottom: '12px',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {simpleComposeSaving ? t('common.saving') : t('journal.saveEntry')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setShowSimpleComposeModal(false)
-                setSimpleComposeDraft('')
-                setSelectedMoodForNew(null)
-                setEditingEntry(null)
-              }}
-              style={{
-                width: '100%',
-                padding: '12px',
-                borderRadius: '16px',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
-                background: 'transparent',
-                color: 'rgba(255, 255, 255, 0.6)',
-                fontSize: '14px',
-                cursor: 'pointer',
-                transition: 'all 0.2s ease',
-              }}
-            >
-              {t('common.cancel')}
-            </button>
+            {selectedMoodForNew?.label ? (
+              <p className="sanctuary-journal-editor-mood">
+                {selectedMoodForNew.label}
+              </p>
+            ) : null}
+            <textarea
+              className="sanctuary-journal-editor-input"
+              value={simpleComposeDraft}
+              onChange={(event) => setSimpleComposeDraft(event.target.value)}
+              placeholder={t('journal.writeFreely')}
+              autoFocus
+            />
+            <p className="sanctuary-journal-editor-meta">
+              {simpleComposeDraft.trim().split(/\s+/).filter(Boolean).length} {t('journal.wordsLabel', { count: simpleComposeDraft.trim().split(/\s+/).filter(Boolean).length })}
+              {' · '}
+              {Math.max(1, Math.ceil(simpleComposeDraft.trim().split(/\s+/).filter(Boolean).length / 200))} {t('journal.minReadLabel')}
+            </p>
           </div>
         </>,
         document.body,
       ) : null}
-
       {showModal && typeof document !== 'undefined' ? createPortal(
           <>
             <div
+              className="sanctuary-journal-scrim"
               aria-hidden="true"
               style={{
                 position: 'fixed',
                 inset: 0,
-                background: 'rgba(0, 0, 0, 0.5)',
-                zIndex: 10050,
               }}
               onClick={() => {
                 setShowModal(false)
@@ -1359,16 +915,17 @@ function Journal() {
               }}
             />
             <div
+              className="sanctuary-journal-sheet sanctuary-journal-guided"
               role="dialog"
               aria-modal="true"
               aria-labelledby="journal-guided-flow-title"
               onClick={(e) => e.stopPropagation()}
               style={{
                 position: 'fixed',
+                zIndex: 10041,
                 top: '50%',
                 left: '50%',
                 transform: 'translate(-50%, -50%)',
-                zIndex: 10051,
                 width: 'min(90vw, 390px)',
                 maxWidth: '100%',
                 maxHeight: '85vh',
@@ -1934,7 +1491,7 @@ function Journal() {
         open={showFirstEntryCelebration}
         onClose={() => setShowFirstEntryCelebration(false)}
       />
-    </div>
+    </>
   )
 }
 

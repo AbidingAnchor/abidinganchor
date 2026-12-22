@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { fetchBibleProjectVideos } from '../lib/youtubeBibleProject'
+import '../styles/sanctuary-tools.css'
+import { apiFetch } from '../utils/apiFetch'
+import { readApiJson } from '../utils/apiJson'
 
 /** Decodes HTML entities in API strings (e.g. &#39; → ', &amp; → &). */
 function decodeHtmlEntities(text) {
@@ -28,7 +30,7 @@ function YouTubeEmbed({ videoId, title, edgeToEdge }) {
         height: 0,
         overflow: 'hidden',
         borderRadius: edgeToEdge ? 0 : '14px',
-        background: 'rgba(0,0,0,0.45)',
+        background: '#171419',
         ...(edgeToEdge
           ? {
               borderTop: '1px solid rgba(212, 168, 67, 0.28)',
@@ -57,14 +59,14 @@ function YouTubeEmbed({ videoId, title, edgeToEdge }) {
   )
 }
 
-function BibleProjectCredit({ style: extraStyle = {} }) {
+function BibleProjectCredit({ onDark = false, style: extraStyle = {} }) {
   return (
     <p
       style={{
         margin: 0,
         fontSize: '11px',
         lineHeight: 1.45,
-        color: 'rgba(255, 255, 255, 0.42)',
+        color: onDark ? 'rgba(248, 239, 226, 0.82)' : 'var(--sx-muted)',
         letterSpacing: '0.01em',
         ...extraStyle,
       }}
@@ -75,9 +77,9 @@ function BibleProjectCredit({ style: extraStyle = {} }) {
         target="_blank"
         rel="noopener noreferrer"
         style={{
-          color: 'rgba(212, 168, 67, 0.65)',
+          color: onDark ? '#e7c48d' : 'var(--sx-gold)',
           textDecoration: 'none',
-          borderBottom: '1px solid rgba(212, 168, 67, 0.22)',
+          borderBottom: onDark ? '1px solid rgba(231, 196, 141, 0.45)' : '1px solid var(--sx-line)',
         }}
       >
         bibleproject.com
@@ -87,8 +89,6 @@ function BibleProjectCredit({ style: extraStyle = {} }) {
 }
 
 export default function BibleVideos() {
-  const apiKey = import.meta.env.VITE_YOUTUBE_API_KEY
-
   const [videos, setVideos] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -96,24 +96,27 @@ export default function BibleVideos() {
   const [selected, setSelected] = useState(null)
 
   const load = useCallback(async () => {
-    if (!apiKey) {
-      setLoading(false)
-      setError(null)
-      setVideos([])
-      return
-    }
     setLoading(true)
     setError(null)
     try {
-      const list = await fetchBibleProjectVideos(apiKey)
-      setVideos(list)
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        throw new Error('You are offline. Videos will load when you reconnect.')
+      }
+      const response = await apiFetch('/api/youtube-bible-project')
+      const payload = await readApiJson(response).catch(() => ({}))
+      if (response.status === 503) {
+        setVideos([])
+        return
+      }
+      if (!response.ok) throw new Error(payload.error || 'Could not load videos')
+      setVideos(Array.isArray(payload.videos) ? payload.videos : [])
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Could not load videos')
       setVideos([])
     } finally {
       setLoading(false)
     }
-  }, [apiKey])
+  }, [])
 
   useEffect(() => {
     load()
@@ -148,18 +151,15 @@ export default function BibleVideos() {
         color: 'var(--text-primary)',
       }}
     >
-      <div
-        className="content-scroll"
-        style={{
-          padding: '0 16px',
-          paddingTop: '12px',
-          paddingBottom: '120px',
-          maxWidth: '640px',
-          margin: '0 auto',
-          width: '100%',
-          background: 'transparent',
-        }}
-      >
+      <div className="content-scroll sanctuary-tool sanctuary-videos">
+        <header className="sanctuary-tool-hero">
+          <img src="/images/sanctuary-tools/bible-videos.webp" alt="" />
+          <div className="sanctuary-tool-hero-copy">
+            <p className="sanctuary-tool-kicker">BibleProject</p>
+            <h1>Bible Videos</h1>
+            <p className="sanctuary-tool-lede">Watch the films already published by BibleProject.</p>
+          </div>
+        </header>
         <div style={{ marginBottom: '16px' }}>
           <input
             id="bible-videos-search"
@@ -174,9 +174,9 @@ export default function BibleVideos() {
               boxSizing: 'border-box',
               padding: '12px 14px',
               borderRadius: '12px',
-              border: '1px solid rgba(212,168,67,0.28)',
-              background: 'rgba(10,26,62,0.65)',
-              color: 'var(--text-primary)',
+              border: '1px solid var(--sx-line)',
+              background: 'var(--sx-surface)',
+              color: 'var(--sx-ivory)',
               fontSize: '15px',
               outline: 'none',
             }}
@@ -184,32 +184,13 @@ export default function BibleVideos() {
           <BibleProjectCredit style={{ marginTop: '8px' }} />
         </div>
 
-        {!apiKey ? (
-          <div
-            className="glass-panel"
-            style={{
-              borderRadius: '14px',
-              padding: '20px',
-              border: '1px solid rgba(212,168,67,0.2)',
-              background: 'rgba(8,20,48,0.6)',
-              fontSize: '14px',
-              lineHeight: 1.55,
-              color: 'rgba(255,255,255,0.85)',
-            }}
-          >
-            Add <code style={{ color: '#D4A843' }}>VITE_YOUTUBE_API_KEY</code> to your{' '}
-            <code style={{ color: '#D4A843' }}>.env</code> file and restart the dev server. Use a
-            browser-restricted YouTube Data API key in Google Cloud Console.
-          </div>
-        ) : null}
-
-        {apiKey && loading ? (
-          <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>
+        {loading ? (
+          <p style={{ textAlign: 'center', color: 'var(--sx-muted)', fontSize: '14px' }}>
             Loading videos…
           </p>
         ) : null}
 
-        {apiKey && error ? (
+        {error ? (
           <div
             style={{
               borderRadius: '12px',
@@ -225,7 +206,7 @@ export default function BibleVideos() {
           </div>
         ) : null}
 
-        {apiKey && !loading && !error && filtered.length === 0 ? (
+        {!loading && !error && filtered.length === 0 ? (
           <p style={{ textAlign: 'center', color: 'rgba(255,255,255,0.55)', fontSize: '14px' }}>
             {decodedVideos.length === 0 ? 'No videos returned.' : 'No videos match your search.'}
           </p>
@@ -233,29 +214,15 @@ export default function BibleVideos() {
 
         {filtered.length > 0 ? (
           <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-              gap: '12px',
-            }}
+            style={{ display: 'grid' }}
+          className="sanctuary-videos-grid"
           >
             {filtered.map((v) => (
               <button
                 key={v.id}
                 type="button"
                 onClick={() => setSelected(v)}
-                className="glass-panel"
-                style={{
-                  display: 'block',
-                  width: '100%',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                  borderRadius: '14px',
-                  padding: 0,
-                  overflow: 'hidden',
-                  border: '1px solid rgba(255,255,255,0.1)',
-                  background: 'rgba(8,20,48,0.55)',
-                }}
+                className="sanctuary-tool-card"
               >
                 <div
                   style={{
@@ -294,7 +261,7 @@ export default function BibleVideos() {
                     style={{
                       margin: 0,
                       fontSize: '11px',
-                      color: 'rgba(255,255,255,0.55)',
+                      color: 'var(--sx-muted)',
                       lineHeight: 1.4,
                       display: '-webkit-box',
                       WebkitLineClamp: 4,
@@ -316,17 +283,7 @@ export default function BibleVideos() {
           role="dialog"
           aria-modal="true"
           aria-labelledby="bible-video-modal-title"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 10050,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding:
-              'max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left))',
-            background: 'rgba(2, 6, 18, 0.72)',
-          }}
+          className="sanctuary-video-dialog"
           onClick={() => setSelected(null)}
         >
           <div
@@ -340,10 +297,8 @@ export default function BibleVideos() {
               borderRadius: '26px',
               padding: '14px 0 18px',
               border: '1px solid var(--gold-border, rgba(212, 168, 67, 0.42))',
-              background:
-                'radial-gradient(ellipse 110% 90% at 50% -15%, rgba(212, 168, 67, 0.12) 0%, transparent 52%), radial-gradient(ellipse 80% 55% at 100% 100%, rgba(30, 58, 120, 0.35) 0%, transparent 55%), linear-gradient(168deg, #030712 0%, #0a1228 28%, #0f1c3d 55%, #070f22 100%)',
-              boxShadow:
-                '0 0 0 1px rgba(212, 168, 67, 0.08), 0 0 48px var(--gold-glow, rgba(212, 168, 67, 0.18)), 0 28px 72px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06)',
+              background: '#28212f',
+              boxShadow: 'none',
             }}
           >
             <div
@@ -379,8 +334,7 @@ export default function BibleVideos() {
                   height: '40px',
                   borderRadius: '14px',
                   border: '1px solid var(--gold-border, rgba(212, 168, 67, 0.45))',
-                  background:
-                    'linear-gradient(165deg, rgba(212, 168, 67, 0.18) 0%, rgba(8, 14, 32, 0.92) 45%, rgba(4, 8, 20, 0.98) 100%)',
+                  background: '#211b20',
                   color: 'var(--gold, #D4A843)',
                   cursor: 'pointer',
                   fontSize: '22px',
@@ -394,7 +348,7 @@ export default function BibleVideos() {
               </button>
             </div>
             <YouTubeEmbed videoId={selected.id} title={selected.title} edgeToEdge />
-            <BibleProjectCredit style={{ marginTop: '8px', padding: '0 16px' }} />
+            <BibleProjectCredit onDark style={{ marginTop: '8px', padding: '0 16px' }} />
             <p
               style={{
                 margin: '12px 0 0 0',

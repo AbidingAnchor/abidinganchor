@@ -186,7 +186,7 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
   const [selected, setSelected] = useState(null)
   const [score, setScore] = useState(0)
   const [done, setDone] = useState(false)
-  const [confetti, setConfetti] = useState(false)
+  const [, setConfetti] = useState(false)
   const [triviaVerseText, setTriviaVerseText] = useState('')
   const [triviaVerseLoading, setTriviaVerseLoading] = useState(true)
   const [triviaShareVerseText, setTriviaShareVerseText] = useState('')
@@ -291,7 +291,7 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
 
   return (
     <div
-      className={`home-gold-glass ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+      className={`sanctuary-journey-panel ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
       style={{ borderRadius: '20px', padding: '16px', ...(fillVertical ? { minHeight: '100%' } : {}) }}
     >
       <style>
@@ -311,7 +311,7 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
             border-right: none;
             border-bottom: none;
             border-left: 4px solid rgba(212,175,55,0.7);
-            background: ${isDaytime ? 'rgba(255,255,255,0.85)' : 'rgba(15,20,45,0.9)'};
+            background: ${isDaytime ? 'rgba(255,255,255,0.85)' : '#28212f'};
             backdrop-filter: blur(14px);
             -webkit-backdrop-filter: blur(14px);
             box-shadow: ${isDaytime ? 'inset 3px 0 12px rgba(212,175,55,0.15), 0 2px 8px rgba(0,0,0,0.12)' : 'inset 3px 0 12px rgba(212,175,55,0.12), 0 2px 12px rgba(0,0,0,0.4)'};
@@ -325,13 +325,13 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
           }
           .trivia-opt:hover:not(:disabled) {
             border-left: 4px solid rgba(212,175,55,1);
-            background: ${isDaytime ? 'rgba(255,255,255,0.98)' : 'rgba(20,28,60,0.95)'};
+            background: ${isDaytime ? 'rgba(255,255,255,0.98)' : '#312536'};
             box-shadow: ${isDaytime ? 'inset 3px 0 18px rgba(212,175,55,0.25), 0 2px 8px rgba(0,0,0,0.15)' : 'inset 3px 0 18px rgba(212,175,55,0.25), 0 2px 12px rgba(0,0,0,0.4)'};
             transform: scale(1.015);
           }
           .trivia-opt--chosen {
             border-left: 5px solid #D4AF37 !important;
-            background: ${isDaytime ? 'rgba(255,248,220,0.98)' : 'rgba(30,40,80,0.98)'} !important;
+            background: ${isDaytime ? 'rgba(255,248,220,0.98)' : '#3a2c40'} !important;
             box-shadow: inset 4px 0 20px rgba(212,175,55,0.35), 0 0 20px rgba(212,175,55,0.1) !important;
             color: ${isDaytime ? '#6b4a00' : '#FFD700'} !important;
           }
@@ -416,7 +416,7 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
           </div>
 
           {/* Question card */}
-          <div className="home-gold-glass" style={{ borderRadius: '20px', padding: '20px', marginBottom: '14px' }}>
+          <div className="sanctuary-journey-panel" style={{ borderRadius: '20px', padding: '20px', marginBottom: '14px' }}>
             <p style={{ fontSize: '11px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.2em', color: 'rgba(251,191,36,0.8)', margin: '0 0 8px 0' }}>{currentQuestion.category}</p>
             <p style={{ fontSize: '18px', fontWeight: 700, color: isDaytime ? '#1A1200' : '#ffffff', margin: 0, lineHeight: 1.5, fontFamily: 'Georgia, serif' }}>{currentQuestion.q}</p>
           </div>
@@ -451,16 +451,11 @@ export default function BibleTrivia({ onExit, onRoundComplete, fillVertical = fa
           </div>
         </>
       ) : (
-        <div className="home-gold-glass" style={{ borderRadius: '20px', padding: '24px', textAlign: 'center', position: 'relative', overflow: 'hidden' }}>
-          {confetti
-            ? Array.from({ length: 22 }, (_, i) => (
-                <span key={`c-${i}`} style={{ position: 'absolute', left: `${(i * 29) % 100}%`, top: '-10px', width: '6px', height: '10px', borderRadius: '2px', background: i % 2 === 0 ? '#F0C040' : '#facc15', animation: `trivia-confetti ${1100 + (i % 5) * 130}ms ease-out forwards`, pointerEvents: 'none' }} />
-              ))
-            : null}
-          <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.18em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>
+        <div className="sanctuary-journey-panel" style={{ borderRadius: '20px', padding: '28px 24px', textAlign: 'center' }}>
+          <p style={{ color: '#c9a66b', fontFamily: 'Lora, Georgia, serif', fontSize: '1.35rem', margin: '0 0 8px 0' }}>
             {t('trivia.roundComplete')}
           </p>
-          <p style={{ fontSize: '40px', fontWeight: 800, color: '#ffffff', margin: '0 0 12px 0' }}>
+          <p style={{ fontFamily: 'Lora, Georgia, serif', fontSize: '2rem', fontWeight: 400, color: '#f5ede0', margin: '0 0 12px 0' }}>
             {score}/{roundQuestions.length}
           </p>
           <p style={{ fontSize: '13px', color: 'rgba(255,255,255,0.75)', fontStyle: 'italic', margin: '0 0 20px 0', fontFamily: 'Georgia,serif', lineHeight: 1.6 }}>

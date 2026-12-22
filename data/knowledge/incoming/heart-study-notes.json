@@ -1,0 +1,141 @@
+{
+  "id": "aa-heart-study-notes",
+  "title": "Study pointers for What's on your heart",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commercial_use": true,
+  "attribution": "Original staging notes for Abiding Anchor. They point to stored passages. They are not counseling, not a crisis service, and not Scripture.",
+  "prepared_for": ["whats-on-your-heart", "study-studio"],
+  "records": [
+    {
+      "id": "heart-anxiety",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone feels anxious",
+      "osis": ["Phil.4.6", "1Pet.5.7"],
+      "reflection": "What would you like to put into words when you pray, even if the words are unfinished?",
+      "prayer": "God, I am anxious. I bring what I can name, and I ask for help with what I cannot. Be near.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Philippians 4:6 invites people to let their requests be made known to God. 1 Peter 5:7 says to cast cares on him. These verses can be read together. They do not diagnose an illness, and this note does not speak for God."
+    },
+    {
+      "id": "heart-grief",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is grieving",
+      "osis": ["Ps.34.18", "Matt.5.4"],
+      "reflection": "What do you miss, and who can sit with you while you name it?",
+      "prayer": "God, my heart is broken. Be near to me in this grief. I do not ask you to rush me past it.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Psalm 34:18 says the Lord is nigh unto them that are of a broken heart. Matthew 5:4 speaks of those who mourn. The connection is a reading aid across the Old and New Testaments. It is not a promise invented beyond the verses."
+    },
+    {
+      "id": "heart-fear",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is afraid",
+      "osis": ["Isa.41.10", "Ps.23.4"],
+      "reflection": "What fear is in front of you, and which part of it can you tell God plainly?",
+      "prayer": "God, I am afraid. Stay with me in what I cannot see yet. I am not asking for a voice beyond Scripture.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Isaiah 41:10 says fear not, for God is with his people. Psalm 23:4 speaks of walking through the valley of the shadow of death without fear because the Lord is present. This is a study connection, not personalized instruction from God."
+    },
+    {
+      "id": "heart-weariness",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is weary",
+      "osis": ["Matt.11.28", "Ps.55.22"],
+      "reflection": "What burden have you been carrying alone?",
+      "prayer": "God, I am weary. I come as I am. Teach me to lay this burden down with you.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Matthew 11:28 calls the weary to come. Psalm 55:22 says to cast thy burden upon the Lord. The note only places those passages beside each other for study."
+    },
+    {
+      "id": "heart-anger",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is angry",
+      "osis": ["Eph.4.26", "Jas.1.19"],
+      "reflection": "What is the anger protecting, and what would it mean to tell the truth without harming someone?",
+      "prayer": "God, I am angry. Help me tell the truth, be slow to speak, and not sin with this anger.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Ephesians 4:26 says to be angry and sin not. James 1:19 says to be swift to hear, slow to speak, and slow to wrath. The note does not lecture, diagnose, or speak for God."
+    },
+    {
+      "id": "heart-temptation",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is facing temptation",
+      "osis": ["1Cor.10.13", "Jas.1.13"],
+      "reflection": "What way of escape is already nearby, and who could walk with you through it?",
+      "prayer": "God, I am being pulled. Make the way through this clear, and keep me from calling temptation your voice.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. 1 Corinthians 10:13 says temptation is common and that God makes a way to escape. James 1:13 says God cannot be tempted with evil and does not tempt anyone. This is a study pointer, not a claim to speak for God."
+    },
+    {
+      "id": "heart-doubt",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is doubting",
+      "osis": ["Mark.9.24", "Heb.11.1"],
+      "reflection": "Which part of faith feels thin right now, and what passage can you read slowly?",
+      "prayer": "God, I believe. Help my unbelief. I bring the doubt instead of hiding it.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Mark 9:24 records a father saying, Lord, I believe; help thou mine unbelief. Hebrews 11:1 describes faith as the substance of things hoped for. Doubt in these passages is brought to God. This note does not settle every question of faith, and it does not speak for God."
+    },
+    {
+      "id": "heart-forgiveness",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is facing forgiveness",
+      "osis": ["Eph.4.32", "Matt.6.14"],
+      "reflection": "Is there a harm you need to name before you ask what forgiveness could look like?",
+      "prayer": "God, forgiveness is heavier than I can carry today. Teach me from these words, and do not let me pretend the hurt was small.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Ephesians 4:32 calls believers to be kind and to forgive as God in Christ forgave them. Matthew 6:14 speaks of forgiving others. The verses do not erase justice or safety, and this note does not speak for God."
+    },
+    {
+      "id": "heart-purpose",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is asking about purpose",
+      "osis": ["Eph.2.10", "Jer.29.11"],
+      "reflection": "What good work is already in front of you, apart from a plan you wish God would announce?",
+      "prayer": "God, I want my life to matter. Keep me in the work you have already given, and keep me from inventing a private message.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Ephesians 2:10 says believers are created in Christ Jesus unto good works God prepared. Jeremiah 29:11 was spoken to exiles about God's plans for that people, not as a private slogan. Read it in that setting. This note does not speak for God."
+    },
+    {
+      "id": "heart-relationships",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is hurting in a relationship",
+      "osis": ["Rom.12.18", "Col.3.13"],
+      "reflection": "What peace depends on you, and what peace depends on the other person?",
+      "prayer": "God, this relationship hurts. Show me the peace that is mine to seek, and guard me where I am not safe.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Romans 12:18 says, if it be possible, live peaceably with all. Colossians 3:13 speaks of forbearing and forgiving. The verses do not require staying in harm, and this note does not speak for God."
+    },
+    {
+      "id": "heart-finances",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is under financial strain",
+      "osis": ["Phil.4.11", "Matt.6.31"],
+      "reflection": "What need is most pressing, and what help is already available around you?",
+      "prayer": "God, money is tight. Teach me contentment and honesty, and keep me from treating Scripture as a promise of wealth.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Philippians 4:11 speaks of learning to be content. Matthew 6:31 says not to be anxious about food, drink, and clothing. These verses are not a prosperity promise, and this note does not speak for God."
+    },
+    {
+      "id": "heart-loneliness",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone is lonely",
+      "osis": ["Ps.25.16", "Heb.13.5"],
+      "reflection": "Who is one person you could reach toward, even with a short word?",
+      "prayer": "God, I am lonely. Turn toward me, and lead me toward a real person as well.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Psalm 25:16 asks God to turn toward the desolate. Hebrews 13:5 says he will never leave nor forsake his people. The verses do not replace a friend, and this note does not speak for God."
+    },
+    {
+      "id": "heart-shame",
+      "kind": "pastoral",
+      "certainty": "interpretive",
+      "title": "When someone feels ashamed",
+      "osis": ["Rom.8.1", "Ps.34.5"],
+      "reflection": "What shame needs confession, and what shame is a weight you were not meant to carry alone?",
+      "prayer": "God, I feel ashamed. I bring it to you without pretending this note is your verdict.",
+      "body": "Study pointer, not a substitute for a pastor, counselor, doctor, or emergency help. Romans 8:1 says there is no condemnation to them which are in Christ Jesus. Psalm 34:5 says those who looked to the Lord were not ashamed. This is not a diagnosis, and this note does not speak for God."
+    }
+  ]
+}

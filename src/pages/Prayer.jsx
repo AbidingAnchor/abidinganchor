@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Check, HandHeart, Plus } from 'lucide-react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '../lib/supabase'
@@ -9,7 +10,8 @@ import GuidedPrayersSection from '../components/GuidedPrayersSection'
 import GuestPreviewBanner from '../components/GuestPreviewBanner'
 import { getGuestBrowse } from '../utils/guestBrowse'
 import { useGuestSignupModal } from '../context/GuestSignupModalContext'
-import { fetchVerse } from '../utils/bibleTranslation'
+import { fetchVerse, isScriptureText } from '../utils/bibleTranslation'
+import '../styles/sanctuary-prayer.css'
 
 export default function Prayer() {
   const { t, i18n } = useTranslation()
@@ -80,17 +82,18 @@ export default function Prayer() {
       const lang = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().split(/[-_]/)[0]
       const cacheKey = `verse-cache-${lang}-50-4-6`
       const cached = localStorage.getItem(cacheKey)
-      if (cached) {
+      if (cached && isScriptureText(cached)) {
         console.log('[Prayer] using cached verse')
         setDailyVerseText(cached)
         setDailyVerseLoading(false)
         return
       }
+      if (cached) localStorage.removeItem(cacheKey)
       try {
         const text = await fetchVerse(50, 4, 6, lang)
         console.log('[Prayer] verse result:', text)
-        localStorage.setItem(cacheKey, text)
-        setDailyVerseText(text)
+        if (isScriptureText(text)) localStorage.setItem(cacheKey, text)
+        setDailyVerseText(isScriptureText(text) ? text : '')
       } catch (err) {
         console.error('[Prayer] Failed to fetch Philippians 4:6:', err)
         setDailyVerseText('')
@@ -101,6 +104,15 @@ export default function Prayer() {
 
     loadDailyVerse()
   }, [i18n.resolvedLanguage, i18n.language])
+
+  useEffect(() => {
+    if (!showAddModal) return undefined
+    const onKey = (event) => {
+      if (event.key === 'Escape') setShowAddModal(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [showAddModal])
 
   useEffect(() => {
     if (!toast) return
@@ -201,55 +213,66 @@ export default function Prayer() {
     setToast(t('prayer.stillBelievingToast'))
   }
 
+  const prayerPrompts = t('prayer.prompts', { returnObjects: true })
+  const dailyPrompt = Array.isArray(prayerPrompts)
+    ? prayerPrompts[new Date().getDate() % prayerPrompts.length]
+    : ''
+
   return (
-    <div style={{ background: 'transparent', minHeight: '100vh', animation: 'fadeIn 0.6s ease-out' }}>
-      <div className="content-scroll prayer-page" style={{ padding: '60px 16px 100px', maxWidth: '680px', margin: '0 auto' }}>
-        <GuestPreviewBanner />
-        
-        {/* Header */}
-        <div style={{ marginBottom: '32px', animation: 'fadeIn 0.6s ease-out', position: 'relative', textAlign: 'center' }}>
-          <div style={{
-            position: 'absolute',
-            inset: '-36px 20% auto',
-            height: '120px',
-            background: 'radial-gradient(circle, rgba(212, 168, 67, 0.22) 0%, rgba(212, 168, 67, 0.08) 38%, transparent 72%)',
-            filter: 'blur(14px)',
-            pointerEvents: 'none',
-          }} />
-          <h1 style={{
-            color: '#ffffff',
-            fontSize: '42px',
-            fontWeight: 900,
-            marginBottom: '8px',
-            letterSpacing: '-0.02em',
-            fontFamily: 'Georgia, "Lora", serif',
-            position: 'relative',
-          }}>
-            {t('prayer.prayer')}
+    <main className="content-scroll sanctuary-prayer">
+      <section className="sanctuary-prayer-hero" aria-labelledby="sanctuary-prayer-title">
+        <img
+          className="sanctuary-prayer-hero-image"
+          src={`${import.meta.env.BASE_URL}images/sanctuary-chapel.webp`}
+          alt=""
+          fetchPriority="high"
+          width="1600"
+          height="900"
+        />
+        <div className="sanctuary-prayer-hero-copy">
+          <p className="sanctuary-hero-kicker">{t('prayer.heroKicker')}</p>
+          <h1 id="sanctuary-prayer-title" className="sanctuary-prayer-title">
+            {t('prayer.heroTitleBefore')}
+            <em>{t('prayer.heroTitleAccent')}</em>
+            {t('prayer.heroTitleAfter')}
           </h1>
-          <p style={{
-            color: 'rgba(251, 191, 36, 0.7)',
-            fontSize: '14px',
-            fontStyle: 'italic',
-            marginBottom: '20px',
-            position: 'relative',
-          }}>
-            Cast your cares on Him
-          </p>
+          <p className="sanctuary-prayer-lede">{t('prayer.heroSubtitle')}</p>
+        </div>
+      </section>
+
+      <div className="sanctuary-prayer-body">
+        <GuestPreviewBanner compact />
+
+        <div className="sanctuary-prayer-stats">
+          <div className="sanctuary-prayer-stat">
+            <strong>{items.length}</strong>
+            <span>{t('prayer.statTotal')}</span>
+          </div>
+          <div className="sanctuary-prayer-stat">
+            <strong>{AnsweredCount}</strong>
+            <span>{t('prayer.statAnswered')}</span>
+          </div>
         </div>
 
-        {/* Main Tabs */}
-        <div className="prayer-page-main-tabs" style={{ animation: 'fadeIn 0.6s ease-out 0.1s both' }}>
+        <div className="sanctuary-prayer-tabs" role="tablist" aria-label={t('prayer.title')}>
           <button
             type="button"
-            className={`prayer-page-main-tab ${mainTab === 'mine' ? 'prayer-page-main-tab--active' : ''}`}
+            role="tab"
+            id="prayer-tab-mine"
+            className="sanctuary-prayer-tab"
+            aria-selected={mainTab === 'mine'}
+            aria-controls="prayer-panel-mine"
             onClick={() => setMainTab('mine')}
           >
             {t('prayer.tabMyPrayers')}
           </button>
           <button
             type="button"
-            className={`prayer-page-main-tab ${mainTab === 'wall' ? 'prayer-page-main-tab--active' : ''}`}
+            role="tab"
+            id="prayer-tab-wall"
+            className="sanctuary-prayer-tab"
+            aria-selected={mainTab === 'wall'}
+            aria-controls="prayer-panel-wall"
             onClick={() => setMainTab('wall')}
           >
             {t('prayer.tabPrayerWall')}
@@ -257,309 +280,95 @@ export default function Prayer() {
         </div>
 
         {mainTab === 'mine' ? (
-          <>
-            {/* My Prayers Section */}
-            <div style={{
-              marginBottom: '24px',
-              animation: 'fadeIn 0.6s ease-out 0.2s both',
-            }}>
-              <p
-                className="prayer-section-rail"
-                style={{
-                color: 'rgba(251, 191, 36, 0.86)',
-                fontSize: '11px',
-                fontWeight: 600,
-                textTransform: 'uppercase',
-                letterSpacing: '0.18em',
-                marginBottom: '16px',
-              }}
-              >
-                {t('prayer.tabMyPrayers')}
-              </p>
-            </div>
+          <button type="button" className="sanctuary-button sanctuary-button-gold sanctuary-prayer-add" onClick={() => setShowAddModal(true)}>
+            <Plus size={18} aria-hidden="true" />
+            {t('prayer.addPrayer')}
+          </button>
+        ) : null}
 
+        {mainTab === 'mine' ? (
+          <section
+            className="sanctuary-prayer-panel"
+            id="prayer-panel-mine"
+            role="tabpanel"
+            aria-labelledby="prayer-tab-mine"
+          >
             {loading ? (
-              <div style={{
-                textAlign: 'center',
-                padding: '48px 24px',
-                color: 'rgba(255, 255, 255, 0.5)',
-              }}>
-                {t('prayer.loading')}
-              </div>
+              <p className="sanctuary-prayer-status">{t('prayer.loading')}</p>
             ) : items.length === 0 ? (
-              <>
-                <div className="home-gold-glass prayer-empty-card rounded-3xl p-8" style={{
-                  textAlign: 'center',
-                  animation: 'fadeIn 0.6s ease-out 0.3s both',
-                }}>
-                  <div style={{
-                    fontSize: '56px',
-                    margin: '0 auto 24px',
-                    filter: 'drop-shadow(0 0 22px rgba(212, 168, 67, 0.55))',
-                  }}>
-                    🙏
-                  </div>
-                  <h3 style={{
-                    color: '#ffffff',
-                    fontSize: '26px',
-                    fontWeight: 700,
-                    marginBottom: '8px',
-                    fontFamily: 'Georgia, "Lora", serif',
-                  }}>
-                    Prayers Heard
-                  </h3>
-                  <p style={{
-                    color: 'rgba(209, 213, 219, 0.72)',
-                    fontSize: '15px',
-                    marginBottom: '24px',
-                  }}>
-                    Your prayers are seen by God
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setShowAddModal(true)}
-                    style={{
-                      padding: '14px 32px',
-                      borderRadius: '999px',
-                      border: 'none',
-                      background: 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                      color: '#0a0f28',
-                      fontSize: '15px',
-                      fontWeight: 600,
-                      cursor: 'pointer',
-                      transition: 'all 0.2s ease',
-                      boxShadow: '0 4px 20px rgba(212, 168, 67, 0.4)',
-                    }}
-                  >
-                    {t('prayer.addFirstPrayer')}
-                  </button>
-                </div>
-                
-                {/* Inspirational Verse Card */}
-                <div className="home-gold-glass prayer-for-today-card rounded-2xl p-5" style={{
-                  marginTop: '16px',
-                  paddingBottom: '24px',
-                  animation: 'fadeIn 0.6s ease-out 0.4s both',
-                }}>
-                  <p style={{
-                    fontSize: '11px',
-                    letterSpacing: '1.5px',
-                    color: '#D4A843',
-                    textTransform: 'uppercase',
-                    marginBottom: '12px',
-                    fontWeight: 600,
-                  }}>
-                    {t('prayer.prayerForToday')}
-                  </p>
-                  <p style={{
-                    fontSize: '17px',
-                    fontStyle: 'italic',
-                    color: '#ffffff',
-                    lineHeight: 1.85,
-                    marginBottom: '12px',
-                    fontFamily: 'Georgia, "Lora", serif',
-                  }}>
-                    {dailyVerseLoading ? '...' : dailyVerseText}
-                  </p>
-                  <p style={{
-                    fontSize: '13px',
-                    color: '#D4A843',
-                    fontWeight: 700,
-                  }}>
-                    {dailyVerseLoading ? '...' : `${t('bible.books.philippians')} 4:6`}
-                  </p>
-                </div>
-              </>
-            ) : (
-              <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '16px' }}>
-                {items.map((row, index) => (
-                  <li
-                    key={row.id}
-                    className="home-gold-glass prayer-list-card rounded-2xl p-4"
-                    style={{
-                      borderLeft: `4px solid ${row.answered ? '#14B8A6' : '#FBBF24'}`,
-                      animation: `fadeIn 0.6s ease-out ${0.3 + index * 0.05}s both`,
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    {/* Header with status */}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div className="sanctuary-prayer-card sanctuary-prayer-empty">
+                <span className="sanctuary-prayer-empty-icon"><HandHeart size={20} aria-hidden="true" /></span>
+                <h2>{t('prayer.prayersHeard')}</h2>
+                <p>{t('prayer.emptyMySub')}</p>
+              </div>
+            ) : null}
+
+            <article className="sanctuary-prayer-card sanctuary-prayer-scripture">
+              <p className="sanctuary-kicker">{t('prayer.prayerForToday')}</p>
+              <blockquote className="sanctuary-prayer-quote">
+                {dailyVerseLoading ? t('prayer.loading') : dailyVerseText}
+              </blockquote>
+              <p className="sanctuary-prayer-reference">
+                {dailyVerseLoading ? '' : `${t('bible.books.philippians')} 4:6`}
+              </p>
+            </article>
+
+            {!loading && items.length > 0 ? (
+              <ul className="sanctuary-prayer-panel" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {items.map((row) => (
+                  <li key={row.id} className="sanctuary-prayer-card sanctuary-prayer-item" data-answered={row.answered ? 'true' : 'false'}>
+                    <div className="sanctuary-prayer-item-head">
+                      <div className="sanctuary-prayer-status-mark">
                         {row.answered ? (
-                          <div style={{
-                            width: '28px',
-                            height: '28px',
-                            borderRadius: '50%',
-                            background: 'linear-gradient(135deg, #14B8A6 0%, #059669 100%)',
-                            display: 'flex',
-                            alignItems: 'center',
-                            justifyContent: 'center',
-                            color: '#ffffff',
-                            fontSize: '16px',
-                            fontWeight: 600,
-                          }}>
-                            ✓
-                          </div>
+                          <span className="sanctuary-prayer-check" aria-hidden="true">
+                            <Check size={15} />
+                          </span>
                         ) : (
-                          <div style={{
-                            width: '12px',
-                            height: '12px',
-                            borderRadius: '50%',
-                            background: '#D4A843',
-                            boxShadow: '0 0 12px rgba(212, 168, 67, 0.6)',
-                            animation: 'pulse 2s ease-in-out infinite',
-                          }} />
+                          <span className="sanctuary-prayer-dot" aria-hidden="true" />
                         )}
-                        <div>
-                          <p style={{
-                            color: row.answered ? '#10B981' : '#D4A843',
-                            fontSize: '12px',
-                            fontWeight: 600,
-                            marginBottom: '2px',
-                          }}>
-                            {row.answered ? t('prayer.answeredBadge') : t('prayer.stillBelievingBtn')}
-                          </p>
-                          <p style={{
-                            color: 'rgba(255, 255, 255, 0.5)',
-                            fontSize: '11px',
-                          }}>
-                            {new Date(row.created_at).toLocaleDateString(i18n.language)}
-                          </p>
+                        <div className="sanctuary-prayer-status-copy">
+                          <strong>{row.answered ? t('prayer.answeredBadge') : t('prayer.stillBelievingBtn')}</strong>
+                          <p className="sanctuary-prayer-date">{new Date(row.created_at).toLocaleDateString(i18n.language)}</p>
                         </div>
                       </div>
                     </div>
-
-                    {/* Prayer content */}
-                    <p style={{
-                      color: 'rgba(209, 213, 219, 0.82)',
-                      fontSize: '15px',
-                      lineHeight: 1.6,
-                      marginBottom: '20px',
-                      whiteSpace: 'pre-wrap',
-                    }}>
-                      {row.prayer_text}
-                    </p>
-
-                    {/* Action buttons */}
-                    <p style={{ color: 'rgba(251, 191, 36, 0.66)', fontSize: '11px', textAlign: 'right', marginBottom: '14px' }}>
-                      {new Date(row.created_at).toLocaleDateString(i18n.language)}
-                    </p>
-
-                    <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+                    <p className="sanctuary-prayer-text">{row.prayer_text}</p>
+                    <div className="sanctuary-prayer-actions">
                       {!row.answered ? (
                         <>
-                          <button
-                            type="button"
-                            onClick={onStillBelieving}
-                            style={{
-                              flex: 1,
-                              padding: '10px 16px',
-                              borderRadius: '12px',
-                              border: 'none',
-                              background: 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                              color: '#0a0f28',
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                            }}
-                          >
+                          <button type="button" className="sanctuary-button" onClick={onStillBelieving}>
                             {t('prayer.stillBelievingBtn')}
                           </button>
-                          <button
-                            type="button"
-                            onClick={() => markAnswered(row)}
-                            style={{
-                              flex: 1,
-                              padding: '10px 16px',
-                              borderRadius: '12px',
-                              border: 'none',
-                              background: 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                              color: '#0a0f28',
-                              fontSize: '13px',
-                              fontWeight: 600,
-                              cursor: 'pointer',
-                              transition: 'all 0.2s ease',
-                            }}
-                          >
+                          <button type="button" className="sanctuary-button sanctuary-button-gold" onClick={() => markAnswered(row)}>
                             {t('prayer.godAnswered')}
                           </button>
                         </>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => markAnswered(row)}
-                          style={{
-                            padding: '8px 16px',
-                            borderRadius: '12px',
-                            border: '1px solid rgba(16, 185, 129, 0.3)',
-                            background: 'rgba(16, 185, 129, 0.1)',
-                            color: '#10B981',
-                            fontSize: '12px',
-                            fontWeight: 500,
-                            cursor: 'pointer',
-                            transition: 'all 0.2s ease',
-                          }}
-                        >
+                        <button type="button" className="sanctuary-button" onClick={() => markAnswered(row)}>
                           {t('prayer.unmarkBtn')}
                         </button>
                       )}
-                      
-                      {/* Delete button */}
                       {pendingDeletePrayerId === row.id ? (
-                        <div style={{ display: 'flex', gap: '8px', marginLeft: 'auto' }}>
+                        <div className="sanctuary-prayer-confirm">
                           <button
                             type="button"
+                            className="sanctuary-button sanctuary-button-danger"
                             onClick={() => deletePrayer(row)}
                             disabled={deletingPrayerId === row.id}
-                            style={{
-                              padding: '8px 16px',
-                              borderRadius: '12px',
-                              border: '1px solid rgba(239, 68, 68, 0.5)',
-                              background: 'rgba(239, 68, 68, 0.1)',
-                              color: '#FCA5A5',
-                              fontSize: '12px',
-                              fontWeight: 500,
-                              cursor: deletingPrayerId === row.id ? 'not-allowed' : 'pointer',
-                              opacity: deletingPrayerId === row.id ? 0.6 : 1,
-                            }}
                           >
                             {deletingPrayerId === row.id ? t('prayer.deleting') : t('prayer.yesDelete')}
                           </button>
                           <button
                             type="button"
+                            className="sanctuary-button"
                             onClick={() => setPendingDeletePrayerId(null)}
                             disabled={deletingPrayerId === row.id}
-                            style={{
-                              padding: '8px 16px',
-                              borderRadius: '12px',
-                              border: '1px solid rgba(255, 255, 255, 0.2)',
-                              background: 'rgba(255, 255, 255, 0.05)',
-                              color: 'rgba(255, 255, 255, 0.7)',
-                              fontSize: '12px',
-                              fontWeight: 500,
-                              cursor: deletingPrayerId === row.id ? 'not-allowed' : 'pointer',
-                            }}
                           >
                             {t('common.cancel')}
                           </button>
                         </div>
                       ) : (
-                        <button
-                          type="button"
-                          onClick={() => setPendingDeletePrayerId(row.id)}
-                          style={{
-                            padding: '8px 12px',
-                            borderRadius: '12px',
-                            border: '1px solid rgba(255, 255, 255, 0.1)',
-                            background: 'transparent',
-                            color: 'rgba(255, 255, 255, 0.4)',
-                            fontSize: '12px',
-                            cursor: 'pointer',
-                            transition: 'all 0.2s ease',
-                            marginLeft: 'auto',
-                          }}
-                        >
+                        <button type="button" className="sanctuary-button sanctuary-prayer-delete" onClick={() => setPendingDeletePrayerId(row.id)}>
                           {t('common.delete')}
                         </button>
                       )}
@@ -567,164 +376,45 @@ export default function Prayer() {
                   </li>
                 ))}
               </ul>
-            )}
-          </>
+            ) : null}
+          </section>
         ) : (
-          <>
+          <section id="prayer-panel-wall" role="tabpanel" aria-labelledby="prayer-tab-wall">
             <GuidedPrayersSection />
-
             <PrayerWall />
-          </>
+          </section>
         )}
       </div>
-
-      {/* Floating Add Prayer Button */}
-      {mainTab === 'mine' && (
-        <button
-          type="button"
-          onClick={() => setShowAddModal(true)}
-          style={{
-            position: 'fixed',
-            bottom: '90px',
-            right: '20px',
-            width: '64px',
-            height: '64px',
-            borderRadius: '50%',
-            border: 'none',
-            background: 'linear-gradient(135deg, #FBBF24 0%, #D4A843 45%, #B8860B 100%)',
-            color: '#0a1428',
-            fontSize: '28px',
-            fontWeight: 600,
-            cursor: 'pointer',
-            boxShadow: '0 0 0 8px rgba(212, 168, 67, 0.08), 0 0 32px rgba(212, 168, 67, 0.5)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            transition: 'all 0.2s ease',
-            zIndex: 100,
-            animation: 'fadeIn 0.6s ease-out 0.4s both, prayerFabPulse 2.4s ease-in-out infinite',
-          }}
-        >
-          +
-        </button>
-      )}
 
       {showAddModal && typeof document !== 'undefined'
         ? createPortal(
             <>
+              <div className="sanctuary-prayer-scrim" aria-hidden="true" onClick={() => setShowAddModal(false)} />
               <div
-                aria-hidden="true"
-                style={{
-                  position: 'fixed',
-                  inset: 0,
-                  background: 'rgba(0, 0, 0, 0.6)',
-                  zIndex: 10050,
-                }}
-                onClick={() => setShowAddModal(false)}
-              />
-              <div
+                className="sanctuary-prayer-sheet"
                 role="dialog"
                 aria-modal="true"
-                onClick={(e) => e.stopPropagation()}
-                style={{
-                  position: 'fixed',
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  width: '100%',
-                  maxWidth: '390px',
-                  margin: '0 auto',
-                  maxHeight: '85vh',
-                  overflowY: 'auto',
-                  backdropFilter: 'blur(20px)',
-                  WebkitBackdropFilter: 'blur(20px)',
-                  border: '1px solid rgba(212, 168, 67, 0.25)',
-                  borderTop: '1px solid rgba(212, 168, 67, 0.4)',
-                  borderRadius: '24px 24px 0 0',
-                  padding: '24px',
-                  zIndex: 10051,
-                  animation: 'slideUp 0.3s ease-out',
-                }}
+                aria-labelledby="sanctuary-add-prayer-title"
+                onClick={(event) => event.stopPropagation()}
               >
-                <h2 style={{
-                  color: '#D4A843',
-                  fontSize: '20px',
-                  fontWeight: 600,
-                  marginBottom: '8px',
-                }}>
-                  {t('prayer.addPrayer')}
-                </h2>
-                <p style={{
-                  color: 'rgba(255, 255, 255, 0.6)',
-                  fontSize: '13px',
-                  marginBottom: '20px',
-                }}>
-                  {t('prayer.addPrayerSub')}
-                </p>
+                <h2 id="sanctuary-add-prayer-title">{t('prayer.modalTitle')}</h2>
+                <p>{t('prayer.addPrayerSub')}</p>
+                {dailyPrompt ? <p className="sanctuary-prayer-prompt">{dailyPrompt}</p> : null}
                 <textarea
                   value={draft}
-                  onChange={(e) => setDraft(e.target.value)}
-                  style={{
-                    width: '100%',
-                    minHeight: '140px',
-                    borderRadius: '16px',
-                    border: '1px solid rgba(212, 168, 67, 0.2)',
-                    background: 'rgba(255, 255, 255, 0.04)',
-                    color: '#ffffff',
-                    padding: '16px',
-                    fontSize: '15px',
-                    outline: 'none',
-                    resize: 'none',
-                    marginBottom: '16px',
-                  }}
-                  placeholder={t('prayer.placeholder')}
-                  onFocus={(e) => {
-                    e.currentTarget.style.borderColor = 'rgba(212, 168, 67, 0.8)'
-                    e.currentTarget.style.boxShadow = '0 0 0 3px rgba(212, 168, 67, 0.1)'
-                  }}
-                  onBlur={(e) => {
-                    e.currentTarget.style.borderColor = 'rgba(212, 168, 67, 0.2)'
-                    e.currentTarget.style.boxShadow = 'none'
-                  }}
+                  onChange={(event) => setDraft(event.target.value)}
+                  placeholder={t('prayer.bodyPlaceholder')}
+                  autoFocus
                 />
                 <button
                   type="button"
+                  className="sanctuary-button sanctuary-button-gold"
                   onClick={addPrayer}
                   disabled={saving || !draft.trim()}
-                  style={{
-                    width: '100%',
-                    padding: '14px',
-                    borderRadius: '16px',
-                    border: 'none',
-                    background: saving || !draft.trim()
-                      ? 'rgba(212, 168, 67, 0.3)'
-                      : 'linear-gradient(135deg, #D4A843 0%, #B8860B 100%)',
-                    color: '#0a0f28',
-                    fontSize: '15px',
-                    fontWeight: 600,
-                    cursor: saving || !draft.trim() ? 'not-allowed' : 'pointer',
-                    opacity: saving || !draft.trim() ? 0.6 : 1,
-                    marginBottom: '12px',
-                    transition: 'all 0.2s ease',
-                  }}
                 >
                   {saving ? t('journal.saving') : t('prayer.savePrayer')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => setShowAddModal(false)}
-                  style={{
-                    width: '100%',
-                    padding: '12px',
-                    borderRadius: '16px',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
-                    background: 'transparent',
-                    color: 'rgba(255, 255, 255, 0.6)',
-                    fontSize: '14px',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
+                <button type="button" className="sanctuary-button" onClick={() => setShowAddModal(false)}>
                   {t('common.cancel')}
                 </button>
               </div>
@@ -735,12 +425,9 @@ export default function Prayer() {
 
       {toast ? (
         <div className="prayer-faithful-toast" role="status" aria-live="polite">
-          <span className="prayer-faithful-toast__sparkle" aria-hidden>
-            ✨
-          </span>
           <span>{toast}</span>
         </div>
       ) : null}
-    </div>
+    </main>
   )
 }

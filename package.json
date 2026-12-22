@@ -7,8 +7,16 @@
     "dev": "vite",
     "build": "vite build",
     "build:mobile": "npm run build && npx cap sync",
+    "android:production:check": "node scripts/android-production.mjs",
+    "android:production:prepare": "node scripts/android-production.mjs --prepare",
+    "build:internal": "node scripts/build-internal-play.mjs",
     "icons:sync": "node scripts/syncAppIcons.mjs",
     "lint": "eslint .",
+    "test:security": "node --test server/security.test.js server/billing.test.js server/isolated-db.test.js server/signed-in-flow.test.js server/community-hub.test.js server/legal-consent.test.js server/native-api.test.js",
+    "knowledge:sources": "node scripts/knowledge/import-public-domain.mjs",
+    "knowledge:ingest": "node scripts/knowledge/ingest.mjs",
+    "knowledge:benchmark": "node scripts/knowledge/benchmark.mjs",
+    "test:knowledge": "node --test server/knowledge.test.js",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -33,9 +41,16 @@
     "react-i18next": "^17.0.2",
     "react-router-dom": "^7.13.2",
     "semver": "^7.7.4",
-    "stripe": "^22.1.0"
+    "stripe": "^22.1.0",
+    "tar": "^8.1.10"
+  },
+  "overrides": {
+    "tar": "^8.1.10",
+    "glob": "^14.0.6",
+    "minimatch": "^11.0.8"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@eslint/js": "^9.39.4",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
@@ -48,7 +63,7 @@
     "globals": "^17.4.0",
     "png-to-ico": "^3.0.1",
     "postcss": "^8.5.8",
-    "sharp": "^0.34.5",
+    "sharp": "^0.35.6",
     "tailwindcss": "^3.4.17",
     "typescript": "^6.0.2",
     "vite": "^7.3.2",

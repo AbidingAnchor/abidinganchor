@@ -1,0 +1,314 @@
+/* One Sanctuary palette for the website and the Android WebView.
+   Day keeps the approved ivory and muted gold. Evening is amber, taupe, and muted plum.
+   Night is charcoal and antique gold. Artwork is not recolored here. */
+
+html[data-theme="day"] {
+  --sx-bg: #f6efe3;
+  --sx-surface: #fffaf3;
+  --sx-surface-2: #f3eadc;
+  --sx-gold: #765022;
+  --sx-champagne: #8a6840;
+  --sx-ivory: #281e2e;
+  --sx-muted: #55465a;
+  --sx-line: #c9ad84;
+  --sanctuary-ink: #281e2e;
+  --sanctuary-muted: #55465a;
+  --sanctuary-gold: #765022;
+  --sanctuary-line: #c9ad84;
+  --sanctuary-chrome: #f6efe3;
+  --sanctuary-selected: #ebddcb;
+  --sanctuary-page: #f6efe3;
+}
+
+html[data-theme="sunset"] {
+  --sx-bg: #3a3028;
+  --sx-surface: #4e4036;
+  --sx-surface-2: #43362e;
+  --sx-gold: #e0b15a;
+  --sx-champagne: #f0d2a4;
+  --sx-ivory: #f8f1e7;
+  --sx-muted: #e4d2c2;
+  --sx-line: #8d7364;
+  --sanctuary-ink: #f8f1e7;
+  --sanctuary-muted: #e4d2c2;
+  --sanctuary-gold: #e0b15a;
+  --sanctuary-line: #8d7364;
+  --sanctuary-chrome: #3a3028;
+  --sanctuary-selected: #5c4638;
+  --sanctuary-page: #2e2622;
+}
+
+html[data-theme="night"],
+html[data-theme="celestial"] {
+  --sx-bg: #171419;
+  --sx-surface: #28212f;
+  --sx-surface-2: #211b20;
+  --sx-gold: #c9a66b;
+  --sx-champagne: #e8c78d;
+  --sx-ivory: #f5ede0;
+  --sx-muted: #cfc1d6;
+  --sx-line: #735d49;
+  --sanctuary-ink: #f5ede0;
+  --sanctuary-muted: #cfc1d6;
+  --sanctuary-gold: #c9a66b;
+  --sanctuary-line: #735d49;
+  --sanctuary-chrome: #19141f;
+  --sanctuary-selected: #352737;
+  --sanctuary-page: #17131c;
+}
+
+html[data-theme] :is(.sanctuary-header, .sanctuary-nav-shell, .sanctuary-drawer, .sanctuary-app-content) {
+  --sanctuary-ink: inherit;
+  --sanctuary-muted: inherit;
+  --sanctuary-gold: inherit;
+  --sanctuary-line: inherit;
+  --sanctuary-chrome: inherit;
+  --sanctuary-selected: inherit;
+  --sanctuary-page: inherit;
+}
+
+html[data-theme] :is(.sanctuary-app-content, .sanctuary-frame, .sanctuary-stage) {
+  background: var(--sanctuary-page);
+}
+
+/* Internal pages keep the theme color. Login, onboarding, and loading use SanctuaryAtmosphere. */
+html.sanctuary-internal .sanctuary-sky,
+html.sanctuary-auth-route .sanctuary-sky {
+  visibility: hidden;
+}
+
+html[data-theme] :is(.sanctuary-header, .sanctuary-nav-shell) {
+  background: var(--sanctuary-chrome);
+  color: var(--sanctuary-ink);
+  border-color: var(--sanctuary-line);
+}
+
+html[data-theme] :is(select, textarea, input) {
+  accent-color: var(--sx-gold);
+}
+
+html[data-theme] .sanctuary-loading-verse {
+  color: var(--sx-ivory);
+}
+
+html[data-theme="day"] .sanctuary-loading-verse {
+  color: #3a2c22;
+}
+
+/* Photographic heroes stay light on the artwork in every theme. */
+html[data-theme] :is(.sanctuary-hero, .sanctuary-prayer-hero, .sanctuary-journal-hero) :is(h1, h2, p, .sanctuary-greeting, .sanctuary-hero-message, .sanctuary-hero-kicker) {
+  color: #f8efe2;
+}
+
+html[data-theme] :is(.sanctuary-hero-kicker, .sanctuary-prayer-hero .sanctuary-kicker, .sanctuary-journal-hero .sanctuary-kicker) {
+  color: #e7c48d !important;
+}
+
+html[data-theme="day"] .sanctuary-hero :is(h1, .sanctuary-greeting, .sanctuary-hero-message),
+html[data-theme="sunset"] .sanctuary-hero :is(h1, .sanctuary-greeting, .sanctuary-hero-message),
+html[data-theme="night"] .sanctuary-hero :is(h1, .sanctuary-greeting, .sanctuary-hero-message) {
+  color: #f8efe2 !important;
+}
+
+/* Cards follow the active theme instead of a fixed night fill. */
+html[data-theme] :is(
+  .sanctuary-encounter,
+  .sanctuary-weekly-verse,
+  .sanctuary-tool,
+  .sanctuary-streak,
+  .sanctuary-streak-count,
+  .sanctuary-streak-marker,
+  .sanctuary-tool-icon
+) {
+  background: var(--sx-surface);
+  color: var(--sanctuary-ink);
+  border-color: var(--sanctuary-line);
+}
+
+html[data-theme] :is(.sanctuary-tool h3, .sanctuary-streak h2, .sanctuary-scripture-quote, .sanctuary-reflection-prompt) {
+  color: var(--sanctuary-ink);
+}
+
+html[data-theme] :is(.sanctuary-tool p, .sanctuary-streak p, .sanctuary-reflection-text, .sanctuary-scripture-status) {
+  color: var(--sanctuary-muted);
+}
+
+html[data-theme] :is(
+  .sanctuary-prayer,
+  .sanctuary-prayer-sheet,
+  .sanctuary-prayer-player,
+  .sanctuary-prayer-player-layer,
+  .sanctuary-narrator-layer,
+  .sanctuary-narrator-sheet,
+  .sanctuary-journal,
+  .sanctuary-journal-sheet,
+  .sanctuary-journal-editor
+) {
+  --sanctuary-ink: inherit;
+  --sanctuary-muted: inherit;
+  --sanctuary-gold: inherit;
+  --sanctuary-line: inherit;
+  --sanctuary-chrome: inherit;
+  --sanctuary-page: inherit;
+  --sanctuary-selected: inherit;
+  color: var(--sanctuary-ink);
+}
+
+html[data-theme] [role="dialog"] {
+  color: var(--sx-ivory);
+}
+
+html[data-theme] .sanctuary-account .glass-panel {
+  background: var(--sx-surface);
+  color: var(--sx-ivory);
+  border-color: var(--sx-line);
+}
+
+html[data-theme] .sanctuary-account .glass-panel :is(p, li, span, a),
+html[data-theme] .sanctuary-account :is(.text-white, .text-white\/80, .text-white\/90) {
+  color: var(--sx-ivory) !important;
+}
+
+html[data-theme] .sanctuary-account .glass-panel :is(h1, h2, h3) {
+  color: var(--sx-gold) !important;
+}
+
+html[data-theme] footer.glass-nav-bar {
+  color: var(--sanctuary-muted) !important;
+  border-top-color: var(--sanctuary-line) !important;
+}
+
+html[data-theme] footer.glass-nav-bar a {
+  color: var(--sanctuary-gold) !important;
+}
+
+/* Photographic heroes use one dark scrim, so the type stays light in day, evening, and night. */
+html[data-theme] :is(
+  .sanctuary-hero,
+  .sanctuary-prayer-hero,
+  .sanctuary-journal-hero,
+  .sanctuary-fellowship-hero,
+  .sanctuary-journey-hero,
+  .sanctuary-sermons-hero,
+  .sanctuary-companion-hero,
+  .sanctuary-testimony-hero,
+  .sanctuary-tool-hero
+)::after {
+  background:
+    linear-gradient(180deg, rgb(18 12 16 / 50%) 0%, rgb(18 12 16 / 62%) 38%, rgb(18 12 16 / 88%) 100%),
+    linear-gradient(90deg, rgb(18 12 16 / 74%) 0%, rgb(18 12 16 / 40%) 48%, transparent 78%) !important;
+}
+
+/* Text on photographs stays light in every theme. The scrim, not the page color, provides the contrast. */
+html[data-theme] :is(
+  .sanctuary-hero-copy,
+  .sanctuary-prayer-hero-copy,
+  .sanctuary-journal-hero-copy,
+  .sanctuary-fellowship-hero-copy,
+  .sanctuary-journey-hero-copy,
+  .sanctuary-sermons-hero-copy,
+  .sanctuary-companion-hero-copy,
+  .sanctuary-testimony-hero-copy,
+  .sanctuary-tool-hero-copy
+) :is(h1, h2, h3, p, span, a, button) {
+  color: #f8efe2;
+  text-shadow: 0 1px 2px rgb(18 12 16 / 78%), 0 8px 22px rgb(18 12 16 / 42%);
+}
+
+html[data-theme="sunset"] :is(.sanctuary-reader, .sanctuary-reader-sheet, .sanctuary-reader-study):not([data-reading-theme="light"]) {
+  --reader-bg: #2e2622;
+  --reader-paper: #3a3028;
+  --reader-bar: #3a3028;
+  --reader-raised: #4e4036;
+  --reader-ink: #f8f1e7;
+  --reader-muted: #e4d2c2;
+  --reader-gold: #e0b15a;
+  --reader-line: #8d7364;
+  --reader-rule: #6d5648;
+  --reader-selected: #5c4638;
+  --reader-highlight: #5a4038;
+}
+
+html[data-theme] :is(button, [role="tab"]):active:not(:disabled) {
+  filter: brightness(0.94);
+}
+
+html[data-theme] :is(
+  .sanctuary-fellowship-tabs button,
+  .sanctuary-prayer-tab,
+  .sanctuary-account.sx-settings .sx-segment button,
+  .sanctuary-testimony-filters button,
+  .sanctuary-study-tabs button
+):focus-visible,
+html[data-theme] :is(select, [role="dialog"] button, [role="dialog"] select, [role="dialog"] input, [role="dialog"] textarea):focus-visible {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 2px;
+}
+
+html[data-theme] select:hover:not(:disabled),
+html[data-theme] select:focus-visible {
+  border-color: var(--sx-gold);
+}
+
+@media (hover: hover) {
+  html[data-theme] :is(
+    .sanctuary-fellowship-tabs button,
+    .sanctuary-fellowship-menu button,
+    .sanctuary-prayer-tab,
+    .sanctuary-account.sx-settings .sx-segment button,
+    .sanctuary-testimony-filters button,
+    .sanctuary-study-tabs button,
+    .sanctuary-fellowship-dialog button,
+    .sanctuary-study-tabs a
+  ):hover:not(:disabled):not([aria-selected="true"]):not([aria-pressed="true"]):not([aria-current]) {
+    background: var(--sanctuary-selected);
+  }
+}
+
+html[data-theme="day"] :is(.sx-text-skeleton span, .sx-skeleton-line, .sx-skeleton-avatar) {
+  background: #e4d5c4;
+}
+
+html[data-theme="sunset"] :is(.sx-text-skeleton span, .sx-skeleton-line, .sx-skeleton-avatar) {
+  background: #4e4036;
+}
+
+html[data-theme="night"] :is(.sx-text-skeleton span, .sx-skeleton-line, .sx-skeleton-avatar),
+html[data-theme="celestial"] :is(.sx-text-skeleton span, .sx-skeleton-line, .sx-skeleton-avatar) {
+  background: #352a3c;
+}
+
+html.sanctuary-internal .content-scroll :is(input, textarea, select) {
+  background: var(--sx-surface);
+  color: var(--sanctuary-ink);
+  border-color: var(--sanctuary-line);
+}
+
+/* Fellowship artwork is lifted slightly; the scrim stays dark enough for the title. */
+html[data-theme] .sanctuary-fellowship-hero::after {
+  background:
+    linear-gradient(180deg, rgb(18 12 16 / 30%) 0%, rgb(18 12 16 / 40%) 38%, rgb(18 12 16 / 76%) 100%),
+    linear-gradient(90deg, rgb(18 12 16 / 50%) 0%, rgb(18 12 16 / 22%) 48%, transparent 78%) !important;
+}
+
+html[data-theme] :is(
+  .sanctuary-hero-copy,
+  .sanctuary-tool-hero-copy,
+  .sanctuary-sermons-hero-copy,
+  .sanctuary-fellowship-hero-copy,
+  .sanctuary-prayer-hero-copy,
+  .sanctuary-journal-hero-copy,
+  .sanctuary-journey-hero-copy,
+  .sanctuary-companion-hero-copy,
+  .sanctuary-testimony-hero-copy
+) :is(.sanctuary-hero-kicker, .sanctuary-tool-kicker, .sanctuary-kicker) {
+  color: #e7c48d !important;
+}
+
+html[data-theme="day"] :is(.sanctuary-sermon-card h3, .sanctuary-journey-card h3, .sanctuary-journey-panel h3) {
+  color: var(--sx-ivory) !important;
+}
+
+html[data-theme="day"] :is(.sanctuary-sermon-card p, .sanctuary-journey-card p, .sanctuary-journey-panel p) {
+  color: var(--sx-muted) !important;
+}

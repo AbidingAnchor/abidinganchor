@@ -19,8 +19,18 @@ export const BIBLE_LANG_MAP = {
 }
 
 /** When the primary bolls id returns `[]` (or no rows), try this id before getBible / bible-api.com. */
+export function isProviderNotice(text) {
+  const value = String(text || '').replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+  if (!value) return true
+  return /biblica|all rights reserved|copyright|used by permission|nueva versi[oó]n internacional|this (translation|version) is not available|permission to use this|derechos reservados/i.test(value)
+}
+
+export function isScriptureText(text) {
+  return !isProviderNotice(text)
+}
+
 export const BOLLS_GETTEXT_FALLBACK = {
-  es: 'NVI',
+  es: 'RV1960',
   fr: 'BDS',
   pt: 'NTLH',
   de: 'ELB',
@@ -73,8 +83,8 @@ export async function fetchBollsGetTextForTranslationId(translationId, bookNumbe
       const cleanedData = data.map(v => ({
         ...v,
         text: v.text ? v.text.replace(/\d+/g, '').trim() : v.text
-      }))
-      return cleanedData
+      })).filter((v) => isScriptureText(v.text))
+      return cleanedData.length ? cleanedData : null
     }
     console.warn(`[bolls.life] Empty response for ${bollsSlug}/${bookNumber}/${chapter}`)
     return null
@@ -110,8 +120,8 @@ export async function fetchBollsGetTextForUiLang(uiLang, bookNumber, chapter) {
       const cleanedData = data.map(v => ({
         ...v,
         text: v.text ? v.text.replace(/\d+/g, '').trim() : v.text
-      }))
-      return cleanedData
+      })).filter((v) => isScriptureText(v.text))
+      return cleanedData.length ? cleanedData : null
     }
     return null
   }
@@ -145,12 +155,15 @@ export async function fetchVerse(book, chapter, verse, langCode) {
         if (res.ok) {
           const data = await res.json()
           if (data?.text) {
-            gotBollsVerse = true
-            return data.text
+            const cleaned = data.text
               .replace(/[ⓐ-ⓩ]/gu, '')
               .replace(/<[^>]*>/g, '')
               .replace(/\s{2,}/g, ' ')
               .trim()
+            if (isScriptureText(cleaned)) {
+              gotBollsVerse = true
+              return cleaned
+            }
           }
         } else {
           console.warn(`[fetchVerse] bolls.life returned ${res.status} for ${t}/${book}/${chapter}/${verse} - trying fallback`)
@@ -171,7 +184,7 @@ export async function fetchVerse(book, chapter, verse, langCode) {
       try {
         const { verses } = await fetchGetBibleChapter(getBibleSlug, book, chapter)
         const verseData = verses?.find(v => v.verse === verse)
-        if (verseData?.text) {
+        if (verseData?.text && isScriptureText(verseData.text)) {
           return verseData.text
         }
       } catch (err) {
@@ -187,11 +200,12 @@ export async function fetchVerse(book, chapter, verse, langCode) {
     if (res.ok) {
       const data = await res.json()
       if (data?.text) {
-        return data.text
+        const cleaned = data.text
           .replace(/[ⓐ-ⓩ]/gu, '')
           .replace(/<[^>]*>/g, '')
           .replace(/\s{2,}/g, ' ')
           .trim()
+        if (isScriptureText(cleaned)) return cleaned
       }
     } else {
       console.warn(`[fetchVerse] WEB fallback returned ${res.status} for ${book}/${chapter}/${verse}`)

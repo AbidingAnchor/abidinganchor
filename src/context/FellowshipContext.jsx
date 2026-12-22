@@ -132,7 +132,7 @@ export function FellowshipProvider({ children }) {
       if (userIds.length > 0) {
         const { data: profileData, error: profileError } = await supabase
           .from('profiles')
-          .select('id, display_name, username, email, avatar_url')
+          .select('id, display_name, username, avatar_url')
           .in('id', userIds)
         
         if (profileError) throw profileError
@@ -164,7 +164,7 @@ export function FellowshipProvider({ children }) {
       if (postUserIds.length > 0) {
         const { data: postProfileData, error: postProfileError } = await supabase
           .from('profiles')
-          .select('id, display_name, username, email, avatar_url')
+          .select('id, display_name, username, avatar_url')
           .in('id', postUserIds)
         
         if (postProfileError) throw postProfileError

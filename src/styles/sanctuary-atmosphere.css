@@ -1,0 +1,409 @@
+/* Shared Sanctuary atmosphere for login, onboarding, and loading.
+   Day keeps the golden sunrise. Evening keeps the sunset photograph.
+   Night is charcoal with a quiet moon, never the old blue star field. */
+.sanctuary-atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  background: #17131c;
+}
+
+.sanctuary-atmosphere-day {
+  background: #f6efe3;
+}
+
+.sanctuary-atmosphere-sunset {
+  background: #2e2622;
+}
+
+.sanctuary-atmosphere-night,
+.sanctuary-atmosphere-celestial {
+  background:
+    radial-gradient(ellipse at 62% 8%, rgb(86 74 92 / 55%) 0%, transparent 34%),
+    radial-gradient(ellipse at 50% -10%, #322b38 0%, #1c1822 46%, #17131c 100%);
+}
+
+.sanctuary-atmosphere-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+
+.sanctuary-atmosphere-sunset .sanctuary-atmosphere-photo {
+  object-position: center 42%;
+  filter: saturate(0.34) brightness(0.7) sepia(0.48) hue-rotate(-16deg);
+}
+
+.sanctuary-atmosphere-moon {
+  position: absolute;
+  top: 7%;
+  left: 58%;
+  width: min(16vw, 84px);
+  height: min(16vw, 84px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 38% 34%, #f7f0e2 0%, #e0d2b8 46%, #b9a88c 100%);
+  box-shadow:
+    0 0 22px rgb(244 232 208 / 42%),
+    0 0 70px rgb(201 166 107 / 22%);
+  opacity: 0.88;
+}
+
+@media (max-width: 1023px) {
+  .sanctuary-atmosphere-moon {
+    top: 5%;
+    left: auto;
+    right: 10%;
+    width: 56px;
+    height: 56px;
+  }
+}
+
+.sanctuary-atmosphere-clouds {
+  position: absolute;
+  top: 0;
+  left: -12%;
+  width: 124%;
+  height: 46%;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 48%, transparent 100%);
+}
+
+.sanctuary-atmosphere-clouds span {
+  position: absolute;
+  inset: 0;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0;
+  animation: sanctuary-atmosphere-drift 148s linear infinite;
+}
+
+.sanctuary-atmosphere-day .sanctuary-atmosphere-clouds span {
+  background-image: url('/images/sanctuary-welcome.webp');
+}
+
+.sanctuary-atmosphere-sunset .sanctuary-atmosphere-clouds span {
+  background-image: url('/images/SunsetSky.jpg');
+  background-position: center 42%;
+  filter: saturate(0.34) brightness(0.7) sepia(0.48) hue-rotate(-16deg);
+}
+
+.sanctuary-atmosphere-clouds span:nth-child(2) {
+  animation-delay: -74s;
+}
+
+.sanctuary-atmosphere-fade {
+  position: absolute;
+  inset: 0;
+}
+
+.sanctuary-atmosphere-day .sanctuary-atmosphere-fade {
+  background: linear-gradient(180deg, rgb(246 239 227 / 12%) 0%, #f6efe3 46%);
+}
+
+.sanctuary-atmosphere-sunset .sanctuary-atmosphere-fade {
+  background:
+    linear-gradient(180deg, rgb(96 58 64 / 40%) 0%, rgb(72 46 50 / 58%) 40%, #2e2622 100%),
+    linear-gradient(90deg, rgb(68 44 54 / 44%) 0%, rgb(138 86 48 / 18%) 100%);
+}
+
+.sanctuary-atmosphere-night .sanctuary-atmosphere-fade,
+.sanctuary-atmosphere-celestial .sanctuary-atmosphere-fade {
+  background: linear-gradient(180deg, rgb(23 20 25 / 8%) 0%, rgb(23 19 28 / 42%) 48%, #17131c 100%);
+}
+
+@keyframes sanctuary-atmosphere-drift {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0);
+  }
+  18% {
+    opacity: 0.14;
+  }
+  50% {
+    opacity: 0.14;
+    transform: translate3d(3.2%, 0, 0);
+  }
+  82% {
+    opacity: 0.14;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(6.4%, 0, 0);
+  }
+}
+
+html.sky-paused .sanctuary-atmosphere-clouds span,
+html.sky-quiet .sanctuary-atmosphere-clouds span,
+html[data-reduce-motion='true'] .sanctuary-atmosphere-clouds span {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sanctuary-atmosphere-clouds span {
+    animation: none !important;
+    opacity: 0 !important;
+  }
+}
+
+/* Photographic skies stay intact. A faint copy of the same artwork drifts
+   across the upper sky only, so scenery, depth, and lighting remain. */
+
+.sky-artwork-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center center;
+}
+
+.sky-artwork-night-fill {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 62% 8%, rgb(86 74 92 / 55%) 0%, transparent 34%),
+    radial-gradient(ellipse at 50% -10%, #322b38 0%, #1c1822 46%, #17131c 100%);
+}
+
+.sky-artwork-sunset .sky-artwork-photo {
+  object-position: center 42%;
+}
+
+.sky-artwork-clouds {
+  position: absolute;
+  top: 0;
+  left: -14%;
+  width: 128%;
+  height: 62%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center top;
+  opacity: 0.2;
+  mix-blend-mode: soft-light;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 42%, transparent 100%);
+  animation: sky-cloud-drift 110s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.sky-artwork-sunset .sky-artwork-clouds {
+  height: 48%;
+  opacity: 0.16;
+}
+
+.sky-artwork-night .sky-artwork-clouds {
+  height: 72%;
+  opacity: 0.14;
+  mix-blend-mode: screen;
+}
+
+@keyframes sky-cloud-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(7%, 0, 0); }
+}
+
+/* Stationary artwork stays on .sanctuary-auth. These layers are only the upper
+   sky, each a crossfading pair so the loop restarts while it is invisible. */
+.sanctuary-sunrise-clouds {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sanctuary-auth .sanctuary-sunrise-clouds {
+  display: none;
+}
+
+.sanctuary-cloud-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sanctuary-cloud-layer-far {
+  height: 24%;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 58%, transparent 100%);
+}
+
+.sanctuary-cloud-layer-near {
+  height: 36%;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 48%, transparent 100%);
+}
+
+.sanctuary-cloud-pass {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background-image: var(--sanctuary-sky, url('/images/sanctuary-welcome.webp'));
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center var(--sanctuary-sky-y, top);
+  opacity: 0;
+  animation-name: sanctuary-cloud-pass;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.sanctuary-cloud-layer-far .sanctuary-cloud-pass {
+  animation-duration: 168s;
+  --sanctuary-drift: -2.2%;
+}
+
+.sanctuary-cloud-layer-near .sanctuary-cloud-pass {
+  animation-duration: 124s;
+  --sanctuary-drift: 3.1%;
+}
+
+.sanctuary-cloud-layer-far .sanctuary-cloud-pass:nth-child(2) {
+  animation-delay: -84s;
+}
+
+.sanctuary-cloud-layer-near .sanctuary-cloud-pass:nth-child(2) {
+  animation-delay: -62s;
+}
+
+@keyframes sanctuary-cloud-pass {
+  0% {
+    opacity: 0;
+    background-position: center var(--sanctuary-sky-y, top);
+  }
+  50% {
+    opacity: var(--sanctuary-cloud-opacity, 0.16);
+    background-position: calc(50% + (var(--sanctuary-drift) * 0.5)) var(--sanctuary-sky-y, top);
+  }
+  100% {
+    opacity: 0;
+    background-position: calc(50% + var(--sanctuary-drift)) var(--sanctuary-sky-y, top);
+  }
+}
+
+.sanctuary-cloud-layer-far {
+  --sanctuary-cloud-opacity: 0.12;
+}
+
+.sanctuary-cloud-layer-near {
+  --sanctuary-cloud-opacity: 0.18;
+}
+
+.sanctuary-loading::before,
+.onboarding-root-fade::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(180deg, transparent 0%, rgb(12 10 16 / 22%) 100%);
+}
+
+.sanctuary-auth-layout,
+.sanctuary-loading-copy,
+.onboarding-root-fade > div {
+  position: relative;
+  z-index: 1;
+}
+
+.sanctuary-loading {
+  background: transparent;
+}
+
+.sanctuary-loading-shade,
+.sanctuary-loading img.sanctuary-loading-art {
+  display: none;
+}
+
+.sanctuary-auth-lang-select {
+  position: relative;
+  display: inline-flex;
+  min-width: min(100%, 220px);
+}
+
+.sanctuary-auth-lang-select select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 36px 0 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sx-surface) 88%, transparent);
+  color: var(--sx-ivory);
+  font: 600 0.9rem/1 var(--sx-sans);
+  appearance: none;
+  cursor: pointer;
+}
+
+.sanctuary-auth-lang-select::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: 16px;
+  width: 7px;
+  height: 7px;
+  border-right: 1.5px solid var(--sx-gold);
+  border-bottom: 1.5px solid var(--sx-gold);
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+.sanctuary-auth-card,
+.sanctuary-auth-feature {
+  box-shadow: 0 16px 36px rgb(28 18 16 / 12%) !important;
+}
+
+[data-theme='sunset'] :is(.sanctuary-auth-card, .sanctuary-auth-feature) {
+  box-shadow: 0 18px 40px rgb(28 10 24 / 28%) !important;
+}
+
+[data-theme='night'] :is(.sanctuary-auth-card, .sanctuary-auth-feature),
+[data-theme='celestial'] :is(.sanctuary-auth-card, .sanctuary-auth-feature) {
+  box-shadow: 0 18px 40px rgb(0 0 0 / 32%) !important;
+}
+
+.sanctuary-auth-primary {
+  background: linear-gradient(180deg, #c6a56a 0%, #8d6840 100%);
+  color: #fffaf3;
+}
+
+[data-theme='sunset'] .sanctuary-auth-primary,
+[data-theme='night'] .sanctuary-auth-primary,
+[data-theme='celestial'] .sanctuary-auth-primary {
+  background: linear-gradient(180deg, #f0d7a8 0%, #c9a36a 100%);
+  color: #2a1c16;
+}
+
+html.sky-paused :is(.sky-artwork-clouds, .sanctuary-cloud-pass),
+html.sky-quiet :is(.sky-artwork-clouds, .sanctuary-cloud-pass) {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sky-artwork-clouds,
+  .sanctuary-cloud-pass,
+  .sanctuary-auth-verse {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .sky-artwork-clouds,
+  .sanctuary-cloud-pass {
+    opacity: 0 !important;
+  }
+}
+
+@media (max-width: 1023px) {
+  .sanctuary-auth-lang-select {
+    width: min(100%, 240px);
+  }
+}

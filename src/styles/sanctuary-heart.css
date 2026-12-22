@@ -1,0 +1,245 @@
+.sanctuary-heart {
+  margin: 0 0 18px;
+  background: var(--sx-surface);
+  color: var(--sanctuary-ink);
+  border: 1px solid var(--sx-line);
+  border-radius: 22px;
+  padding: 16px 18px;
+}
+
+.sanctuary-heart > summary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+
+.sanctuary-heart > summary::-webkit-details-marker {
+  display: none;
+}
+
+.sanctuary-heart > summary span:last-child {
+  max-width: 100%;
+  font-family: var(--sx-serif);
+  font-size: 1.25rem;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-heart[open] {
+  padding: 16px 18px 18px;
+}
+
+.sanctuary-heart-kicker,
+.sanctuary-heart h2,
+.sanctuary-heart-lede,
+.sanctuary-heart label {
+  margin: 0;
+}
+
+.sanctuary-heart-kicker {
+  color: var(--sx-gold);
+  font-family: var(--sx-sans);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sanctuary-heart h2 {
+  margin-top: 8px;
+  font-family: var(--sx-serif);
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: 560;
+  line-height: 1.15;
+}
+
+.sanctuary-heart-lede,
+.sanctuary-heart-notice,
+.sanctuary-heart-reflection,
+.sanctuary-heart p {
+  color: var(--sanctuary-ink);
+  font-family: var(--sx-sans);
+  line-height: 1.55;
+}
+
+.sanctuary-heart-lede {
+  margin-top: 8px;
+  color: var(--sx-muted);
+}
+
+.sanctuary-heart form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.sanctuary-heart label {
+  font-family: var(--sx-sans);
+  font-size: 0.92rem;
+}
+
+.sanctuary-heart textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 96px;
+  padding: 12px 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-surface-2, var(--sx-surface));
+  color: var(--sanctuary-ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.sanctuary-heart textarea:focus,
+.sanctuary-heart button:focus-visible,
+.sanctuary-heart a:focus-visible,
+.sanctuary-heart summary:focus-visible,
+.sanctuary-heart > summary:focus-visible {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 2px;
+}
+
+.sanctuary-heart-topics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.sanctuary-heart-topics button,
+.sanctuary-heart-submit,
+.sanctuary-heart-actions a,
+.sanctuary-heart-actions button {
+  min-height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--sx-line);
+  background: transparent;
+  color: var(--sanctuary-ink);
+  font-family: var(--sx-sans);
+  font-size: 0.92rem;
+  padding: 8px 12px;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sanctuary-heart-topics button[aria-pressed="true"] {
+  background: var(--sx-gold);
+  color: var(--sanctuary-page);
+  border-color: var(--sx-gold);
+}
+
+.sanctuary-heart-submit {
+  background: var(--sx-gold);
+  color: var(--sanctuary-page);
+  border-color: var(--sx-gold);
+  font-weight: 650;
+}
+
+.sanctuary-heart button:disabled {
+  opacity: 0.65;
+  cursor: progress;
+}
+
+.sanctuary-heart-result article {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.sanctuary-heart-result h3 {
+  margin: 0;
+  font-family: var(--sx-serif);
+  font-size: 1.35rem;
+}
+
+.sanctuary-heart-result h3:focus {
+  outline: none;
+}
+
+.sanctuary-heart-notice {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--sx-surface-2, transparent);
+  border: 1px solid var(--sx-line);
+}
+
+.sanctuary-heart blockquote {
+  margin: 0;
+  padding-left: 12px;
+  border-left: 2px solid var(--sx-gold);
+}
+
+.sanctuary-heart blockquote p {
+  margin: 0 0 6px;
+  font-family: var(--sx-serif);
+  font-size: 1.05rem;
+}
+
+.sanctuary-heart blockquote a,
+.sanctuary-heart-actions a {
+  color: var(--sx-gold);
+}
+
+.sanctuary-heart-reflection {
+  margin: 0;
+}
+
+.sanctuary-heart details {
+  border-top: 1px solid var(--sx-line);
+  padding-top: 8px;
+}
+
+.sanctuary-heart details summary {
+  cursor: pointer;
+  font-family: var(--sx-sans);
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+
+.sanctuary-heart-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sanctuary-heart-error {
+  margin: 10px 0 0;
+  color: var(--sanctuary-ink);
+  font-family: var(--sx-sans);
+}
+
+@media (min-width: 800px) {
+  .sanctuary-heart {
+    margin-bottom: 22px;
+    padding: 22px 28px;
+  }
+
+  .sanctuary-heart-topics {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
+  .sanctuary-heart-topics button {
+    width: auto;
+  }
+
+  .sanctuary-heart-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .sanctuary-heart-submit {
+    align-self: flex-start;
+    min-width: 220px;
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "library_version": "7c5994067d929e79cdf9493794489cf997c0af48554cf6d26e0520d122d39cc1",
+  "pipeline_version": 2,
+  "embedding_model": "local-hash-384",
+  "retrieval_connected": false,
+  "prepared_for": [
+    "whats-on-your-heart",
+    "study-studio"
+  ],
+  "sources": [
+    {
+      "id": "kjv",
+      "title": "King James Version",
+      "license": "public-domain",
+      "attribution": "King James Version, public domain in the United States. Plain text, not a Cambridge or Oxford edition.",
+      "content_hash": "3ada92f28b4ceda38562ebf047c6ff05400d4c572352a1142eedfef67d21e662"
+    },
+    {
+      "id": "asv",
+      "title": "American Standard Version (1901)",
+      "license": "public-domain",
+      "attribution": "American Standard Version (1901), public domain.",
+      "content_hash": "3ada92f28b4ceda38562ebf047c6ff05400d4c572352a1142eedfef67d21e662"
+    },
+    {
+      "id": "web",
+      "title": "World English Bible",
+      "license": "public-domain",
+      "attribution": "World English Bible, public domain.",
+      "content_hash": "3ada92f28b4ceda38562ebf047c6ff05400d4c572352a1142eedfef67d21e662"
+    },
+    {
+      "id": "strongs-1890",
+      "title": "Strong's Exhaustive Concordance glosses",
+      "license": "public-domain",
+      "commercial_use": true,
+      "attribution": "James Strong, Strong's Exhaustive Concordance (1890). Glosses already shipped in the reader. Short definitions, not a modern lexicon.",
+      "content_hash": "57fbf6797221cad5f82387c015409e5f5a4de9f1c9563735837fab128c86a24f"
+    },
+    {
+      "id": "abbottsmith-1922",
+      "title": "Abbott-Smith Manual Greek Lexicon of the New Testament (1922)",
+      "license": "public-domain",
+      "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/abbottsmith.conf",
+      "attribution": "G. Abbott-Smith, A Manual Greek Lexicon of the New Testament (New York: Scribner, 1922). Public domain. Greek word-study glosses, not a Bible translation and not a modern critical lexicon.",
+      "content_hash": "f877a3666c26b01b5ab91a20af5b86b40142e3804034b96e99023bcfe81e3564"
+    },
+    {
+      "id": "aa-dispute-study-notes",
+      "title": "Disputed questions, left disputed",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Original staging notes for Abiding Anchor. They name disagreements and point to stored passages. They do not settle doctrine.",
+      "content_hash": "acec98cb7a52e1c5ecf75ce4fee8f2f0c2272990d3b04eef9ef61368a9e5d5ec"
+    },
+    {
+      "id": "easton-1897",
+      "title": "Easton's Illustrated Bible Dictionary (1897)",
+      "license": "public-domain",
+      "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/easton.conf",
+      "attribution": "Matthew George Easton, Illustrated Bible Dictionary, third edition (Thomas Nelson, 1897). Public domain. Text from the CrossWire Easton module. Illustrations are not included. Historical reference, not Scripture.",
+      "content_hash": "435c42665310e1b6131d25251aa6d19d193da1ac7537306186c0ce2e592582e1"
+    },
+    {
+      "id": "aa-heart-study-notes",
+      "title": "Study pointers for What's on your heart",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Original staging notes for Abiding Anchor. They point to stored passages. They are not counseling, not a crisis service, and not Scripture.",
+      "content_hash": "f5a53893460fc0e61be37688a4d713ac21a0d8b70a06e25784e9bfad1ff4c1ae"
+    },
+    {
+      "id": "mhcc-public-domain",
+      "title": "Matthew Henry's Concise Commentary",
+      "license": "public-domain",
+      "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/mhcc.conf",
+      "attribution": "Matthew Henry, Concise Commentary on the Whole Bible. Public domain. Chapter notes from the CrossWire MHCC module. Commentary is an interpretation, not the text of Scripture.",
+      "content_hash": "f638210c5bf0bcee09de579dd20509c86c0f5461e59ace67ef6336f8db48256a"
+    },
+    {
+      "id": "smith-1884",
+      "title": "Smith's Bible Dictionary (1884)",
+      "license": "public-domain",
+      "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/smith.conf",
+      "attribution": "William Smith, Smith's Bible Dictionary (1884). Public domain. Text from the CrossWire Smith module. Historical reference, not Scripture.",
+      "content_hash": "0c74945159e6bd41246d8ed1a6715546424d37a569ad984a595a09d6e01026b5"
+    },
+    {
+      "id": "aa-staging-notes",
+      "title": "Abiding Anchor staging notes",
+      "license": "CC0-1.0",
+      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "attribution": "Original staging notes written for Abiding Anchor. Not a quotation from a third-party commentary.",
+      "content_hash": "f64feb80d8c2ece5780309193c8c6e1d0f6f780ebf6dba1e8e400d023a40a2d6"
+    },
+    {
+      "id": "torrey-topical",
+      "title": "Torrey's New Topical Textbook",
+      "license": "public-domain",
+      "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/torrey.conf",
+      "attribution": "R. A. Torrey, New Topical Textbook. Public-domain reprint distributed by CrossWire. A topical study arrangement, not Scripture and not a ranked system of faith.",
+      "content_hash": "85cbe75f382787bd090f48adf245692639ae964ed81ca5c48a74c5383e80f180"
+    },
+    {
+      "id": "openbible-crossrefs",
+      "title": "OpenBible.info cross-reference graph",
+      "license": "CC-BY-4.0",
+      "license_url": "https://openbible.info/labs/cross-references/",
+      "attribution": "OpenBible.info cross-reference votes, CC BY 4.0. Verse identifiers only. No English Standard Version text is stored.",
+      "content_hash": "dcdf2b79e45abbfd6fb0133a6860dd144d720391d51a32fccd5131b5977e91f7"
+    },
+    {
+      "id": "stepbible-tagnt-tahot",
+      "title": "STEPBible TAGNT and TAHOT verse-to-word mappings",
+      "license": "CC-BY-4.0",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "attribution": "Verse-to-Strong's mappings derived from STEP Bible TAGNT and TAHOT data, CC BY 4.0. Credit STEP Bible (www.STEPBible.org) and Tyndale House Cambridge. Mapping data only; Strong's glosses remain the 1890 public-domain dictionary.",
+      "content_hash": "f31080ad4e1cadd2bae293b867c0aa2f93c3a647bea0a29745d553201e0defcf"
+    }
+  ],
+  "cross_references": 29323,
+  "ingest": "Add a JSON source with an allow-listed license under data/knowledge/incoming, then run the ingest script. Local embeddings are rebuilt from the files. The model is not retrained."
+}

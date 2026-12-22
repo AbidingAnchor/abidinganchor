@@ -1,87 +1,35 @@
-import { Link, useNavigate } from 'react-router-dom'
-import { useTranslation } from 'react-i18next'
-
-const LEGACY_KEY = 'abidinganchor-legal-agreed'
-const LEGAL_ACCEPTED_KEY = 'legalAccepted'
+import { Link } from 'react-router-dom'
+import { Trans, useTranslation } from 'react-i18next'
+import { readLegalAccepted, rememberLegalAccepted } from '../utils/legalConsent'
+import '../styles/sanctuary-account.css'
 
 export default function LegalModal({ onAgreed }) {
   const { t } = useTranslation()
-  const navigate = useNavigate()
-  const alreadyAccepted =
-    localStorage.getItem(LEGAL_ACCEPTED_KEY) === 'true' ||
-    localStorage.getItem(LEGACY_KEY) === 'true'
-
-  if (alreadyAccepted && localStorage.getItem(LEGAL_ACCEPTED_KEY) !== 'true') {
-    localStorage.setItem(LEGAL_ACCEPTED_KEY, 'true')
-  }
+  if (readLegalAccepted()) return null
 
   const handleAgree = () => {
-    localStorage.setItem(LEGAL_ACCEPTED_KEY, 'true')
-    localStorage.setItem(LEGACY_KEY, 'true')
-    // Navigate to onboarding after agreeing to ToS
-    if (onAgreed) {
-      onAgreed()
-    } else {
-      navigate('/onboarding')
-    }
+    rememberLegalAccepted()
+    onAgreed?.()
   }
 
-  if (alreadyAccepted) return null
-
   return (
-    <div className="glass-scrim fixed inset-0 z-[9999] flex items-center justify-center p-4">
-      <article
-        className="glass-panel w-full text-center text-white"
-        style={{
-          maxWidth: '420px',
-          padding: '40px 32px',
-          borderRadius: '24px',
-        }}
-      >
-        <style>
-          {`
-            @keyframes cross-glow {
-              0%, 100% { text-shadow: 0 0 10px rgba(212,168,67,0.35); }
-              50% { text-shadow: 0 0 22px rgba(212,168,67,0.75); }
-            }
-          `}
-        </style>
-
-        <div className="mb-2 flex justify-center" style={{ color: '#D4A843' }}>
-          <span
-            aria-hidden="true"
-            style={{
-              fontSize: '48px',
-              lineHeight: 1,
-              animation: 'cross-glow 2.2s ease-in-out infinite',
+    <div className="sanctuary-consent" role="dialog" aria-modal="true" aria-labelledby="sanctuary-consent-title">
+      <article className="sanctuary-consent-card">
+        <img src="/Logo.png" alt="" />
+        <p className="sanctuary-consent-kicker">{t('legal.anchoredInWord')}</p>
+        <h2 id="sanctuary-consent-title">{t('legal.welcomeTitle')}</h2>
+        <p>{t('legal.quietPlace')}</p>
+        <p>
+          <Trans
+            i18nKey="legal.consentBody"
+            components={{
+              terms: <Link to="/terms" />,
+              privacy: <Link to="/privacy" />,
             }}
-          >
-            ✝
-          </span>
-        </div>
-        <h2 style={{ fontSize: '28px', fontWeight: 800, color: '#fff' }}>Welcome to AbidingAnchor</h2>
-        <p className="mt-1" style={{ color: '#D4A843', fontStyle: 'italic', fontSize: '16px' }}>{t('legal.anchoredInWord')}</p>
-        <p className="mt-2" style={{ color: 'rgba(255,255,255,0.7)', fontSize: '14px' }}>{t('legal.quietPlace')}</p>
-        <div className="mx-auto mt-4 h-px w-full" style={{ background: 'rgba(212,168,67,0.65)' }} />
-        <p className="mt-4 text-sm leading-relaxed" style={{ color: 'rgba(255,255,255,0.6)' }}>
-          By using this app, you agree to our
+          />
         </p>
-        <p className="mt-3 text-sm">
-          <Link to="/terms" style={{ color: '#D4A843', fontWeight: 700, textDecoration: 'none' }}>
-            Terms of Service
-          </Link>{' '}
-          and{' '}
-          <Link to="/privacy" style={{ color: '#D4A843', fontWeight: 700, textDecoration: 'none' }}>
-            Privacy Policy
-          </Link>
-        </p>
-        <button
-          type="button"
-          onClick={handleAgree}
-          className="mt-5 w-full rounded-xl px-4 py-2 text-sm font-bold"
-          style={{ background: '#D4A843', color: '#1a1a1a' }}
-        >
-          I Agree &amp; Continue
+        <button type="button" className="sanctuary-consent-agree" onClick={handleAgree}>
+          {t('legal.agree')}
         </button>
       </article>
     </div>

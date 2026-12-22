@@ -1,6 +1,7 @@
 import { LocalNotifications } from '@capacitor/local-notifications'
 import i18n from '../i18n'
 import { supabase } from '../lib/supabase'
+import { readOwnProfile } from '../lib/ownProfile'
 import { userStorageKey } from '../utils/userStorage'
 import { getNotificationPlatform } from '../utils/notificationPlatform'
 
@@ -59,11 +60,10 @@ export async function persistReminderToSupabase(userId, { enabled, time }) {
 
 export async function readReminderFromSupabase(userId) {
   if (!userId) return null
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('daily_reminder_enabled,daily_reminder_time')
-    .eq('id', userId)
-    .maybeSingle()
+  const { data, error } = await readOwnProfile(userId, [
+    'daily_reminder_enabled',
+    'daily_reminder_time',
+  ])
   if (error || !data) return null
   return {
     enabled: Boolean(data.daily_reminder_enabled),
@@ -146,6 +146,57 @@ export async function scheduleUniversalReminder({ time, userId }) {
       // Browsers can deny periodic sync depending on engagement/policies.
     }
   }
+}
+
+const PRAYER_REMINDER_LOCAL_IDS = [11, 12, 13, 14, 15, 16, 17]
+
+export async function cancelPrayerReminder() {
+  const platform = getNotificationPlatform()
+  if (platform.isNativeCapacitor) {
+    await LocalNotifications.cancel({ notifications: PRAYER_REMINDER_LOCAL_IDS.map((id) => ({ id })) })
+    return
+  }
+  if (!platform.isPwaOrBrowser) return
+  await postMessageToServiceWorker({
+    type: 'ABIDINGANCHOR_PRAYER_SETTINGS',
+    payload: { enabled: false, time: '20:00' },
+  })
+}
+
+export async function schedulePrayerReminder({ time, userId }) {
+  const platform = getNotificationPlatform()
+  const reminderTime = normalizeTime(time)
+  if (platform.isNativeCapacitor) {
+    await cancelPrayerReminder()
+    const [hours, minutes] = reminderTime.split(':').map(Number)
+    const notifications = []
+    for (let day = 0; day < 7; day++) {
+      const now = new Date()
+      const at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + day, hours, minutes, 0)
+      if (at <= now) at.setDate(at.getDate() + 7)
+      notifications.push({
+        id: PRAYER_REMINDER_LOCAL_IDS[day],
+        title: 'Abiding Anchor — Prayer',
+        body: 'Take a quiet moment to pray.',
+        schedule: { at, repeats: true, every: 'day' },
+        sound: 'default',
+        extra: { route: '/prayer', userId: userId || null },
+      })
+    }
+    await LocalNotifications.schedule({ notifications })
+    return { scheduled: true, channel: 'device' }
+  }
+  if (!platform.isPwaOrBrowser) return { scheduled: false, channel: 'unsupported' }
+  const posted = await postMessageToServiceWorker({
+    type: 'ABIDINGANCHOR_PRAYER_SETTINGS',
+    payload: {
+      enabled: true,
+      time: reminderTime,
+      title: 'Abiding Anchor — Prayer',
+      body: 'Take a quiet moment to pray.',
+    },
+  })
+  return { scheduled: posted, channel: posted ? 'browser' : 'saved-only' }
 }
 
 export async function sendTestNotification() {

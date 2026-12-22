@@ -5,7 +5,8 @@ import { fetchBollsGetTextForUiLang } from '../utils/bibleTranslation'
 import { resolveGetBibleTranslationId, fetchGetBibleChapter } from '../services/getBibleApi'
 import { prepareBibleReaderVerseText } from '../utils/kjvVerseText'
 
-const ELEVENLABS_API_KEY = import.meta.env.VITE_ELEVENLABS_API_KEY
+// This screen is not routed. A speech key must stay on the server, so the client cannot call the provider.
+const ELEVENLABS_API_KEY = ''
 const ELEVENLABS_DEFAULT_VOICE_ID = '1KNqBv4TutQtzSIACsMC' // Harry
 /** First segment size so TTS + stream returns quickly; remaining verses are fetched in parallel. */
 const FIRST_TTS_VERSE_COUNT = 3

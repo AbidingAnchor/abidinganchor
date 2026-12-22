@@ -6,7 +6,31 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192x192.png" />
     <link rel="icon" type="image/png" sizes="512x512" href="/icon-512x512.png" />
     <link rel="manifest" href="/manifest.json" />
-    <meta name="theme-color" content="#0A1628" />
+    <meta name="theme-color" content="#17131c" />
+    <link rel="preload" as="image" href="/NewLogo.png" />
+    <link rel="preload" as="image" href="/images/sanctuary-lighthouse.webp" />
+    <style>
+      html, body, #root { background: #17131c; }
+      html[data-theme="day"], html[data-theme="day"] body, html[data-theme="day"] #root { background: #f6efe3; }
+    </style>
+    <script>
+      (function () {
+        try {
+          var manual = localStorage.getItem('manualThemePreference')
+          var stored = localStorage.getItem('theme-preference')
+          var choice = (manual && manual !== 'auto') ? manual : stored
+          var now = new Date()
+          var total = now.getHours() * 60 + now.getMinutes()
+          var theme = 'night'
+          if (choice === 'day' || choice === 'evening' || choice === 'night') {
+            theme = choice === 'evening' ? 'sunset' : choice
+          } else if (total >= 6 * 60 && total < 18 * 60) theme = 'day'
+          else if (total >= 18 * 60 && total < 20 * 60) theme = 'sunset'
+          document.documentElement.setAttribute('data-theme', theme)
+          document.documentElement.style.background = theme === 'day' ? '#f6efe3' : '#17131c'
+        } catch (e) { /* keep charcoal */ }
+      })()
+    </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -44,11 +68,20 @@
           }
         }
         try {
-          var preference = 'automatic'
+          var manual = null
+          var stored = null
+          try {
+            manual = localStorage.getItem('manualThemePreference')
+            stored = localStorage.getItem('theme-preference')
+          } catch (storageError) { /* ignore */ }
+          var choice = (manual && manual !== 'auto') ? manual : stored
+          var preference = choice || 'automatic'
           var now = new Date()
           var totalMinutes = now.getHours() * 60 + now.getMinutes()
           var theme = 'night'
-          if (totalMinutes >= 6 * 60 && totalMinutes < 18 * 60) theme = 'day'
+          if (choice === 'day' || choice === 'evening' || choice === 'night') {
+            theme = choice === 'evening' ? 'sunset' : choice
+          } else if (totalMinutes >= 6 * 60 && totalMinutes < 18 * 60) theme = 'day'
           else if (totalMinutes >= 18 * 60 && totalMinutes < 20 * 60) theme = 'sunset'
 
           var root = document.documentElement

@@ -1,11 +1,7 @@
 import { useState, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 
-const DAILY_LIMITS = {
-  free: 5,
-  monthly: 50,
-  lifetime: 200,
-};
+import { companionDailyLimit, NEW_DAILY_LIMITS as DAILY_LIMITS } from '../utils/membership';
 
 export function useAiUsage() {
   const [loading, setLoading] = useState(false);
@@ -19,10 +15,14 @@ export function useAiUsage() {
     return 'free';
   };
 
-  const getUsage = useCallback(async ({ supporterTier, isSupporter } = {}) => {
+  const getUsage = useCallback(async ({ supporterTier, isSupporter, companionDailyLimit: storedLimit, legacyCosmetics } = {}) => {
     setError(null);
     const tier = resolveTier({ supporterTier, isSupporter });
-    const limit = DAILY_LIMITS[tier];
+    const limit = companionDailyLimit({
+      supporter_tier: tier,
+      companion_daily_limit: storedLimit,
+      legacy_cosmetics: legacyCosmetics,
+    });
 
     if (limit === Infinity) {
       return { count: 0, remaining: Infinity };
@@ -52,13 +52,17 @@ export function useAiUsage() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const checkAndIncrement = useCallback(async ({ supporterTier, isSupporter = false } = {}) => {
+  const checkAndIncrement = useCallback(async ({ supporterTier, isSupporter = false, companionDailyLimit: storedLimit, legacyCosmetics } = {}) => {
     setLoading(true);
     setError(null);
 
     try {
       const tier = resolveTier({ supporterTier, isSupporter });
-      const limit = DAILY_LIMITS[tier];
+      const limit = companionDailyLimit({
+        supporter_tier: tier,
+        companion_daily_limit: storedLimit,
+        legacy_cosmetics: legacyCosmetics,
+      });
 
       const { data: { user }, error: authError } = await supabase.auth.getUser();
       if (authError || !user) {
@@ -70,37 +74,12 @@ export function useAiUsage() {
         return { allowed: true, remaining: Infinity, count: 0 };
       }
 
-      const today = getTodayDate();
-
-      const { data: existing, error: fetchError } = await supabase
-        .from('ai_usage')
-        .select('count')
-        .eq('user_id', user.id)
-        .eq('usage_date', today)
-        .maybeSingle();
-
-      if (fetchError) throw fetchError;
-
-      const currentCount = existing?.count ?? 0;
-
-      if (currentCount >= limit) {
-        return { allowed: false, remaining: 0, count: currentCount };
-      }
-
-      const newCount = currentCount + 1;
-      const { error: upsertError } = await supabase
-        .from('ai_usage')
-        .upsert(
-          { user_id: user.id, usage_date: today, count: newCount },
-          { onConflict: 'user_id,usage_date' }
-        );
-
-      if (upsertError) throw upsertError;
-
+      const usage = await getUsage({ supporterTier, isSupporter, companionDailyLimit: storedLimit, legacyCosmetics });
       return {
-        allowed: true,
-        remaining: Math.max(0, limit - newCount),
-        count: newCount,
+        allowed: false,
+        remaining: usage.remaining,
+        count: usage.count,
+        reason: 'The study limit is enforced by the server.',
       };
     } catch (err) {
       setError(err.message);

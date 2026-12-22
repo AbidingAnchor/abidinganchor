@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Downloaded scripture cache for the staging knowledge pipeline
+data/knowledge/incoming/cache/
+data/knowledge/library/phase2-spend.json
+
 # Env (API keys)
 .env
 .env.local
@@ -30,3 +34,10 @@ dist-ssr
 
 .vercel
 .env*.local
+
+# Play upload signing. Keep the real keystore and passwords off Git.
+android/key.properties
+*.jks
+*.keystore
+licensing/ambient-preview/raw/
+licensing/ambient-preview/spectra/

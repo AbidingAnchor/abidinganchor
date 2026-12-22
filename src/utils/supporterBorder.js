@@ -1,4 +1,5 @@
-export function getAvatarBorderStyle(supporterTier, profileBorder) {
+export function getAvatarBorderStyle(supporterTier, profileBorder, legacyCosmetics = false) {
+  if (!legacyCosmetics) return {}
   if (!supporterTier || supporterTier === 'free') return {}
 
   if (supporterTier === 'monthly') {

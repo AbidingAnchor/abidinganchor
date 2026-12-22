@@ -3,6 +3,8 @@
  * on the same device. Keys use the prefix `abidinganchor` so sign-out can wipe them.
  */
 
+import { shouldClearStorageKey } from './legalConsent.js'
+
 export const USER_STORAGE_PREFIX = 'abidinganchor'
 
 /** Set from AuthContext whenever the session user changes (including null on sign-out). */
@@ -34,7 +36,7 @@ export function userStorageKey(userId, name) {
 export function clearAbidingAnchorUserStorage() {
   if (typeof localStorage === 'undefined') return
   try {
-    const keysToRemove = Object.keys(localStorage).filter((key) => key.startsWith(USER_STORAGE_PREFIX))
+    const keysToRemove = Object.keys(localStorage).filter((key) => shouldClearStorageKey(key))
     keysToRemove.forEach((key) => localStorage.removeItem(key))
   } catch (e) {
     console.warn('clearAbidingAnchorUserStorage', e)

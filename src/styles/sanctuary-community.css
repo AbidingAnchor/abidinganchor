@@ -1,0 +1,210 @@
+.content-scroll.sanctuary-community {
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 96px !important;
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+  font-family: var(--sx-sans);
+}
+
+.sanctuary-community-column {
+  width: min(100%, 720px);
+  margin: 0 auto;
+  padding: 18px max(18px, env(safe-area-inset-right)) 28px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-community-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.sanctuary-community h1 {
+  margin: 0;
+  color: var(--sx-ivory);
+  font: 400 clamp(2.2rem, 6vw, 3.2rem)/1.05 var(--sx-serif);
+  letter-spacing: -0.03em;
+}
+
+.sanctuary-community-lede,
+.sanctuary-community-note {
+  max-width: 38rem;
+  margin: 10px 0 18px;
+  color: var(--sx-muted);
+  font: italic 400 1.05rem/1.55 var(--sx-serif);
+}
+
+.sanctuary-community-note {
+  font-style: normal;
+  font-family: var(--sx-sans);
+  font-size: 0.92rem;
+}
+
+.sanctuary-community-passage,
+.sanctuary-community-card,
+.sanctuary-community-composer,
+.sanctuary-community-panel {
+  border: 1px solid var(--sx-line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--sx-surface), var(--sx-surface-2) 72%);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+  height: auto;
+}
+
+.sanctuary-community-passage p,
+.sanctuary-community-card p {
+  margin: 8px 0;
+  color: var(--sx-ivory);
+  font: 400 1.05rem/1.55 var(--sx-serif);
+}
+
+.sanctuary-community-passage cite,
+.sanctuary-community-kicker,
+.sanctuary-community-card small,
+.sanctuary-community-meta {
+  color: var(--sx-gold);
+  font: 700 0.72rem/1.3 var(--sx-sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.sanctuary-community-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.sanctuary-community-grid button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: var(--sx-surface);
+  color: var(--sx-ivory);
+  cursor: pointer;
+}
+
+.sanctuary-community-grid button strong {
+  font: 600 0.82rem/1 var(--sx-sans);
+}
+
+.sanctuary-community-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--sx-ivory);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-community-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: grid;
+  align-items: end;
+  justify-items: center;
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  background: rgb(8 6 12 / 72%);
+}
+
+.sanctuary-community-scrim .sanctuary-community-composer {
+  width: min(100%, 560px);
+  max-height: min(78dvh, 720px);
+  overflow: auto;
+}
+
+.sanctuary-community-row strong {
+  display: block;
+  font-family: var(--sx-serif);
+  font-size: 1.05rem;
+  font-weight: 400;
+}
+
+.sanctuary-community-grid button span,
+.sanctuary-community-row span {
+  display: block;
+  color: var(--sx-muted);
+  font-size: 0.84rem;
+}
+
+.sanctuary-community-composer textarea,
+.sanctuary-community-composer input,
+.sanctuary-community-composer select,
+.sanctuary-community-reply input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+  font: 400 1rem/1.45 var(--sx-sans);
+}
+
+.sanctuary-community-actions,
+.sanctuary-community-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+h2.sanctuary-community-kicker {
+  margin: 22px 0 12px;
+}
+
+.sanctuary-community-actions button,
+.sanctuary-community-chips button,
+.sanctuary-community-text-button {
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sx-ivory);
+  padding: 8px 12px;
+  cursor: pointer;
+  font: 600 0.82rem/1 var(--sx-sans);
+}
+
+.sanctuary-community-actions button[aria-pressed="true"],
+.sanctuary-community-chips button[aria-pressed="true"] {
+  border-color: var(--sx-gold);
+  color: var(--sx-gold);
+}
+
+.sanctuary-community-status {
+  margin: 0 0 12px;
+  color: var(--sx-gold);
+}
+
+.sanctuary-community-status[data-kind="error"] {
+  color: #e7b4b4;
+}
+
+.sanctuary-community-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.sanctuary-community-links a {
+  color: var(--sx-gold);
+  font-weight: 600;
+}
+
+@media (min-width: 720px) {
+  .sanctuary-community-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}

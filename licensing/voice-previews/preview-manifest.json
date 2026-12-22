@@ -1,0 +1,31 @@
+{
+  "purpose": "Short local previews for listening. These files do not replace the guided prayers.",
+  "prayer": "Father, we come to You in quiet trust. Give us peace for this moment, and keep us near to You. Amen.",
+  "speed": 0.85,
+  "generated": "2026-12-18",
+  "model": {
+    "name": "Kokoro-82M",
+    "version": "v1.0",
+    "publisher": "hexgrad",
+    "weights": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "license": "Apache-2.0",
+    "commercialDistributionOfAudio": "The model card permits commercial deployment and says training audio was public domain, Apache/MIT, or synthetic audio from closed providers. CC BY sources used in training are Koniwa tnc (CC BY 3.0, under 1 hour) and SIWIS (CC BY 4.0, under 11 hours). Apache-2.0 does not add a royalty. This is not a legal opinion.",
+    "notShipped": "Model weights stay on this machine. Only the preview recordings are saved here."
+  },
+  "runtime": "Kokoro v1.0 ONNX, run locally. No speech API was called.",
+  "voices": [
+    { "file": "kokoro-af_heart.wav", "id": "af_heart", "describedAs": "American female", "seconds": 6.4 },
+    { "file": "kokoro-af_bella.wav", "id": "af_bella", "describedAs": "American female", "seconds": 6.7 },
+    { "file": "kokoro-bf_emma.wav", "id": "bf_emma", "describedAs": "British female", "seconds": 6.1 },
+    { "file": "kokoro-am_michael.wav", "id": "am_michael", "describedAs": "American male", "seconds": 7.1 },
+    { "file": "kokoro-am_adam.wav", "id": "am_adam", "describedAs": "American male", "seconds": 6.1 },
+    { "file": "kokoro-bm_george.wav", "id": "bm_george", "describedAs": "British male", "seconds": 7.1 }
+  ],
+  "rejectedForThisPass": [
+    { "name": "ElevenLabs", "reason": "Paid API. The current guided prayers already use it. Not used for new audio." },
+    { "name": "Piper lessac, ryan, amy", "reason": "Lessac Blizzard is research-only. Ryan is CC BY-NC-SA. Amy has no documented recording license." },
+    { "name": "Piper public-domain English voices such as ljspeech, kristin, norman, joe", "reason": "Their datasets allow commercial use, but they are older and less natural. Not generated in this pass." },
+    { "name": "NeuTTS Nano and NeuTTS-2E", "reason": "Commercial use is limited to organizations under $5 million annual revenue." },
+    { "name": "Supertonic", "reason": "OpenRAIL-M allows commercial use with extra restrictions, and the project is archived." }
+  ]
+}

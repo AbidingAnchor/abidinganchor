@@ -1,11 +1,11 @@
 /**
- * API.Bible (scripture.api.bible) — requires VITE_API_BIBLE_KEY from https://scripture.api.bible
- * @see https://scripture.api.bible/
+ * API.Bible catalog and chapter text. The provider key stays on the server.
+ * When the server route is off, callers receive null and the reader uses the public translations.
  */
 
-const BASE = 'https://rest.api.bible/v1'
+import { apiFetch } from '../utils/apiFetch'
 
-/** Default KJV (API.Bible). Other languages: resolved via /v1/bibles?language= or VITE_API_BIBLE_ID_* env. */
+/** Default KJV (API.Bible). Other languages: resolved via the server catalog or VITE_API_BIBLE_ID_* env. */
 export const API_BIBLE_ID_BY_LANG = {
   en: 'de4e12af7f28f599-02',
   hi: '1e8ab327edbce67f-01',
@@ -29,14 +29,17 @@ function pickPreferredHindiBibleId(rows) {
   return rows[0]?.id || null
 }
 
-function getApiKey() {
-  return import.meta.env.VITE_API_BIBLE_KEY || ''
-}
+let scriptureProxy = 'unknown'
 
-function headers() {
-  const key = getApiKey()
-  if (!key) return null
-  return { 'api-key': key }
+async function scriptureFetch(path) {
+  if (scriptureProxy === 'off') return null
+  const response = await apiFetch(`/api/scripture?path=${encodeURIComponent(path)}`)
+  if (response.status === 503 || response.status === 404) {
+    scriptureProxy = 'off'
+    return null
+  }
+  scriptureProxy = 'ready'
+  return response
 }
 
 const bibleIdCache = Object.create(null)
@@ -45,15 +48,18 @@ const bibleIdCache = Object.create(null)
  * Resolve bible id: env override per language, else catalog, else static map.
  */
 export async function resolveBibleIdForLanguage(lang) {
-  const key = getApiKey()
-  if (!key) return null
-
   const code = String(lang).split(/[-_]/)[0].toLowerCase()
   if (bibleIdCache[code] !== undefined) return bibleIdCache[code]
 
-  const envOverride =
-    import.meta.env[`VITE_API_BIBLE_ID_${code.toUpperCase()}`] ||
-    import.meta.env.VITE_API_BIBLE_ID
+  const envIds = {
+    en: import.meta.env.VITE_API_BIBLE_ID_EN,
+    es: import.meta.env.VITE_API_BIBLE_ID_ES,
+    pt: import.meta.env.VITE_API_BIBLE_ID_PT,
+    fr: import.meta.env.VITE_API_BIBLE_ID_FR,
+    de: import.meta.env.VITE_API_BIBLE_ID_DE,
+    hi: import.meta.env.VITE_API_BIBLE_ID_HI,
+  }
+  const envOverride = envIds[code] || import.meta.env.VITE_API_BIBLE_ID
   if (envOverride) {
     bibleIdCache[code] = envOverride
     return envOverride
@@ -67,7 +73,11 @@ export async function resolveBibleIdForLanguage(lang) {
 
   const iso = { en: 'eng', es: 'spa', pt: 'por', fr: 'fra', de: 'deu', hi: 'hin' }[code] || 'eng'
   try {
-    const res = await fetch(`${BASE}/bibles?language=${iso}`, { headers: headers() })
+    const res = await scriptureFetch(`/bibles?language=${iso}`)
+    if (!res) {
+      bibleIdCache[code] = null
+      return null
+    }
     if (!res.ok) {
       bibleIdCache[code] = API_BIBLE_ID_BY_LANG.en
       return API_BIBLE_ID_BY_LANG.en
@@ -103,12 +113,9 @@ function stripTags(html) {
  * Fetch all verses for a chapter. Chapter id format: GEN.3
  */
 export async function fetchApiBibleChapterVerses(bibleId, bookOsis, chapterNum) {
-  const h = headers()
-  if (!h) return null
-
   const chapterId = `${bookOsis}.${chapterNum}`
-  const url = `${BASE}/bibles/${bibleId}/chapters/${encodeURIComponent(chapterId)}/verses?content-type=json`
-  const res = await fetch(url, { headers: h })
+  const res = await scriptureFetch(`/bibles/${encodeURIComponent(bibleId)}/chapters/${encodeURIComponent(chapterId)}/verses?content-type=json`)
+  if (!res) return null
   if (!res.ok) {
     if (import.meta.env.DEV) console.warn('[apiBible] verses fetch failed:', res.status)
     return null

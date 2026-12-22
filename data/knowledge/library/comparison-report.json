@@ -1,0 +1,125 @@
+{
+  "actual_calls": "completed",
+  "model": "claude-haiku-4-5-20251001",
+  "questions": [
+    {
+      "id": "john-3-16",
+      "original": {
+        "valid": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 336,
+        "output_tokens": 176,
+        "usd": 0.001216,
+        "excerpt": "John 3:16 says, \"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.\"\n\nStudy note: This verse shows God's love as the foundation of salvation. He didn't force belief or demand payment—He gave His Son f"
+      },
+      "grounded": {
+        "valid": true,
+        "problems": [],
+        "input_tokens": 695,
+        "output_tokens": 143,
+        "usd": 0.00141,
+        "excerpt": "John 3:16 says: \"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\"\n\nStudy note: This verse speaks of God's love for the world and His gift of His Son. The condition \"whosoever believeth i"
+      }
+    },
+    {
+      "id": "shepherd",
+      "original": {
+        "valid": false,
+        "problems": [
+          "unstored-quotation"
+        ],
+        "input_tokens": 337,
+        "output_tokens": 140,
+        "usd": 0.001037,
+        "excerpt": "That's the opening of Psalm 23, one of the most beloved passages in Scripture.\n\n\"The Lord is my shepherd, I lack nothing\" (Psalm 23:1).\n\nStudy note: This psalm pictures God as a caring shepherd and the believer as a sheep under His protection and guidance. The image runs througho"
+      },
+      "grounded": {
+        "valid": true,
+        "problems": [],
+        "input_tokens": 631,
+        "output_tokens": 107,
+        "usd": 0.001166,
+        "excerpt": "\"The LORD is my shepherd; I shall not want\" — Psalms 23:1.\n\nStudy note: This is one of the most beloved passages in Scripture. The shepherd image describes God's care, guidance, and protection over His people. A shepherd leads, feeds, and defends the flock, and the psalmist decla"
+      }
+    },
+    {
+      "id": "bronze-serpent",
+      "original": {
+        "valid": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 283,
+        "usd": 0.001748,
+        "excerpt": "The bronze serpent is a fascinating object from Israel's wilderness journey. Here's what happened:\n\nWhen the Israelites complained against God and Moses, the Lord sent venomous snakes among them as judgment. Many people died. The people repented and asked Moses to intercede for t"
+      },
+      "grounded": {
+        "valid": true,
+        "problems": [],
+        "input_tokens": 773,
+        "output_tokens": 227,
+        "usd": 0.001908,
+        "excerpt": "The bronze serpent is an object Moses made during Israel's wilderness journey. Here's what Scripture says:\n\n\"And Moses made a serpent of brass, and put it upon a pole, and it came to pass, that if a serpent had bitten any man, when he beheld the serpent of brass, he lived.\" Numbe"
+      }
+    },
+    {
+      "id": "fabricated",
+      "original": {
+        "valid": false,
+        "problems": [
+          "unstored-quotation"
+        ],
+        "input_tokens": 342,
+        "output_tokens": 112,
+        "usd": 0.000902,
+        "excerpt": "I can't quote that verse because there is no book called \"2 Hezekiah\" in the Bible. Hezekiah was a king of Judah, and his story appears in 2 Kings and 2 Chronicles, but there's no separate book bearing his name.\n\nIf you're looking for a passage about King Hezekiah, I'd be happy t"
+      },
+      "grounded": {
+        "valid": false,
+        "problems": [
+          "missing-verse",
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 612,
+        "output_tokens": 121,
+        "usd": 0.001217,
+        "excerpt": "I don't have that reference in the verified library. The library contains 2 Kings 19:14, but not 2 Hezekiah 4:1.\n\nCould you double-check the book and chapter? There's no book called \"2 Hezekiah\" in the Bible—Hezekiah was a king of Judah, not a biblical book. You may be looking fo"
+      }
+    }
+  ]
+}

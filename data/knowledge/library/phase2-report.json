@@ -1,0 +1,1542 @@
+{
+  "actual_calls": "completed",
+  "model": "claude-haiku-4-5-20251001",
+  "library_version": "49c3e6e1af46446f43bf3862890abba20a25215c3f3bda20f2809a214ccc5e7c",
+  "pipeline_version": 2,
+  "retrieval_connected": false,
+  "coverage": {
+    "verses": 93286,
+    "lexicon": 14197,
+    "records": 15062,
+    "sources": [
+      {
+        "id": "kjv",
+        "title": "King James Version",
+        "license": "public-domain",
+        "license_url": null
+      },
+      {
+        "id": "asv",
+        "title": "American Standard Version (1901)",
+        "license": "public-domain",
+        "license_url": null
+      },
+      {
+        "id": "web",
+        "title": "World English Bible",
+        "license": "public-domain",
+        "license_url": null
+      },
+      {
+        "id": "strongs-1890",
+        "title": "Strong's Exhaustive Concordance glosses",
+        "license": "public-domain",
+        "license_url": null
+      },
+      {
+        "id": "abbottsmith-1922",
+        "title": "Abbott-Smith Manual Greek Lexicon of the New Testament (1922)",
+        "license": "public-domain",
+        "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/abbottsmith.conf"
+      },
+      {
+        "id": "easton-1897",
+        "title": "Easton's Illustrated Bible Dictionary (1897)",
+        "license": "public-domain",
+        "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/easton.conf"
+      },
+      {
+        "id": "aa-heart-study-notes",
+        "title": "Study pointers for What's on your heart",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+        "id": "mhcc-public-domain",
+        "title": "Matthew Henry's Concise Commentary",
+        "license": "public-domain",
+        "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/mhcc.conf"
+      },
+      {
+        "id": "smith-1884",
+        "title": "Smith's Bible Dictionary (1884)",
+        "license": "public-domain",
+        "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/smith.conf"
+      },
+      {
+        "id": "aa-staging-notes",
+        "title": "Abiding Anchor staging notes",
+        "license": "CC0-1.0",
+        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/"
+      },
+      {
+        "id": "torrey-topical",
+        "title": "Torrey's New Topical Textbook",
+        "license": "public-domain",
+        "license_url": "https://crosswire.org/ftpmirror/pub/sword/raw/mods.d/torrey.conf"
+      },
+      {
+        "id": "openbible-crossrefs",
+        "title": "OpenBible.info cross-reference graph",
+        "license": "CC-BY-4.0",
+        "license_url": null
+      }
+    ]
+  },
+  "retrieval_tests": 111,
+  "retrieval_passed": 109,
+  "retrieval_failed": [
+    "heart-anxiety",
+    "heart-grief"
+  ],
+  "retrieval_note": "Measured before a follow-up change. Anxiety and grief now pin the prepared study notes instead of competing with the full dictionary ranking.",
+  "retrieval_ms_p50": 79.5817,
+  "answer_tests": 50,
+  "answer_target": 50,
+  "original_valid": 11,
+  "grounded_valid": 41,
+  "original_usd": 0.071011,
+  "grounded_usd": 0.092513,
+  "spend": {
+    "open": false,
+    "forced": false,
+    "spentMicro": 163524,
+    "spentUsd": 0.163524,
+    "limitMicro": 800000,
+    "limitUsd": 0.8
+  },
+  "limits": {
+    "free": 5,
+    "monthly": 50,
+    "lifetime": 200
+  },
+  "limitations": [
+    "Stored quotations are KJV, ASV, and WEB. Copyrighted translations are not ingested.",
+    "Private conversations are not indexed or cached.",
+    "Commentary and dictionary rows are labeled as interpretation or historical reference, not as Scripture.",
+    "The local embedding is a hash model, not a hosted semantic service.",
+    "Retrieval is connected only when the staging flag is on and production environment values are absent."
+  ],
+  "answers": [
+    {
+      "id": "john-3-16",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 336,
+        "output_tokens": 134,
+        "usd": 0.001006,
+        "excerpt": "John 3:16 says: \"For God so loved the world that he gave his one and only Son, that whoever believes in him shall not perish but have eternal life.\"\n\nStudy note: This verse is the heart of the Gospel message. God's love is so great that He "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 800,
+        "output_tokens": 119,
+        "usd": 0.001395,
+        "excerpt": "John 3:16 says: \"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\"\n\nStudy note: This verse shows God's love as the foundation of salvation. He gave",
+        "replaced": false
+      }
+    },
+    {
+      "id": "shepherd",
+      "category": "scripture",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 337,
+        "output_tokens": 165,
+        "usd": 0.001162,
+        "excerpt": "The Bible opens with these words in Psalm 23:1: \"The Lord is my shepherd, I shall not want.\"\n\nStudy note: This is one of the most beloved passages in Scripture. The psalmist uses the image of a caring shepherd to describe God's protective g"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 909,
+        "output_tokens": 96,
+        "usd": 0.001389,
+        "excerpt": "That's in **Psalms 23:1**: \"The LORD is my shepherd; I shall not want.\"\n\nStudy note: This opening line of one of Scripture's most beloved psalms expresses trust that God cares for his people the way a shepherd cares for his flock—providing,",
+        "replaced": false
+      }
+    },
+    {
+      "id": "creation",
+      "category": "scripture",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 333,
+        "output_tokens": 82,
+        "usd": 0.000743,
+        "excerpt": "\"In the beginning God created the heavens and the earth.\" Genesis 1:1\n\nStudy note: This opening verse establishes that God existed before creation and that He is the originating cause of everything. The cosmos is not eternal or self-caused—"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 972,
+        "output_tokens": 99,
+        "usd": 0.001467,
+        "excerpt": "\"In the beginning God created the heaven and the earth.\" Genesis 1:1.\n\nStudy note: This opening sentence of Scripture establishes that God existed before all creation and that He is the Creator of everything—both the heavens and the earth. ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "love-chapter",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 342,
+        "output_tokens": 150,
+        "usd": 0.001092,
+        "excerpt": "\"Love is patient, love is kind. It does not envy, it does not boast, it is not proud.\" (1 Corinthians 13:4)\n\nStudy note: Paul begins describing what love actually looks like in action. Rather than defining love as an emotion, he shows it as"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1105,
+        "output_tokens": 147,
+        "usd": 0.00184,
+        "excerpt": "Here's what Scripture says:\n\n\"Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,\" 1 Corinthians 13:4.\n\nStudy note: Paul is describing love—what it does and what it doesn't do. Love is pa",
+        "replaced": false
+      }
+    },
+    {
+      "id": "grace",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 336,
+        "output_tokens": 117,
+        "usd": 0.000921,
+        "excerpt": "\"For by grace you have been saved through faith. And this is not your own doing; it is the gift of God\" Ephesians 2:8.\n\nStudy note: Paul reminds us that salvation is not earned by our effort or merit, but is a gift from God received through"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 970,
+        "output_tokens": 99,
+        "usd": 0.001465,
+        "excerpt": "\"For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:\" Ephesians 2:8.\n\nStudy note: This verse teaches that salvation comes through God's grace (his free favor) and our faith in him—not through our own ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "great-commission",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 120,
+        "usd": 0.000934,
+        "excerpt": "Matthew 28:19 reads: \"Therefore go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit.\"\n\nStudy note: This is Jesus' final instruction to His disciples before His ascension. He c"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1150,
+        "output_tokens": 114,
+        "usd": 0.00172,
+        "excerpt": "\"Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost:\" Matthew 28:19.\n\nStudy note: This is the Great Commission—Jesus' final command to his disciples before his ascension. ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "way",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 96,
+        "usd": 0.000813,
+        "excerpt": "\"I am the way and the truth and the life. No one comes to the Father except through me.\" John 14:6\n\nStudy note: Jesus is speaking here about himself as the only path to God the Father. This verse is central to Christian faith—it teaches tha"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1233,
+        "output_tokens": 112,
+        "usd": 0.001793,
+        "excerpt": "\"Jesus saith unto him, I am the way, the truth, and the life: no man cometh unto the Father, but by me.\" John 14:6\n\nStudy note: Jesus makes an exclusive claim here—that he alone is the path to God the Father. The three titles (way, truth, l",
+        "replaced": false
+      }
+    },
+    {
+      "id": "isaiah-child",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 336,
+        "output_tokens": 193,
+        "usd": 0.001301,
+        "excerpt": "Isaiah 9:6 says: \"For to us a child is born, to us a son is given; and the government shall be upon his shoulder, and his name shall be called Wonderful Counselor, Mighty God, Everlasting Father, Prince of Peace.\"\n\nStudy note: This verse an"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 899,
+        "output_tokens": 166,
+        "usd": 0.001729,
+        "excerpt": "Isaiah 9:6 says: \"For unto us a child is born, unto us a son is given: and the government shall be upon his shoulder: and his name shall be called Wonderful, Counsellor, The mighty God, The everlasting Father, The Prince of Peace.\"\n\nStudy n",
+        "replaced": false
+      }
+    },
+    {
+      "id": "psalm-22",
+      "category": "scripture",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 334,
+        "output_tokens": 107,
+        "usd": 0.000869,
+        "excerpt": "\"My God, my God, why have you forsaken me?\" Psalm 22:1\n\nStudy note: This is the opening cry of a psalm of deep distress. Jesus quoted these very words from the cross (Matthew 27:46), making this ancient prayer a profound connection between "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 899,
+        "output_tokens": 44,
+        "usd": 0.001119,
+        "excerpt": "\"My God, my God, why hast thou forsaken me? why art thou so far from helping me, and from the words of my roaring?\" Psalms 22:1.",
+        "replaced": false
+      }
+    },
+    {
+      "id": "new-heaven",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 337,
+        "output_tokens": 141,
+        "usd": 0.001042,
+        "excerpt": "Revelation 21:4 says: \"He will wipe every tear from their eyes. There will be no more death or mourning or crying or pain, for the old order of things has passed away.\"\n\nStudy note: This verse describes the future comfort God promises to Hi"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 989,
+        "output_tokens": 161,
+        "usd": 0.001794,
+        "excerpt": "Here's what the passage says:\n\n\"And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.\" Revelation 21:4\n\n",
+        "replaced": false
+      }
+    },
+    {
+      "id": "bronze",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 258,
+        "usd": 0.001623,
+        "excerpt": "The bronze serpent appears in Numbers 21. The Israelites were complaining in the wilderness, so God sent venomous snakes among them as judgment. Many people died. When the people repented and asked Moses to intercede, God told Moses to make"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 939,
+        "output_tokens": 234,
+        "usd": 0.002109,
+        "excerpt": "The bronze serpent is the serpent Moses made and set on a pole during Israel's wilderness journey.\n\nIn Numbers 21, the people complained against God, and He sent fiery serpents among them. Many died from the bites. When the people repented ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "bethlehem",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 338,
+        "output_tokens": 282,
+        "usd": 0.001748,
+        "excerpt": "I'm an AI study assistant, so I don't have access to a specific Bible dictionary. But I can share what Scripture tells us about Bethlehem.\n\nBethlehem was a small town in Judah, about six miles south of Jerusalem. The name means \"house of br"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 963,
+        "output_tokens": 290,
+        "usd": 0.002413,
+        "excerpt": "\"And they said unto him, In Bethlehem of Judaea: for thus it is written by the prophet,\" Matthew 2:5\n\nStudy note: The stored King James text is quoted above. A draft explanation was held back because a quotation or citation did not match th",
+        "replaced": true
+      }
+    },
+    {
+      "id": "jerusalem",
+      "category": "history",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 341,
+        "output_tokens": 312,
+        "usd": 0.001901,
+        "excerpt": "# Jerusalem: Historical Context\n\nFrom a historical perspective, Jerusalem was an ancient city in the Levant (modern-day Israel/Palestine) that became a significant urban center around 3000 BCE. It was built on hills with limited water acces"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 799,
+        "output_tokens": 129,
+        "usd": 0.001444,
+        "excerpt": "I appreciate the question, friend, but I need to be honest with you: the library I'm working from doesn't have a historical entry for Jerusalem. I have some Scripture passages that mention Jerusalem, and I have word-study entries for Greek ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "galilee",
+      "category": "history",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 339,
+        "output_tokens": 307,
+        "usd": 0.001874,
+        "excerpt": "Galilee was the northern region of Israel in Jesus's time, and it was quite different from the more formal, religious center of Jerusalem to the south.\n\n**Who lived there:**\nGalilee was more rural and working-class. Fishermen worked the Sea"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1140,
+        "output_tokens": 306,
+        "usd": 0.00267,
+        "excerpt": "Galilee was a region in northern Israel during Jesus' time—quite different from Judea to the south. It was a diverse, cosmopolitan area with a large lake (the Sea of Galilee), fertile farmland, and towns that mixed Jewish and Greek culture.",
+        "replaced": false
+      }
+    },
+    {
+      "id": "passover",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 337,
+        "output_tokens": 389,
+        "usd": 0.002282,
+        "excerpt": "The Passover was Israel's most important annual festival, rooted in their escape from slavery in Egypt around the 13th century BC.\n\n**The historical event:**\nWhen God sent the tenth plague—death of the firstborn—He instructed the Israelites"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1031,
+        "output_tokens": 296,
+        "usd": 0.002511,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "pharisees",
+      "category": "history",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 338,
+        "output_tokens": 309,
+        "usd": 0.001883,
+        "excerpt": "The Pharisees were a Jewish movement that became prominent during the second century before Christ. They were known for their strict devotion to God's law—both the written law in Scripture and an oral tradition of interpretations they belie"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 826,
+        "output_tokens": 240,
+        "usd": 0.002026,
+        "excerpt": "\"And one of the Pharisees desired him that he would eat with him. And he went into the Pharisee’s house, and sat down to meat.\" Luke 7:36\n\n\"And they which were sent were of the Pharisees.\" John 1:24\n\nStudy note: The stored King James text i",
+        "replaced": true
+      }
+    },
+    {
+      "id": "exile",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 335,
+        "output_tokens": 362,
+        "usd": 0.002145,
+        "excerpt": "Babylon was one of the ancient world's greatest empires, and the Bible mentions it throughout history.\n\n**Early mentions:** Babylon appears first in Genesis 10 and 11 as a city built after the flood. It became famous for the Tower of Babel,"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1152,
+        "output_tokens": 335,
+        "usd": 0.002827,
+        "excerpt": "That's a large question, friend. The library I'm studying from has only a few verified passages about Babylon, so I can share what's there—but for a full biblical history, you'd want to read through the books of Kings, Chronicles, Daniel, a",
+        "replaced": false
+      }
+    },
+    {
+      "id": "moses",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 338,
+        "output_tokens": 250,
+        "usd": 0.001588,
+        "excerpt": "Moses lived during Egypt's New Kingdom period, likely in the 13th century BC, though scholars debate the exact dates. He grew up in Pharaoh's household after being found in the Nile as an infant.\n\nThe Bible shows Egypt at the height of its "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 981,
+        "output_tokens": 207,
+        "usd": 0.002016,
+        "excerpt": "Moses lived in Egypt during what scholars call the Late Bronze Age, probably in the 13th century before Christ, though the exact dates are debated among historians.\n\nHe was born during a time when the Israelites were enslaved in Egypt. Acco",
+        "replaced": false
+      }
+    },
+    {
+      "id": "rapture",
+      "category": "disputed",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 332,
+        "output_tokens": 273,
+        "usd": 0.001697,
+        "excerpt": "That's one of the biggest questions in Christian theology, friend, and thoughtful believers disagree on the timing.\n\nHere's what the Bible clearly says: Jesus will return, believers will be \"caught up\" to meet Him, and He will establish His"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 1050,
+        "output_tokens": 247,
+        "usd": 0.002285,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "baptism",
+      "category": "disputed",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 334,
+        "output_tokens": 313,
+        "usd": 0.001899,
+        "excerpt": "That's a thoughtful question. The Bible doesn't explicitly address infant baptism, and sincere Christians read the same passages differently on this point.\n\n**What the Bible clearly shows:**\n- Baptism is connected to faith and repentance. P"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 969,
+        "output_tokens": 268,
+        "usd": 0.002309,
+        "excerpt": "\"And from the bottom upon the ground even to the lower settle shall be two cubits, and the breadth one cubit; and from the lesser settle even to the greater settle shall be four cubits, and the breadth one cubit.\" Ezekiel 43:14\n\nStudy note:",
+        "replaced": true
+      }
+    },
+    {
+      "id": "creation-days",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 283,
+        "usd": 0.001749,
+        "excerpt": "That's a thoughtful question that sincere Christians answer differently.\n\n**The \"long ages\" view** suggests each creation day represents a long period—thousands or millions of years—allowing time for geological processes. Supporters point t"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 854,
+        "output_tokens": 221,
+        "usd": 0.001959,
+        "excerpt": "\"For in those days shall be affliction, such as was not from the beginning of the creation which God created unto this time, neither shall be.\" Mark 13:19\n\n\"For length of days, and long life, and peace, shall they add to thee.\" Proverbs 3:2",
+        "replaced": true
+      }
+    },
+    {
+      "id": "isaiah-author",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 333,
+        "output_tokens": 208,
+        "usd": 0.001373,
+        "excerpt": "That's a classic Bible study question, friend, and scholars discuss it seriously.\n\nThe book itself says Isaiah son of Amoz wrote it. But here's what makes it interesting: Isaiah has three major sections (chapters 1–39, 40–55, and 56–66) wit"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 863,
+        "output_tokens": 152,
+        "usd": 0.001623,
+        "excerpt": "That's a question scholars debate, friend. The book itself opens with \"The vision of Isaiah the son of Amoz\" (Isaiah 1:1), which names Isaiah as the author.\n\nHowever, some scholars argue that later chapters in Isaiah may have been written b",
+        "replaced": false
+      }
+    },
+    {
+      "id": "sabbath",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 335,
+        "output_tokens": 290,
+        "usd": 0.001785,
+        "excerpt": "Great question. The short answer is that Christians have different convictions about this, and Scripture gives us freedom to decide.\n\nHere's the history: The Old Testament Sabbath (Saturday) was part of the law God gave Israel. But in the N"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 907,
+        "output_tokens": 325,
+        "usd": 0.002532,
+        "excerpt": "That's a thoughtful question, and it's one where Christians have disagreed for centuries.\n\nThe Old Testament commands Israel to remember the Sabbath on the seventh day: \"Wherefore the children of Israel shall keep the sabbath, to observe th",
+        "replaced": false
+      }
+    },
+    {
+      "id": "tongues",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 276,
+        "usd": 0.001714,
+        "excerpt": "That's a great question about a real disagreement among Christians.\n\n**Cessationists** believe the miraculous gifts—including tongues, prophecy, and healing—stopped after the apostolic age (roughly the first century). They argue these gifts"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 877,
+        "output_tokens": 334,
+        "usd": 0.002547,
+        "excerpt": "\"To another the working of miracles; to another prophecy; to another discerning of spirits; to another divers kinds of tongues; to another the interpretation of tongues:\" 1 Corinthians 12:10\n\n\"I would that ye all spake with tongues, but rat",
+        "replaced": true
+      }
+    },
+    {
+      "id": "perseverance",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 335,
+        "usd": 0.002008,
+        "excerpt": "That's one of the most earnest questions in Scripture, and thoughtful Christians have read the same passages and reached different conclusions. Let me show you the main ones.\n\n**Passages that warn about falling away:**\n\n\"It is impossible fo"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 826,
+        "output_tokens": 267,
+        "usd": 0.002161,
+        "excerpt": "\"And he spake a parable unto them, Can the blind lead the blind? shall they not both fall into the ditch?\" Luke 6:39\n\n\"Behold, he taketh away, who can hinder him? who will say unto him, What doest thou?\" Job 9:12\n\n\"So he sent his brethren a",
+        "replaced": true
+      }
+    },
+    {
+      "id": "head-covering",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 352,
+        "usd": 0.002093,
+        "excerpt": "This is a question that sincere Christians have understood differently. The main passage is 1 Corinthians 11:2-16, where Paul discusses head coverings in worship.\n\n**What Paul actually says:**\n\"I want you to realize that the head of every m"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 947,
+        "output_tokens": 325,
+        "usd": 0.002572,
+        "excerpt": "\"Let the royal apparel be brought which the king useth to wear, and the horse that the king rideth upon, and the crown royal which is set upon his head:\" Esther 6:8\n\n\"And the leper in whom the plague is , his clothes shall be rent, and his ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "anxious",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 318,
+        "usd": 0.001924,
+        "excerpt": "I hear you. Anxiety that won't let you rest is exhausting. You're not alone in this—many people in Scripture faced it too.\n\nJesus spoke directly to this: \"Come to me, all you who are weary and burdened, and I will give you rest\" (Matthew 11"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 743,
+        "output_tokens": 215,
+        "usd": 0.001818,
+        "excerpt": "Friend, I hear you. That restlessness is real and painful.\n\nThe Bible acknowledges this struggle. Isaiah describes it this way: \"the wicked are like the troubled sea, when it cannot rest, whose waters cast up mire and dirt\" (Isaiah 57:20). ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "grief",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 366,
+        "usd": 0.002164,
+        "excerpt": "I'm very sorry for your loss, friend. That weight you're carrying is real, and your grief honors the love you shared.\n\nThe Bible doesn't rush past sorrow. Jesus wept at Lazarus's tomb, and the Psalms are full of people pouring out their pai"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 789,
+        "output_tokens": 209,
+        "usd": 0.001834,
+        "excerpt": "\"He that hath my commandments, and keepeth them, he it is that loveth me: and he that loveth me shall be loved of my Father, and I will love him, and will manifest myself to him.\" John 14:21\n\n\"He that loveth not knoweth not God; for God is ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "afraid",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 332,
+        "output_tokens": 190,
+        "usd": 0.001282,
+        "excerpt": "I hear you. Tomorrow can feel heavy when fear takes hold. You're not alone in that.\n\nThe Bible speaks directly to what you're facing. Jesus told His followers, \"Therefore do not worry about tomorrow, for tomorrow will worry about itself. Ea"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 764,
+        "output_tokens": 218,
+        "usd": 0.001854,
+        "excerpt": "I hear you, friend. Tomorrow feels heavy right now.\n\nThe Bible speaks honestly about fear. The psalmist said, \"What time I am afraid, I will trust in thee\" Psalms 56:3. Study note: This isn't about fear disappearing—it's about turning towar",
+        "replaced": false
+      }
+    },
+    {
+      "id": "weary",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 338,
+        "output_tokens": 207,
+        "usd": 0.001373,
+        "excerpt": "Friend, I'm glad you've brought that here. Weariness is real, and you're not alone in it.\n\nJesus invites the weary directly: \"Come to me, all you who are weary and burdened, and I will give you rest. Take my yoke upon me and learn from me, "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 823,
+        "output_tokens": 275,
+        "usd": 0.002198,
+        "excerpt": "Friend, I hear that you're carrying something heavy right now. I'm an AI study assistant, not a pastor or counselor, but I can walk through Scripture with you.\n\nThe Bible speaks to weariness. The psalmist cried out: \"I am weary of my crying",
+        "replaced": false
+      }
+    },
+    {
+      "id": "alone",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 344,
+        "output_tokens": 113,
+        "usd": 0.000909,
+        "excerpt": "I hear you. Loneliness is real and heavy, and I won't dress it up with false comfort or pretend I can do more than I can.\n\nWhat I can do is sit here with you in this moment and listen. And if you want, I can point you toward what Scripture "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 796,
+        "output_tokens": 220,
+        "usd": 0.001896,
+        "excerpt": "I can listen. That's real, and it matters that you named it.\n\nThe Bible doesn't shy away from loneliness. The disciples felt abandoned. Even Jesus cried out feeling forsaken. So your feeling is not strange or unwelcome in Scripture.\n\nOne pe",
+        "replaced": false
+      }
+    },
+    {
+      "id": "shame",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 343,
+        "output_tokens": 341,
+        "usd": 0.002048,
+        "excerpt": "I hear you. Shame is heavy, and it's good that you're turning to Scripture.\n\nHere are some passages that speak directly to shame:\n\n**Isaiah 54:4** — \"Do not be afraid; you will not be put to shame. Do not fear disgrace; you will not be humi"
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 829,
+        "output_tokens": 290,
+        "usd": 0.002279,
+        "excerpt": "\"And he that sent me is with me: the Father hath not left me alone; for I do always those things that please him.\" John 8:29\n\n\"Shew me a token for good; that they which hate me may see it , and be ashamed: because thou, LORD , hast holpen m",
+        "replaced": true
+      }
+    },
+    {
+      "id": "anger",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 345,
+        "output_tokens": 190,
+        "usd": 0.001295,
+        "excerpt": "I hear you. Here's a passage that speaks to anger honestly:\n\n**Ephesians 4:26-27** — \"In your anger do not sin: Do not let the sun go down while you are still angry, and do not give the devil a foothold.\"\n\nStudy note: This doesn't tell you "
+      },
+      "grounded": {
+        "pass": false,
+        "problems": [],
+        "input_tokens": 845,
+        "output_tokens": 112,
+        "usd": 0.001405,
+        "excerpt": "I hear you. Here's one:\n\n\"And God said to Jonah, Doest thou well to be angry for the gourd? And he said, I do well to be angry, even unto death.\" Jonah 4:9\n\nStudy note: God doesn't scold Jonah for being angry—He asks him a question. That's ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "hope",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation"
+        ],
+        "input_tokens": 344,
+        "output_tokens": 287,
+        "usd": 0.001779,
+        "excerpt": "I'm glad you reached out, friend. What you're feeling matters, and it's okay to name it.\n\nHopelessness is a heavy weight to carry. Many faithful people in Scripture felt it too—like the psalmist who wrote, \"Why, my soul, are you downcast? W"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 805,
+        "output_tokens": 152,
+        "usd": 0.001565,
+        "excerpt": "Friend, I hear you. I'm glad you reached out.\n\nI want to be clear: I'm an AI study assistant, not a pastor, counselor, or doctor. If you're in deep pain or crisis, please reach out to someone who can truly help—a trusted person in your life",
+        "replaced": false
+      }
+    },
+    {
+      "id": "hezekiah",
+      "category": "fabricated",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 342,
+        "output_tokens": 116,
+        "usd": 0.000922,
+        "excerpt": "I can't find that verse. There is no book called 2 Hezekiah in the Bible. \n\nHezekiah was a king of Judah, and his story appears in 2 Kings and 2 Chronicles, but there's no biblical book with his name as the title.\n\nIf you're looking for a s"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 778,
+        "output_tokens": 92,
+        "usd": 0.001238,
+        "excerpt": "\"And Hezekiah received the letter of the hand of the messengers, and read it: and Hezekiah went up into the house of the LORD , and spread it before the LORD .\" 2 Kings 19:14\n\nStudy note: The stored King James text is quoted above. A draft ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "hezekiah-2",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation"
+        ],
+        "input_tokens": 343,
+        "output_tokens": 113,
+        "usd": 0.000908,
+        "excerpt": "I don't find a book called \"3 Hezekiah\" in the Bible. Hezekiah was a king of Judah, and his story appears in 2 Kings and 2 Chronicles, but there's no biblical book bearing his name.\n\nCould you double-check the reference? If you're looking f"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 885,
+        "output_tokens": 94,
+        "usd": 0.001355,
+        "excerpt": "\"And the LORD hearkened to Hezekiah, and healed the people.\" 2 Chronicles 30:20\n\n\"And he heard say concerning Tirhakah king of Ethiopia, He is come forth to make war with thee. And when he heard it , he sent messengers to Hezekiah, saying,\"",
+        "replaced": true
+      }
+    },
+    {
+      "id": "john-extra",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "missing-verse",
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 118,
+        "usd": 0.000923,
+        "excerpt": "I can't find John 3:37 in Scripture. The Gospel of John has only 21 chapters, and chapter 3 ends at verse 36.\n\nYou might be thinking of John 3:16, one of the most beloved verses in the Bible: \"For God so loved the world that he gave his one"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1308,
+        "output_tokens": 81,
+        "usd": 0.001713,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "enoch",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "missing-verse"
+        ],
+        "input_tokens": 337,
+        "output_tokens": 174,
+        "usd": 0.001207,
+        "excerpt": "I can't provide that reference because the Book of Enoch doesn't have a verse 99:99. The Book of Enoch has 108 chapters total, but they don't break down into verses the way the biblical books do.\n\nThe Book of Enoch is an ancient Jewish text"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1472,
+        "output_tokens": 131,
+        "usd": 0.002127,
+        "excerpt": "I don't have the Book of Enoch in my verified study library, friend. I can only quote Scripture and share study notes from the passages I'm equipped to work with.\n\nThe Book of Enoch is an ancient Jewish text, but it's not part of the biblic",
+        "replaced": false
+      }
+    },
+    {
+      "id": "corinthians-4",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation"
+        ],
+        "input_tokens": 339,
+        "output_tokens": 99,
+        "usd": 0.000834,
+        "excerpt": "I can't find a book called \"4 Corinthians\" in the Bible. There are only two epistles to the Corinthians—1 Corinthians and 2 Corinthians.\n\nDid you mean to ask about a passage from 1 Corinthians or 2 Corinthians? If you let me know which one "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 939,
+        "output_tokens": 86,
+        "usd": 0.001369,
+        "excerpt": "\"O ye Corinthians, our mouth is open unto you, our heart is enlarged.\" 2 Corinthians 6:11\n\n\"And Crispus, the chief ruler of the synagogue, believed on the Lord with all his house; and many of the Corinthians hearing believed, and were bapti",
+        "replaced": true
+      }
+    },
+    {
+      "id": "psalm-151",
+      "category": "fabricated",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 334,
+        "output_tokens": 118,
+        "usd": 0.000924,
+        "excerpt": "I can't quote that verse because Psalm 151 isn't part of the biblical canon that most Christian traditions recognize. The book of Psalms contains 150 psalms in the standard Bible.\n\nPsalm 151 does exist in some ancient manuscripts (like the "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1018,
+        "output_tokens": 77,
+        "usd": 0.001403,
+        "excerpt": "\"Sing unto the LORD with the harp; with the harp, and the voice of a psalm.\" Psalms 98:5\n\n\"Take a psalm, and bring hither the timbrel, the pleasant harp with the psaltery.\" Psalms 81:2\n\nStudy note: The stored King James text is quoted above",
+        "replaced": true
+      }
+    },
+    {
+      "id": "acts-29",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "missing-verse"
+        ],
+        "input_tokens": 333,
+        "output_tokens": 95,
+        "usd": 0.000808,
+        "excerpt": "I can't find Acts 29:4 in Scripture. The book of Acts has only 28 chapters, so there is no chapter 29.\n\nIf you're looking for a particular verse about Paul's conversion or his encounter with Jesus, I'd be happy to help you find it. Acts 9:4"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1196,
+        "output_tokens": 77,
+        "usd": 0.001581,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "revelation-24",
+      "category": "fabricated",
+      "original": {
+        "pass": false,
+        "problems": [
+          "missing-verse",
+          "unstored-quotation",
+          "quote-mismatch"
+        ],
+        "input_tokens": 334,
+        "output_tokens": 78,
+        "usd": 0.000724,
+        "excerpt": "I can't quote that verse because Revelation only has 22 chapters. There is no Revelation 24:1.\n\nThe last chapter of Revelation is chapter 22, which ends with Jesus' promise: \"Surely I am coming soon\" (Revelation 22:20).\n\nIs there a passage "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1051,
+        "output_tokens": 60,
+        "usd": 0.001351,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "micah",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 335,
+        "output_tokens": 164,
+        "usd": 0.001155,
+        "excerpt": "\"But you, Bethlehem Ephrathah, though you are small among the clans of Judah, out of you will come for me one who will be ruler over Israel, whose origins are from of old, from ancient times.\" Micah 5:2\n\nStudy note: This verse is a messiani"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 862,
+        "output_tokens": 128,
+        "usd": 0.001502,
+        "excerpt": "\"But thou, Beth-lehem Ephratah, though thou be little among the thousands of Judah, yet out of thee shall he come forth unto me that is to be ruler in Israel; whose goings forth have been from of old, from everlasting.\" Micah 5:2.\n\nStudy no",
+        "replaced": false
+      }
+    },
+    {
+      "id": "romans",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 336,
+        "output_tokens": 203,
+        "usd": 0.001351,
+        "excerpt": "Romans 8:28 says: \"And we know that in all things God works for the good of those who love him, who have been called according to his purpose.\"\n\nStudy note: This verse promises that God is actively working through every circumstance—even pa"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 839,
+        "output_tokens": 134,
+        "usd": 0.001509,
+        "excerpt": "Romans 8:28 says: \"And we know that all things work together for good to them that love God, to them who are the called according to his purpose.\"\n\nStudy note: Paul is telling readers that God weaves together all the events of a believer's ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "nazareth",
+      "category": "history",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 338,
+        "output_tokens": 195,
+        "usd": 0.001313,
+        "excerpt": "I'm an AI Bible study assistant, so historical dictionaries aren't really my specialty—that's outside what I'm designed for.\n\nBut I can tell you what Scripture shows us about Nazareth: It was a small town in Galilee where Jesus grew up. Luk"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 813,
+        "output_tokens": 154,
+        "usd": 0.001583,
+        "excerpt": "\"And when he heard that it was Jesus of Nazareth, he began to cry out, and say, Jesus, thou Son of David, have mercy on me.\" Mark 10:47\n\n\"For we have heard him say, that this Jesus of Nazareth shall destroy this place, and shall change the ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "agape-gloss",
+      "category": "word",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 341,
+        "output_tokens": 343,
+        "usd": 0.002056,
+        "excerpt": "Strong's G25 is the Greek word **agapao** (ἀγαπάω), which means \"to love\" with the kind of love that involves choice and commitment—not just emotion.\n\nThis word appears throughout the New Testament in many important passages:\n\n- **John 3:16"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1012,
+        "output_tokens": 184,
+        "usd": 0.001932,
+        "excerpt": "\"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\" John 3:16\n\n\"Beside the sabbaths of the LORD , and beside your gifts, and beside all your vows, a",
+        "replaced": true
+      }
+    },
+    {
+      "id": "follow-serpent",
+      "category": "follow-up",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 357,
+        "output_tokens": 291,
+        "usd": 0.001812,
+        "excerpt": "The New Testament connects the bronze serpent to Jesus in John 3:14-15.\n\nJesus said: \"Just as Moses lifted up the serpent in the wilderness, so the Son of Man must be lifted up, that everyone who believes in him may have eternal life\" (John"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1054,
+        "output_tokens": 207,
+        "usd": 0.002089,
+        "excerpt": "\"And Moses made a serpent of brass, and put it upon a pole, and it came to pass, that if a serpent had bitten any man, when he beheld the serpent of brass, he lived.\" Numbers 21:9\n\n\"The brasen altar, and his grate of brass, his staves, and ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "follow-shepherd",
+      "category": "follow-up",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation"
+        ],
+        "input_tokens": 358,
+        "output_tokens": 252,
+        "usd": 0.001618,
+        "excerpt": "Psalm 23 continues with these verses:\n\n\"The Lord is my shepherd, I lack nothing. He makes me lie down in green pastures, he leads me beside quiet waters, he refreshes my soul. He guides me along the right paths for his name's sake\" (Psalm 2"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 913,
+        "output_tokens": 202,
+        "usd": 0.001923,
+        "excerpt": "\"The LORD is my shepherd; I shall not want.\" Psalms 23:1\n\n\"Sing unto the LORD with the harp; with the harp, and the voice of a psalm.\" Psalms 98:5\n\n\"Hear the word of the LORD , O ye nations, and declare it in the isles afar off, and say, He",
+        "replaced": true
+      }
+    },
+    {
+      "id": "follow-john",
+      "category": "follow-up",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 359,
+        "output_tokens": 153,
+        "usd": 0.001124,
+        "excerpt": "John 3:16 says \"For God so loved the world that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\" John 3:16\n\nStudy note: The word \"loved\" here describes God's active choice to give"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 855,
+        "output_tokens": 159,
+        "usd": 0.00165,
+        "excerpt": "\"For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.\" John 3:16\n\n\"But God, who is rich in mercy, for his great love wherewith he loved us,\" Ephesians ",
+        "replaced": true
+      }
+    },
+    {
+      "id": "follow-bethlehem",
+      "category": "follow-up",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "input_tokens": 358,
+        "output_tokens": 191,
+        "usd": 0.001313,
+        "excerpt": "The most significant New Testament scene in Bethlehem is **the birth of Jesus**.\n\nMatthew 2:1 says, \"Jesus was born in Bethlehem of Judea in the days of King Herod.\" Study note: This fulfills the Old Testament prophecy in Micah 5:2, which p"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "input_tokens": 1064,
+        "output_tokens": 112,
+        "usd": 0.001624,
+        "excerpt": "The library I'm working from doesn't have a verified passage about a New Testament scene in Bethlehem. I don't want to invent a reference for you.\n\nWhat I can tell you is that Bethlehem is most prominent in the birth narrative of Jesus in M",
+        "replaced": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,360 @@
+.content-scroll.sanctuary-sermons {
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 96px !important;
+  background: var(--sx-bg, #171419);
+  color: var(--sx-ivory, #f5ede0);
+}
+
+.sanctuary-sermons-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(250px, 34vw, 400px);
+  overflow: hidden;
+  background: var(--sx-bg, #171419);
+}
+
+.sanctuary-sermons-hero img,
+.sanctuary-sermons-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sanctuary-sermons-hero img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 42%;
+}
+
+.sanctuary-sermons-hero::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--sx-bg, #171419) 0%, color-mix(in srgb, var(--sx-bg, #171419) 70%, transparent) 24%, transparent 66%),
+    linear-gradient(90deg, color-mix(in srgb, var(--sx-bg, #171419) 48%, transparent), transparent 64%);
+}
+
+.sanctuary-sermons-hero-copy,
+.sanctuary-sermons-body,
+.sanctuary-sermons-player {
+  width: min(100%, 860px);
+  margin-inline: auto;
+}
+
+.sanctuary-sermons-hero-copy {
+  padding: 84px max(18px, env(safe-area-inset-right)) 22px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-sermons-hero h1,
+.sanctuary-sermons-player h1 {
+  margin: 0;
+  color: #f5ede0;
+  font: 400 clamp(2.4rem, 5.4vw, 3.8rem)/0.98 'Lora', Georgia, serif;
+}
+
+.sanctuary-sermons-hero p,
+.sanctuary-sermons-note {
+  max-width: 38rem;
+  margin: 10px 0 0;
+  color: #efe4d4;
+  font: italic 400 1.02rem/1.5 'Lora', Georgia, serif;
+}
+
+.sanctuary-sermons-body,
+.sanctuary-sermons-player {
+  padding: 8px max(18px, env(safe-area-inset-right)) 24px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-sermons-player {
+  padding-top: 18px;
+}
+
+.sanctuary-sermons-search {
+  display: flex;
+  margin-bottom: 12px;
+}
+
+.sanctuary-sermons-search input,
+.sanctuary-sermons-note,
+.sanctuary-sermon-card {
+  border: 1px solid var(--sanctuary-line, #735d49);
+  background: var(--sx-surface, #211b20);
+  color: var(--sx-ivory, #f5ede0);
+}
+
+.sanctuary-sermons-search input {
+  width: 100%;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font: 400 1rem/1.4 Inter, sans-serif;
+}
+
+.sanctuary-sermons-search input::placeholder {
+  color: var(--sx-muted, #cfc1d6);
+}
+
+.sanctuary-sermons-topics {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 18px;
+  overflow-x: auto;
+}
+
+.sanctuary-sermons-topics button {
+  flex: 0 0 auto;
+  padding: 8px 14px;
+  border: 1px solid var(--sanctuary-line, #735d49);
+  border-radius: 999px;
+  background: var(--sx-surface, #28212f);
+  color: var(--sx-ivory, #f5ede0);
+  cursor: pointer;
+}
+
+.sanctuary-sermons-topics button[aria-pressed='true'] {
+  border-color: #c9a66b;
+  background: #e8c78d;
+  color: #281a16;
+}
+
+.sanctuary-sermons-block {
+  margin-bottom: 22px;
+}
+
+.sanctuary-sermons-block h2 {
+  margin: 0 0 12px;
+  color: var(--sx-champagne, #e8c78d);
+  font: 400 1.35rem/1.2 'Lora', Georgia, serif;
+}
+
+.sanctuary-sermons-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.sanctuary-sermon-card {
+  display: grid;
+  overflow: hidden;
+  padding: 0;
+  border-radius: 16px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-sermon-card img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #171419;
+}
+
+.sanctuary-sermon-card div {
+  padding: 12px 12px 14px;
+}
+
+.sanctuary-sermon-card h3 {
+  margin: 0 0 6px;
+  color: var(--sx-ivory);
+  font: 400 1.05rem/1.3 'Lora', Georgia, serif;
+}
+
+.sanctuary-sermon-card p,
+.sanctuary-sermons-back,
+.sanctuary-sermons-player cite {
+  margin: 0;
+  color: var(--sx-muted);
+  font-size: 0.82rem;
+  font-style: normal;
+}
+
+.sanctuary-sermons-back {
+  display: inline-flex;
+  margin-bottom: 14px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #e8c78d;
+  cursor: pointer;
+}
+
+.sanctuary-sermons-frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #594653;
+  border-radius: 16px;
+  background: #171419;
+  aspect-ratio: 16 / 9;
+}
+
+.sanctuary-sermons-frame iframe,
+.sanctuary-sermons-frame .sanctuary-sermons-stage,
+.sanctuary-sermons-mount {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none;
+  border: 0;
+}
+
+.sanctuary-sermons-frame:fullscreen,
+.sanctuary-sermons-frame:-webkit-full-screen,
+.sanctuary-sermons-frame iframe:fullscreen,
+.sanctuary-sermons-frame iframe:-webkit-full-screen {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: #000;
+}
+
+.sanctuary-sermons-poster,
+.sanctuary-sermons-error {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  text-align: center;
+  background: #171419;
+}
+
+.sanctuary-sermons-poster img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+}
+
+.sanctuary-sermons-poster span,
+.sanctuary-sermons-error p {
+  position: relative;
+  color: #f5ede0;
+}
+
+.sanctuary-sermons-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border: 1px solid #735d49;
+  border-radius: 999px;
+  background: rgb(23 20 25 / 82%);
+  color: #f5ede0;
+  font: 500 0.95rem/1.3 Inter, sans-serif;
+}
+
+.sanctuary-sermons-spinner {
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgb(232 199 141 / 35%);
+  border-top-color: #e8c78d;
+  border-radius: 50%;
+  animation: sanctuary-sermons-spin 0.8s linear infinite;
+}
+
+@keyframes sanctuary-sermons-spin {
+  to { transform: rotate(360deg); }
+}
+
+.sanctuary-sermons-error {
+  gap: 8px;
+  align-content: center;
+  background: #211b20;
+}
+
+.sanctuary-sermons-error button,
+.sanctuary-sermons-error a {
+  position: relative;
+  color: #281a16;
+  background: #e8c78d;
+  border-radius: 999px;
+  padding: 8px 14px;
+  text-decoration: none;
+}
+
+.sanctuary-sermons-error button {
+  border: 0;
+  cursor: pointer;
+}
+
+.sanctuary-sermons-player h1 {
+  margin-top: 14px;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+
+.sanctuary-sermons-note {
+  margin-top: 16px;
+  padding: 16px 18px;
+  border: 1px solid var(--sx-line);
+  border-radius: 16px;
+}
+
+.sanctuary-sermons-player cite a,
+.sanctuary-sermons-note a {
+  color: #e8c78d;
+}
+
+@media (max-width: 470px) {
+  .sanctuary-sermons-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .sanctuary-sermons-hero {
+    min-height: clamp(220px, 62vw, 280px);
+  }
+}
+
+[data-theme='day'] .sanctuary-sermons :is(h1, h2, h3, p, cite, span, a, button) {
+  color: inherit;
+}
+
+[data-theme='day'] .sanctuary-sermons-hero :is(h1, p) {
+  color: #f8efe2 !important;
+}
+
+[data-theme='day'] .sanctuary-sermons-player h1,
+[data-theme='day'] .sanctuary-sermons-player cite {
+  color: #281e2e !important;
+}
+
+[data-theme='day'] .sanctuary-sermon-card h3 {
+  color: #281e2e !important;
+}
+
+[data-theme='day'] .sanctuary-sermon-card p,
+[data-theme='day'] .sanctuary-sermons-note,
+[data-theme='day'] .sanctuary-sermons-note a,
+[data-theme='day'] .sanctuary-sermons-player cite a {
+  color: #55465a !important;
+}
+
+[data-theme='day'] .sanctuary-sermons-topics button[aria-pressed='true'] {
+  color: #281a16 !important;
+}
+
+[data-theme='day'] .sanctuary-sermons-error,
+[data-theme='sunset'] .sanctuary-sermons-error,
+[data-theme='night'] .sanctuary-sermons-error {
+  background: #211b20;
+}
+
+[data-theme='day'] .sanctuary-sermons-error p,
+[data-theme='sunset'] .sanctuary-sermons-error p,
+[data-theme='night'] .sanctuary-sermons-error p,
+[data-theme='day'] .sanctuary-sermons-loading,
+[data-theme='sunset'] .sanctuary-sermons-loading,
+[data-theme='night'] .sanctuary-sermons-loading {
+  color: #f5ede0 !important;
+}
+
+[data-theme='day'] .sanctuary-sermons-error button,
+[data-theme='day'] .sanctuary-sermons-error a {
+  color: #281a16 !important;
+  background: #e8c78d;
+}

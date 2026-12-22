@@ -8,18 +8,11 @@ export default function Footer({ compact = false }) {
   const isHomePage = pathname === '/'
   const hideProductHuntOnAuth = pathname === '/auth'
   const legalLinks = [
-    { to: '/about', label: 'About' },
+    { to: '/about', label: t('footer.about') },
     { to: '/privacy', label: t('footer.privacy') },
     { to: '/terms', label: t('footer.terms') },
     { to: '/legal', label: t('footer.legal') },
   ]
-  const linkStyle = {
-    color: '#D4A843',
-    textDecoration: 'none',
-    fontWeight: 600,
-    cursor: 'pointer',
-    pointerEvents: 'auto',
-  }
 
   const pad = compact
     ? '20px 0 0'
@@ -29,7 +22,7 @@ export default function Footer({ compact = false }) {
 
   return (
     <footer
-      className="glass-nav-bar"
+      className={authLike ? 'sanctuary-auth-footer' : 'glass-nav-bar'}
       style={{
         position: 'static',
         zIndex: 20,
@@ -38,9 +31,9 @@ export default function Footer({ compact = false }) {
         marginBottom: 0,
         textAlign: 'center',
         fontSize: '12px',
-        color: 'rgba(255,255,255,0.4)',
+        color: authLike ? undefined : 'rgba(255,255,255,0.4)',
         padding: pad,
-        borderTop: '1px solid rgba(255,255,255,0.06)',
+        borderTop: authLike ? undefined : '1px solid rgba(255,255,255,0.06)',
         pointerEvents: 'auto',
       }}
     >
@@ -48,7 +41,7 @@ export default function Footer({ compact = false }) {
       {legalLinks.map((link) => (
         <span key={link.to} style={{ pointerEvents: 'auto' }}>
           <span style={{ margin: '0 6px' }}>·</span>
-          <Link to={link.to} style={linkStyle}>
+          <Link to={link.to} style={authLike ? undefined : { color: '#D4A843', fontWeight: 600, textDecoration: 'none' }}>
             {link.label}
           </Link>
         </span>

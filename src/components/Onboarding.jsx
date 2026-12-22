@@ -6,6 +6,7 @@ import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
 import { supabase } from '../lib/supabase'
 import { userStorageKey } from '../utils/userStorage'
 import { initialDisplayNameFromAuth } from '../utils/profileDisplay'
+import '../styles/sanctuary-account.css'
 
 function isAtLeast13FromDobString(dobInput) {
   if (!dobInput || typeof dobInput !== 'string') return false
@@ -160,7 +161,7 @@ export default function Onboarding({ onComplete }) {
     if (sky === 'sunset') {
       return {
         mode: 'evening',
-        cardBg: 'rgba(82,57,104,0.78)',
+        cardBg: 'rgba(67,54,46,0.92)',
         cardBorder: '1px solid rgba(222,168,92,0.40)',
         cardText: '#F8F2E8',
         mutedText: 'rgba(248,242,232,0.82)',
@@ -287,7 +288,7 @@ export default function Onboarding({ onComplete }) {
   return (
     <>
       <div
-        className="onboarding-root-fade"
+        className="onboarding-root-fade sanctuary-account"
         style={{
         position: 'fixed',
         inset: 0,
@@ -389,16 +390,15 @@ export default function Onboarding({ onComplete }) {
           {screen === 1 && (
             <div>
               <img
-                src="/NewLogo.png"
-                alt="AbidingAnchor"
+                src="/Logo.png"
+                alt="Abiding Anchor"
                 style={{
-                  width: '80px',
-                  height: '80px',
+                  width: '88px',
+                  height: 'auto',
                   objectFit: 'contain',
                   margin: '0 auto 24px',
                   display: 'block',
-                  borderRadius: '20px',
-                  boxShadow: '0 0 40px rgba(212,168,67,0.3)'
+                  background: 'transparent',
                 }}
               />
               <h1 style={{

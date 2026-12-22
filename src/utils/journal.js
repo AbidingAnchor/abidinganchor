@@ -7,6 +7,20 @@ function localYmdFromDate(d) {
   return getLocalCalendarDateKey(d)
 }
 
+export function isStudyStudioRecord(row) {
+  if (!row) return false
+  if (row.entry_type === 'study_library') return true
+  if (String(row.verse_reference || '') === 'Study Studio') return true
+  const content = String(row.content || row.note || '').trim()
+  return content.startsWith('{') && content.includes('"notebooks"')
+}
+
+export function journalPreview(text, limit = 140) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim()
+  if (clean.length <= limit) return clean
+  return `${clean.slice(0, limit).trim()}…`
+}
+
 function normalizeActivityYmd(value) {
   if (value == null) return ''
   const s = String(value).slice(0, 10)
@@ -103,12 +117,13 @@ export async function fetchJournalWeekEntryLocalDates(userId) {
   try {
     const { data, error } = await supabase
       .from('journal_entries')
-      .select('created_at')
+      .select('created_at, entry_type, verse_reference, content')
       .eq('user_id', userId)
       .gte('created_at', new Date(startMs).toISOString())
       .lt('created_at', new Date(endMs).toISOString())
     if (error) throw error
     for (const row of data || []) {
+      if (isStudyStudioRecord(row)) continue
       const raw = row.created_at
       if (raw == null || raw === '') continue
 
@@ -182,7 +197,7 @@ export async function getJournalEntries(userIdArg) {
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
     if (error) throw error
-    return data || []
+    return (data || []).filter((row) => !isStudyStudioRecord(row))
   } catch (err) {
     console.error('Error getting journal entries:', err)
     return []

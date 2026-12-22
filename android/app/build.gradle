@@ -1,5 +1,17 @@
 apply plugin: 'com.android.application'
 
+def keystorePropertiesFile = rootProject.file('key.properties')
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystorePropertiesFile.withInputStream { stream -> keystoreProperties.load(stream) }
+}
+
+def uploadStorePath = keystoreProperties.getProperty('storeFile')
+def uploadAlias = keystoreProperties.getProperty('keyAlias')
+def uploadStorePassword = providers.environmentVariable('ABIDING_UPLOAD_STORE_PASSWORD').orNull
+def uploadKeyPassword = providers.environmentVariable('ABIDING_UPLOAD_KEY_PASSWORD').orNull ?: uploadStorePassword
+def uploadSigningConfigured = uploadStorePath && uploadAlias && uploadStorePassword && uploadKeyPassword
+
 android {
     namespace = "com.abideapp.bible"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,8 +19,8 @@ android {
         applicationId "com.abideapp.bible"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 16
-        versionName "1.0.15"
+        versionCode 21
+        versionName "1.0.20"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -16,10 +28,48 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        if (uploadSigningConfigured) {
+            release {
+                storeFile file(uploadStorePath)
+                storePassword uploadStorePassword
+                keyAlias uploadAlias
+                keyPassword uploadKeyPassword
+            }
+        }
+    }
+    buildFeatures {
+        buildConfig = true
+    }
     buildTypes {
+        debug {
+            applicationIdSuffix ".staging"
+            versionNameSuffix "-staging"
+            resValue "string", "app_name", "Abide Staging"
+        }
+        playdebug {
+            initWith debug
+            applicationIdSuffix ""
+            versionNameSuffix "-playdebug"
+            matchingFallbacks = ['debug']
+            debuggable true
+            resValue "string", "app_name", "AbidingAnchor"
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            if (uploadSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
+        }
+        internal {
+            initWith release
+            matchingFallbacks = ['release']
+            versionNameSuffix "-internal"
+            resValue "string", "app_name", "AbidingAnchor"
+            if (uploadSigningConfigured) {
+                signingConfig signingConfigs.release
+            }
         }
     }
     compileOptions {
@@ -56,4 +106,81 @@ try {
     }
 } catch(Exception e) {
     logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}
+
+def expectedUploadSha256 = 'F88842FA7ED0CA07B54EF71C3E7B6E19350AF14568598453BF4869B4E16DBA61'
+def hexSha256 = { byte[] data ->
+    java.security.MessageDigest.getInstance('SHA-256').digest(data).encodeHex().toString()
+}
+def verifyUploadSigning = tasks.register('verifyUploadSigning') {
+    doLast {
+        if (!uploadSigningConfigured) {
+            throw new GradleException('Set the upload key path and alias and enter the signing password in the invoking process.')
+        }
+        def store = file(uploadStorePath)
+        if (!store.isFile() || uploadAlias != 'upload') {
+            throw new GradleException('The upload keystore and upload alias are required.')
+        }
+        def storePassword = uploadStorePassword.toCharArray()
+        def keyPassword = uploadKeyPassword.toCharArray()
+        try {
+            def keyStore = java.security.KeyStore.getInstance(store, storePassword)
+            if (!(keyStore.getKey(uploadAlias, keyPassword) instanceof java.security.PrivateKey)) {
+                throw new GradleException('The upload entry must be a private key.')
+            }
+            def certificate = keyStore.getCertificate(uploadAlias)
+            if (certificate == null || !hexSha256(certificate.encoded).equalsIgnoreCase(expectedUploadSha256)) {
+                throw new GradleException('The upload certificate does not match the registered Play fingerprint.')
+            }
+        } catch (java.security.GeneralSecurityException | IOException ignored) {
+            throw new GradleException('The upload keystore or key could not be unlocked.')
+        } finally {
+            Arrays.fill(storePassword, (char) 0)
+            Arrays.fill(keyPassword, (char) 0)
+        }
+        logger.lifecycle('Upload alias and registered certificate verified.')
+    }
+}
+
+def verifyProductionWebAssets = tasks.register('verifyProductionWebAssets') {
+    doLast {
+        def assets = file('src/main/assets/public')
+        def manifestFile = new File(assets, 'android-production-build.json')
+        if (!manifestFile.isFile()) {
+            throw new GradleException('Prepare and sync the verified Android production web assets before packaging.')
+        }
+        def manifest = new groovy.json.JsonSlurper().parse(manifestFile)
+        if (manifest.environment != 'production'
+            || manifest.supabaseOrigin != 'https://trjnpqwcvfgiwypjzbjn.supabase.co'
+            || manifest.apiOrigin != 'https://www.abidinganchor.com'
+            || !(manifest.files instanceof Map)
+            || !manifest.files.containsKey('index.html')
+            || !manifest.files.keySet().any { it.endsWith('.js') }) {
+            throw new GradleException('The synced web assets are missing a valid production manifest.')
+        }
+        def assetRoot = assets.canonicalFile.toPath()
+        def actualPaths = [] as Set
+        assets.eachFileRecurse(groovy.io.FileType.FILES) { asset ->
+            if (asset != manifestFile) {
+                def path = asset.canonicalFile.toPath()
+                if (!path.startsWith(assetRoot)) {
+                    throw new GradleException('A synced web asset is outside the Android public directory.')
+                }
+                def relative = assetRoot.relativize(path).toString().replace(File.separator, '/')
+                actualPaths.add(relative)
+                if (!hexSha256(asset.bytes).equalsIgnoreCase(manifest.files[relative] ?: '')) {
+                    throw new GradleException("The synced production web asset changed: ${relative}")
+                }
+            }
+        }
+        if (actualPaths != manifest.files.keySet()) {
+            throw new GradleException('The synced web asset list differs from the production manifest.')
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name in ['packageRelease', 'packageReleaseBundle', 'signReleaseBundle', 'bundleRelease', 'assembleRelease']) {
+        dependsOn(verifyProductionWebAssets, verifyUploadSigning)
+    }
 }

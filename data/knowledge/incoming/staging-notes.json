@@ -1,0 +1,130 @@
+{
+  "id": "aa-staging-notes",
+  "title": "Abiding Anchor staging notes",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commercial_use": true,
+  "attribution": "Original staging notes written for Abiding Anchor. Not a quotation from a third-party commentary.",
+  "records": [
+    {
+      "id": "bronze-serpent",
+      "kind": "context",
+      "certainty": "historical",
+      "title": "Bronze serpent and brass serpent",
+      "osis": ["Num.21.9", "John.3.14"],
+      "body": "Numbers 21:9 says Moses made a serpent of brass and set it on a pole. John 3:14 compares the Son of Man being lifted up with Moses lifting up the serpent in the wilderness. Modern English often says bronze for the metal the King James Version calls brass in this passage. This is a language note, not a claim that the verses teach more than they say."
+    },
+    {
+      "id": "john-3-16-agape",
+      "kind": "lexicon-note",
+      "certainty": "lexical",
+      "title": "Loved in John 3:16 and agape",
+      "osis": ["John.3.16"],
+      "body": "In John 3:16 the King James word loved translates the Greek verb agapao, Strong's G25, not the noun agape, Strong's G26. The stored Strong's gloss for G25 is: to love (in a social or moral sense). The gloss is a dictionary definition, not a translation of the whole verse."
+    },
+    {
+      "id": "return-of-christ-disputed",
+      "kind": "theology",
+      "certainty": "disputed",
+      "title": "Timing of the rapture is disputed",
+      "osis": ["1Thess.4.16", "1Thess.4.17"],
+      "body": "Christians do not agree whether a rapture is a separate event before Christ's return, the same event as his return, or another name for the resurrection gathering. 1 Thessalonians 4:16-17 says the Lord will descend and that believers who are alive will be caught up together to meet the Lord. Those verses do not state a timeline that settles the disagreement. This note reports the dispute. It does not decide it and it is not Scripture."
+    },
+    {
+      "id": "baptism-mode",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Baptism: believers, infants, and mode",
+      "osis": ["Matt.28.19", "Acts.8.38", "Acts.16.33"],
+      "body": "Christians disagree about paedobaptism and about whether baptism must be by immersion. Matthew 28:19 records the command to baptize. Acts 8:38 describes going down into the water. Acts 16:33 says a household was baptized. The verses do not include a complete rule that settles infant baptism or the mode. This note only names the disagreement."
+    },
+    {
+      "id": "cessation-tongues",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Cessationism and tongues",
+      "osis": ["Acts.2.4", "1Cor.13.8"],
+      "body": "Cessationism is the disputed claim that some gifts, including tongues, ended with the apostles. Acts 2:4 says the disciples spoke with other tongues. 1 Corinthians 13:8 says tongues shall cease, without dating that cessation. Interpreters disagree. This is not a verdict."
+    },
+    {
+      "id": "predestination",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Predestination and human response",
+      "osis": ["Rom.8.29", "John.3.16"],
+      "body": "Christians dispute how predestination relates to a free response. Romans 8:29 says whom God foreknew he also predestinated. John 3:16 speaks of whoever believes. The two verses are both in Scripture. Explaining their relationship is theology, and the churches do not agree. This note does not choose a system."
+    },
+    {
+      "id": "annihilation",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Eternal punishment and annihilationism",
+      "osis": ["Matt.25.46", "John.3.16"],
+      "body": "Annihilationism and eternal conscious punishment are disputed readings. Matthew 25:46 speaks of everlasting punishment and life eternal. John 3:16 contrasts perishing with everlasting life. What those words require about the nature of judgment is debated. This note does not decide it."
+    },
+    {
+      "id": "sabbath-day",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Sabbath and the first day of the week",
+      "osis": ["Exod.20.8", "Acts.20.7"],
+      "body": "Christians disagree about whether the Sabbath command still fixes Saturday as the church's day of worship. Exodus 20:8 commands remembering the sabbath day. Acts 20:7 says the disciples came together on the first day of the week. The verses do not contain a later church calendar. The application is disputed."
+    },
+    {
+      "id": "intercession",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "One mediator and asking the saints to pray",
+      "osis": ["1Tim.2.5"],
+      "body": "1 Timothy 2:5 says there is one mediator between God and men, the man Christ Jesus. Christians dispute whether asking a departed saint to pray violates that verse or is a request for prayer rather than a second mediator. This note reports that disagreement and does not speak for God."
+    },
+    {
+      "id": "creation-days",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "The days of creation",
+      "osis": ["Gen.1.5", "2Pet.3.8"],
+      "body": "Readers dispute whether the days in Genesis 1 are ordinary days, long ages, or a literary frame. Genesis 1:5 calls the light Day. 2 Peter 3:8 says that with the Lord one day is as a thousand years. Using the second verse to define the first is an interpretation, and it is disputed. The note is not a scientific claim."
+    },
+    {
+      "id": "isaiah-authors",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "The authorship of Isaiah",
+      "osis": ["Isa.1.1"],
+      "body": "Isaiah 1:1 names the vision of Isaiah. Some scholars argue later chapters had other authors. Others say the book is one prophet's work. That historical judgment is disputed and is not itself a verse. This note does not settle the authorship."
+    },
+    {
+      "id": "brothers-of-jesus",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "The brothers of Jesus",
+      "osis": ["Matt.13.55"],
+      "body": "Matthew 13:55 names James, Joses, Simon, and Judas as his brethren. Christians dispute whether those brothers were children of Mary, cousins, or children of Joseph by an earlier marriage. The verse names them. It does not define the family relationship beyond the word it uses. The interpretation is disputed."
+    },
+    {
+      "id": "perseverance",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Perseverance of the saints",
+      "osis": ["John.10.28", "Heb.6.4"],
+      "body": "Whether a believer can fall away is disputed. John 10:28 says no one shall pluck them out of the Father's hand. Hebrews 6:4 speaks of people who were once enlightened and then fell away. How those passages fit together is a theological argument, not a new revelation."
+    },
+    {
+      "id": "head-covering",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Head covering in worship",
+      "osis": ["1Cor.11.5"],
+      "body": "1 Corinthians 11:5 speaks of a woman praying with her head uncovered. Churches disagree whether that instruction is for every congregation or belonged to a first-century custom. The verse is Scripture. The scope of the custom is disputed."
+    },
+    {
+      "id": "just-war",
+      "kind": "apologetics",
+      "certainty": "disputed",
+      "title": "Pacifism and a just war",
+      "osis": ["Matt.5.44", "Rom.13.4"],
+      "body": "Matthew 5:44 says love your enemies. Romans 13:4 says the ruler does not bear the sword in vain. Christians dispute whether those verses forbid Christians to fight in war or allow civil authority to use force. This note does not bless a war or a party."
+    }
+  ]
+}

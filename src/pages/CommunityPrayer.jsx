@@ -1,11 +1,14 @@
-import { useState, useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { SHIMMER_KEYFRAMES } from '../hooks/useNameStyle'
+import { membershipNameStyle } from '../utils/membership'
 import { supabase } from '../lib/supabase'
 import { getLocalCalendarDateKey } from '../utils/localCalendarDate'
 import { userStorageKey } from '../utils/userStorage'
+import { CardSkeleton } from '../components/SanctuaryPlaceholders'
+import '../styles/sanctuary-tools.css'
 
 const FILTER_CATEGORIES = ['All', 'Health', 'Family', 'Guidance', 'Praise', 'Grief', 'Protection']
 const FORM_CATEGORIES = ['Health', 'Family', 'Guidance', 'Praise', 'Grief', 'Protection', 'General']
@@ -60,7 +63,7 @@ export default function CommunityPrayer() {
       if (authorIds.length > 0) {
         const { data: profileRows, error: profileError } = await supabase
           .from('profiles')
-          .select('id, username, full_name, avatar_url, supporter_tier')
+          .select('id, username, full_name, avatar_url, supporter_tier, name_color, profile_border, legacy_cosmetics, is_founding_member')
           .in('id', authorIds)
         if (profileError) throw profileError
         profilesById = (profileRows || []).reduce((acc, row) => {
@@ -116,12 +119,17 @@ export default function CommunityPrayer() {
   const loadActiveUsersCount = useCallback(async () => {
     try {
       const today = getLocalCalendarDateKey()
-      const { data, error } = await supabase
+      const counted = await supabase.rpc('count_profiles_active_since', { p_day: today })
+      if (!counted.error && Number.isFinite(Number(counted.data))) {
+        setActiveUsersCount(Number(counted.data))
+        return
+      }
+      const { count, error } = await supabase
         .from('profiles')
         .select('id', { count: 'exact', head: true })
         .gte('last_active_date', today)
       if (error) throw error
-      setActiveUsersCount(data?.length || 0)
+      setActiveUsersCount(count || 0)
     } catch {
       setActiveUsersCount(0)
     }
@@ -226,139 +234,53 @@ export default function CommunityPrayer() {
     return n || profileName || 'Anonymous'
   }
 
-  const getNameStyle = (supporterTier) => {
-    if (supporterTier === 'lifetime') {
-      return {
-        background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
-        backgroundSize: '200%',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        animation: 'shimmer-gold 2s infinite linear',
-      }
-    } else if (supporterTier === 'monthly') {
-      return { color: '#93c5fd' }
-    }
-    return { color: 'var(--text-primary)' }
-  }
+  const getNameStyle = (profile) => membershipNameStyle(profile)
 
   return (
-    <div style={{ position: 'relative', overflow: 'hidden' }}>
+    <div className="content-scroll sanctuary-tool">
       <style>{SHIMMER_KEYFRAMES}</style>
-      <div
-        className="content-scroll"
-        style={{
-          position: 'relative',
-          zIndex: 1,
-          padding: '0 16px',
-          paddingTop: '16px',
-          paddingBottom: '120px',
-          maxWidth: '680px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 style={{ color: 'var(--heading-text)', fontSize: '24px', fontWeight: 700, marginBottom: '8px' }}>
-              🤝 Community Prayer
-            </h1>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '14px', fontStyle: 'italic' }}>Lift each other up in prayer.</p>
-            <p style={{ color: 'var(--text-muted)', fontSize: '12px', marginTop: '4px' }}>
-              🟢 {activeUsersCount} believers praying today
-            </p>
-          </div>
-          <Link to="/friends" className="btn-secondary">
-            Friends 👥
-          </Link>
-        </header>
-
-        <div className="community-prayer-tabs mb-4 flex gap-2 app-card">
-          {['wall', 'mine'].map((key) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className={`flex-1 rounded-xl py-2.5 text-sm font-semibold transition ${tab === key ? 'bg-gold text-primary-purple' : 'text-gold'}`}
-            >
-              {key === 'wall' ? t('prayerWall.title') : 'My Submissions'}
-            </button>
-          ))}
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/community.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">{t('refresh.prayerKicker')}</p>
+          <h1>{t('refresh.prayerTitle')}</h1>
+          <p className="sanctuary-tool-lede">{t('refresh.prayerLede')}</p>
+          <p className="sanctuary-tool-note">{t('refresh.prayingToday', { count: activeUsersCount })}</p>
+          <Link to="/friends">{t('refresh.friendsTitle')}</Link>
         </div>
+      </header>
 
-        {tab === 'wall' && (
-          <>
-            <div className="community-prayer-filters" style={{ marginBottom: '12px', display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
-              {FILTER_CATEGORIES.map((c) => (
-                <button
-                  key={c}
-                  type="button"
-                  onClick={() => setFilterCat(c)}
-                  className={`community-filter-btn ${filterCat === c ? 'community-filter-btn--active' : ''} ${filterCat === c ? '' : 'glass-panel'}`}
-                  style={{
-                    borderRadius: '50px',
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    fontWeight: filterCat === c ? 700 : 600,
-                    background: filterCat === c ? '#D4A843' : undefined,
-                    border: filterCat === c ? 'none' : '1px solid var(--glass-border)',
-                    color: filterCat === c ? '#0a1a3e' : 'var(--text-primary)',
-                    cursor: 'pointer',
-                    transition: 'all 0.2s'
-                  }}
-                >
-                  {c}
-                </button>
-              ))}
-            </div>
-            <button type="button" className="btn-primary mb-4 w-full sm:w-auto" onClick={() => setModalOpen(true)}>
-              + Add Prayer
-            </button>
-          </>
-        )}
-
-        {tab === 'mine' && (
-          <button type="button" className="btn-primary mb-4 w-full sm:w-auto" onClick={() => setModalOpen(true)}>
-            + Add Prayer
+      <div className="sanctuary-tool-chips" role="tablist">
+        {[['wall', 'refresh.prayerWall'], ['mine', 'refresh.mySubmissions']].map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} aria-pressed={tab === key} onClick={() => setTab(key)}>
+            {t(label)}
           </button>
-        )}
+        ))}
+      </div>
 
-        {loading ? (
-          <article className="glass-panel p-4 text-white/70">
-            Loading…
-          </article>
-        ) : null}
+      <div className="sanctuary-tool-chips">
+        {tab === 'wall' ? FILTER_CATEGORIES.map((category) => (
+          <button key={category} type="button" aria-pressed={filterCat === category} onClick={() => setFilterCat(category)}>
+            {t(`refresh.cat${category}`)}
+          </button>
+        )) : null}
+        <button type="button" data-primary="true" onClick={() => setModalOpen(true)}>{t('refresh.addPrayer')}</button>
+      </div>
 
-        {!loading && tab === 'wall' && prayers.length === 0 ? (
-          <article className="community-empty-state app-card" style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--card-border)',
-            borderLeft: '3px solid var(--gold)',
-            borderRadius: '12px',
-            padding: '24px',
-            textAlign: 'center',
-            height: 'auto'
-          }}>
-            <p style={{ fontSize: '32px', marginBottom: '8px' }}>🙏</p>
-            <p style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)', marginBottom: '8px' }}>No prayers in this category yet.</p>
-            <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>Be the first to share a request.</p>
-          </article>
-        ) : null}
+      {loading ? <CardSkeleton label={t('refresh.loading')} /> : null}
 
-        {!loading && tab === 'mine' && prayers.length === 0 ? (
-          <article className="community-empty-state app-card" style={{
-            background: 'var(--card-bg)',
-            border: '1px solid var(--card-border)',
-            borderLeft: '3px solid var(--gold)',
-            borderRadius: '12px',
-            padding: '24px',
-            textAlign: 'center',
-            height: 'auto'
-          }}>
-            <p style={{ fontSize: '32px', marginBottom: '8px' }}>✨</p>
-            <p style={{ fontSize: '16px', fontWeight: 600, color: 'var(--text-primary)' }}>You haven&apos;t posted to the wall yet.</p>
-          </article>
-        ) : null}
+      {!loading && tab === 'wall' && prayers.length === 0 ? (
+        <article className="sanctuary-tool-card">
+          <p>{t('refresh.noPrayersCategory')}</p>
+          <p className="sanctuary-tool-note">{t('refresh.beFirst')}</p>
+        </article>
+      ) : null}
+
+      {!loading && tab === 'mine' && prayers.length === 0 ? (
+        <article className="sanctuary-tool-card">
+          <p>{t('refresh.nonePosted')}</p>
+        </article>
+      ) : null}
 
         {!loading && tab === 'wall' && (
           <ul className="space-y-3">
@@ -366,7 +288,7 @@ export default function CommunityPrayer() {
               const prayed = myPrayedIds.has(p.id)
               const cnt = Math.max(0, Number(p.pray_count) || 0)
               return (
-                <li key={p.id} className="app-card p-4 text-primary border-l-[3px] border-gold">
+                <li key={p.id} className="sanctuary-tool-card">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="gold-badge">
                       {p.category || 'General'}
@@ -407,10 +329,10 @@ export default function CommunityPrayer() {
                         {(displayAuthor(p)?.[0] || 'A').toUpperCase()}
                       </span>
                     )}
-                    <span style={getNameStyle(p.author_profile?.supporter_tier)}>{displayAuthor(p)}</span>
+                    <span style={getNameStyle(p.author_profile)}>{displayAuthor(p)}</span>
                   </button>
                   <p className="mt-2 text-xs text-secondary">
-                    {cnt === 0 ? 'No prayers yet' : `${cnt} ${cnt === 1 ? 'person has' : 'people have'} prayed`}
+                    {cnt === 0 ? t('refresh.noPrayersYet') : t(cnt === 1 ? 'refresh.personPrayed' : 'refresh.peoplePrayed', { count: cnt })}
                   </p>
                   <button
                     type="button"
@@ -427,7 +349,7 @@ export default function CommunityPrayer() {
                       opacity: prayingId === p.id ? 0.75 : 1,
                     }}
                   >
-                    {prayed ? 'Prayed! 🙏' : prayingId === p.id ? 'Praying…' : '🙏 Pray'}
+                    {prayed ? t('refresh.prayed') : prayingId === p.id ? t('refresh.praying') : t('refresh.pray')}
                   </button>
                 </li>
               )
@@ -440,7 +362,7 @@ export default function CommunityPrayer() {
               {prayers.map((p) => {
                 const minePrayCount = Math.max(0, Number(p.pray_count) || 0)
                 return (
-                <li key={p.id} className="app-card p-4 text-primary border-l-[3px] border-gold">
+                <li key={p.id} className="sanctuary-tool-card">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="gold-badge">
                       {p.category || 'General'}
@@ -451,22 +373,21 @@ export default function CommunityPrayer() {
                   <p className="mt-2 text-xs text-gold-accent">{displayAuthor(p)}</p>
                   <p className="mt-2 text-xs text-secondary">
                     {minePrayCount === 0
-                      ? 'No prayers yet'
-                      : `${minePrayCount} ${minePrayCount === 1 ? 'person has' : 'people have'} prayed`}
+                      ? t('refresh.noPrayersYet')
+                      : t(minePrayCount === 1 ? 'refresh.personPrayed' : 'refresh.peoplePrayed', { count: minePrayCount })}
                   </p>
                 <button
                   type="button"
                   onClick={() => deleteMine(p.id)}
                   className="mt-3 rounded-xl border border-red-400/50 bg-red-500/15 px-4 py-2 text-sm font-semibold text-red-200"
                 >
-                  Delete
+                  {t('refresh.delete')}
                 </button>
               </li>
                 )
               })}
           </ul>
         )}
-      </div>
 
       {modalOpen ? (
         <div
@@ -494,7 +415,7 @@ export default function CommunityPrayer() {
               placeholder="Share your heart…"
               className="bg-dark mt-1 w-full rounded-xl p-3 text-primary placeholder:text-text-muted focus:outline-none focus:border-gold"
             />
-            <label className="mt-3 block text-xs font-semibold uppercase tracking-wide text-secondary">Category</label>
+            <label className="mt-3 block text-xs font-semibold uppercase tracking-wide text-secondary">{t('refresh.category')}</label>
             <select
               value={formCategory}
               onChange={(e) => setFormCategory(e.target.value)}
@@ -502,7 +423,7 @@ export default function CommunityPrayer() {
             >
               {FORM_CATEGORIES.map((c) => (
                 <option key={c} value={c} className="bg-card">
-                  {c}
+                  {t(`refresh.cat${c}`)}
                 </option>
               ))}
             </select>
@@ -513,14 +434,14 @@ export default function CommunityPrayer() {
                 onChange={(e) => setFormAnonymous(e.target.checked)}
                 className="h-4 w-4 accent-gold"
               />
-              <span className="text-sm text-primary">Post anonymously {!formAnonymous && firstName ? `(show as ${firstName})` : ''}</span>
+              <span className="text-sm text-primary">{t('refresh.postAnonymous')}{!formAnonymous && firstName ? ` (${firstName})` : ''}</span>
             </label>
             <div className="mt-5 flex justify-end gap-3">
               <button type="button" className="btn-secondary flex-1 py-3" onClick={() => !submitting && setModalOpen(false)}>
-                Cancel
+                {t('refresh.cancel')}
               </button>
               <button type="submit" className="btn-primary flex-1 py-3" disabled={submitting} onClick={submitPrayer}>
-                {submitting ? 'Posting…' : 'Post'}
+                {submitting ? t('refresh.posting') : t('refresh.post')}
               </button>
             </div>
           </div>

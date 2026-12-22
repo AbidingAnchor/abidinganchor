@@ -3,6 +3,7 @@
  * Uses local calendar dates (same idea as presence streak). Idempotent per day.
  */
 import { supabase } from './supabase'
+import { readOwnProfile } from './ownProfile'
 import { getLocalCalendarDateKey } from '../utils/localCalendarDate'
 import { calendarDaysBetween, getYesterdayDateKey, profileLastActiveDateKey } from './presenceStreak'
 
@@ -20,11 +21,12 @@ export async function applyDailyStreakOnAppOpen(userId) {
   if (!userId) return { ok: false, currentStreak: 0 }
 
   const today = getLocalCalendarDateKey()
-  const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('reading_streak, last_active_date, longest_streak, streak_start_date')
-    .eq('id', userId)
-    .maybeSingle()
+  const { data: profile, error } = await readOwnProfile(userId, [
+    'reading_streak',
+    'last_active_date',
+    'longest_streak',
+    'streak_start_date',
+  ])
 
   console.log('[dailyAppStreak] profiles SELECT reading_streak,last_active_date,…', {
     userId,
@@ -103,7 +105,7 @@ export async function applyDailyStreakOnAppOpen(userId) {
       streak_start_date: streakStartDate,
     })
     .eq('id', userId)
-    .select('id, reading_streak, last_active_date')
+    .select('id, reading_streak')
 
   console.log('[dailyAppStreak] profiles UPDATE streak fields', {
     userId,

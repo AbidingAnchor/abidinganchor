@@ -30,7 +30,7 @@ function isReminderDue(reminderTime) {
 async function readNotifState() {
   const cache = await caches.open(NOTIF_CACHE_NAME);
   const res = await cache.match('/notif-state');
-  if (!res) return { enabled: false, reminderTime: '08:00', lastDate: null, userId: null, title: null, body: null };
+  if (!res) return { enabled: false, reminderTime: '08:00', lastDate: null, userId: null, title: null, body: null, prayerEnabled: false, prayerTime: '20:00', prayerLastDate: null, prayerTitle: null, prayerBody: null };
   try {
     const raw = await res.json();
     return {
@@ -40,9 +40,14 @@ async function readNotifState() {
       userId: raw?.userId || null,
       title: typeof raw?.title === 'string' ? raw.title : null,
       body: typeof raw?.body === 'string' ? raw.body : null,
+      prayerEnabled: Boolean(raw?.prayerEnabled),
+      prayerTime: normalizeTime(raw?.prayerTime || '20:00'),
+      prayerLastDate: typeof raw?.prayerLastDate === 'string' ? raw.prayerLastDate : null,
+      prayerTitle: typeof raw?.prayerTitle === 'string' ? raw.prayerTitle : null,
+      prayerBody: typeof raw?.prayerBody === 'string' ? raw.prayerBody : null,
     };
   } catch {
-    return { enabled: false, reminderTime: '08:00', lastDate: null, userId: null, title: null, body: null };
+    return { enabled: false, reminderTime: '08:00', lastDate: null, userId: null, title: null, body: null, prayerEnabled: false, prayerTime: '20:00', prayerLastDate: null, prayerTitle: null, prayerBody: null };
   }
 }
 
@@ -55,17 +60,30 @@ async function writeNotifState(state) {
 
 async function maybeSendDailyVerseNotification() {
   const state = await readNotifState();
-  if (!state.enabled || !isReminderDue(state.reminderTime)) return;
   const today = getLocalTodayKey();
-  if (state.lastDate === today) return;
-
-  await self.registration.showNotification(state.title || '✝️ Abiding Anchor — Daily Reminder', {
-    body: state.body || 'Your daily verse is ready. Open Abiding Anchor and spend time in God’s Word.',
-    icon: '/icon-192x192.png',
-    badge: '/icon-192x192.png',
-    data: { url: '/' },
-  });
-  await writeNotifState({ ...state, lastDate: today });
+  let next = state;
+  let changed = false;
+  if (state.enabled && isReminderDue(state.reminderTime) && state.lastDate !== today) {
+    await self.registration.showNotification(state.title || '✝️ Abiding Anchor — Daily Reminder', {
+      body: state.body || 'Your daily verse is ready. Open Abiding Anchor and spend time in God’s Word.',
+      icon: '/icon-192x192.png',
+      badge: '/icon-192x192.png',
+      data: { url: '/read' },
+    });
+    next = { ...next, lastDate: today };
+    changed = true;
+  }
+  if (next.prayerEnabled && isReminderDue(next.prayerTime) && next.prayerLastDate !== today) {
+    await self.registration.showNotification(next.prayerTitle || 'Abiding Anchor — Prayer', {
+      body: next.prayerBody || 'Take a quiet moment to pray.',
+      icon: '/icon-192x192.png',
+      badge: '/icon-192x192.png',
+      data: { url: '/prayer' },
+    });
+    next = { ...next, prayerLastDate: today };
+    changed = true;
+  }
+  if (changed) await writeNotifState(next);
 }
 
 self.addEventListener('install', (event) => {
@@ -100,6 +118,16 @@ self.addEventListener('message', (event) => {
       await writeNotifState({ ...prev, enabled, reminderTime, userId, title, body });
       await maybeSendDailyVerseNotification();
     })());
+  } else if (event.data?.type === 'ABIDINGANCHOR_PRAYER_SETTINGS') {
+    const prayerEnabled = !!event.data?.payload?.enabled;
+    const prayerTime = normalizeTime(event.data?.payload?.time);
+    const prayerTitle = typeof event.data?.payload?.title === 'string' ? event.data.payload.title : null;
+    const prayerBody = typeof event.data?.payload?.body === 'string' ? event.data.payload.body : null;
+    event.waitUntil((async () => {
+      const prev = await readNotifState();
+      await writeNotifState({ ...prev, prayerEnabled, prayerTime, prayerTitle, prayerBody });
+      await maybeSendDailyVerseNotification();
+    })());
   } else if (event.data?.type === 'ABIDINGANCHOR_CHECK_DAILY_REMINDER') {
     event.waitUntil(maybeSendDailyVerseNotification());
   }
@@ -131,5 +159,5 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(clients.openWindow(event.notification.data?.url || '/'));
+  event.waitUntil(self.clients.openWindow(event.notification.data?.url || '/'));
 });

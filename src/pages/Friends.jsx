@@ -3,13 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { useAuth } from '../context/AuthContext'
-
-const cardStyle = {
-  background: '#F5EDD6',
-  border: '1px solid rgba(212, 168, 67, 0.35)',
-  borderRadius: '16px',
-  color: '#1c1812',
-}
+import '../styles/sanctuary-tools.css'
 
 function otherUserId(row, me) {
   return row.requester_id === me ? row.addressee_id : row.requester_id
@@ -63,7 +57,7 @@ export default function Friends() {
         setIncoming([])
         return
       }
-      const { data: profs, error: e2 } = await supabase.from('profiles').select('id, full_name, email').in('id', ids)
+      const { data: profs, error: e2 } = await supabase.from('profiles').select('id, full_name, username, display_name').in('id', ids)
       if (e2) {
         console.error('Profile query error:', e2)
         setIncoming([])
@@ -73,7 +67,7 @@ export default function Friends() {
       setIncoming(
         (rows || []).map((r) => ({
           ...r,
-          requester: byId[r.requester_id] || { full_name: 'Friend', email: '' },
+          requester: byId[r.requester_id] || { full_name: 'Friend' },
         })),
       )
     } catch {
@@ -97,7 +91,7 @@ export default function Friends() {
       }
       const { data: profs, error: e2 } = await supabase
         .from('profiles')
-        .select('id, full_name, email, reading_streak')
+        .select('id, full_name, username, display_name, reading_streak')
         .in('id', otherIds)
       if (e2) {
         console.error('Profile query error:', e2)
@@ -109,7 +103,7 @@ export default function Friends() {
         const oid = otherUserId(r, uid)
         return {
           friendshipId: r.id,
-          profile: byId[oid] || { id: oid, full_name: 'Friend', email: '', reading_streak: 0 },
+          profile: byId[oid] || { id: oid, full_name: 'Friend', reading_streak: 0 },
         }
       })
       merged.sort((a, b) => (Number(b.profile.reading_streak) || 0) - (Number(a.profile.reading_streak) || 0))
@@ -147,11 +141,17 @@ export default function Friends() {
       const safe = q.replace(/"/g, '').replace(/[%_]/g, '\\$&')
       const wild = `%${safe}%`
       const ex = await loadExcluded()
-      const { data: profs, error } = await supabase
-        .from('profiles')
-        .select('id, full_name, email')
-        .or(`full_name.ilike."${wild}",email.ilike."${wild}"`)
-        .limit(40)
+      let lookup = q.includes('@')
+        ? { error: { code: 'skip' } }
+        : await supabase.rpc('search_profiles_public', { p_query: q })
+      if (lookup.error) {
+        lookup = await supabase
+          .from('profiles')
+          .select('id, full_name, username, display_name')
+          .or(`username.ilike."${wild}",display_name.ilike."${wild}"`)
+          .limit(40)
+      }
+      const { data: profs, error } = lookup
       if (error) {
         console.error('Profile search error:', error)
         setSearchResults([])
@@ -238,213 +238,89 @@ export default function Friends() {
     }
   }
 
-  const displayName = (p) => p?.full_name?.trim() || p?.email?.split('@')[0] || 'Friend'
+  const displayName = (p) => p?.full_name?.trim() || p?.display_name?.trim() || p?.username?.trim() || 'Friend'
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden' }}>
-      <div
-        className="content-scroll"
-        style={{
-          padding: '0 16px',
-          paddingTop: 'clamp(200px, 32vw, 240px)',
-          paddingBottom: '120px',
-          maxWidth: '680px',
-          margin: '0 auto',
-          width: '100%',
-        }}
-      >
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1
-              className="text-2xl font-bold sm:text-3xl"
-              style={{ color: '#D4A843', textShadow: '0 1px 8px rgba(0,60,120,0.4)' }}
-            >
-              Friends
-            </h1>
-            <p className="mt-1 text-sm text-white/85">Connect and encourage one another.</p>
-          </div>
-          <Link
-            to="/community-prayer"
-            className="rounded-xl border px-3 py-2 text-sm font-semibold text-[#D4A843] transition hover:bg-white/10"
-            style={{ borderColor: 'rgba(212, 168, 67, 0.6)' }}
-          >
-            🤝 Prayer Wall
-          </Link>
-        </header>
-
-        <div className="mb-4 flex gap-1 rounded-2xl p-1" style={{ ...cardStyle, padding: '4px' }}>
-          {[
-            { key: 'friends', label: 'Friends' },
-            { key: 'requests', label: 'Requests' },
-            { key: 'find', label: 'Find Friends' },
-          ].map(({ key, label }) => (
-            <button
-              key={key}
-              type="button"
-              onClick={() => setTab(key)}
-              className="flex-1 rounded-xl py-2.5 text-xs font-semibold transition sm:text-sm"
-              style={{
-                background: tab === key ? 'rgba(212, 168, 67, 0.35)' : 'transparent',
-                color: tab === key ? '#1c1812' : 'rgba(28, 24, 18, 0.55)',
-                border: tab === key ? '1px solid rgba(212,168,67,0.6)' : '1px solid transparent',
-              }}
-            >
-              {label}
-            </button>
-          ))}
+    <div className="content-scroll sanctuary-tool">
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/community.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">{t('refresh.friendsKicker')}</p>
+          <h1>{t('refresh.friendsTitle')}</h1>
+          <p className="sanctuary-tool-lede">{t('refresh.friendsLede')}</p>
+          <Link to="/community-prayer">{t('refresh.prayerWall')}</Link>
         </div>
-
-        {loading && tab !== 'find' ? (
-          <article className="p-4 text-stone-700" style={cardStyle}>
-            Loading…
-          </article>
-        ) : null}
-
-        {tab === 'find' && (
-          <section className="space-y-4">
-            <div style={cardStyle} className="p-4">
-              <label className="text-xs font-semibold uppercase tracking-wide text-stone-600">Search by name or email</label>
-              <div className="mt-2 flex gap-2">
-                <input
-                  value={search}
-                  onChange={(e) => setSearch(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && runSearch()}
-                  placeholder="Start typing…"
-                  className="glass-input-field min-w-0 flex-1 rounded-xl p-3 text-stone-900 placeholder:text-stone-500 focus:outline-none focus:ring-1 focus:ring-[#D4A843]"
-                />
-                <button type="button" className="gold-btn shrink-0 px-4" onClick={() => runSearch()}>
-                  Search
-                </button>
-              </div>
-              <p className="mt-2 text-xs text-stone-600">People you are already friends with or have a pending request with will not appear.</p>
-            </div>
-            {searching ? <p className="text-sm text-stone-700">Searching…</p> : null}
-            {!searching && searchResults.length === 0 && search.trim() ? (
-              <p className="text-sm text-stone-700">No matches found.</p>
-            ) : null}
-            <ul className="space-y-3">
-              {searchResults.map((p) => (
-                <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-stone-900" style={cardStyle}>
-                  <div>
-                    <p className="font-semibold text-stone-900">{displayName(p)}</p>
-                    {p.email ? <p className="text-xs text-stone-600">{p.email}</p> : null}
-                  </div>
-                  <button type="button" className="gold-btn text-sm" onClick={() => addFriend(p.id)}>
-                    Add Friend
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {tab === 'requests' && !loading && (
-          <section className="space-y-3">
-            {incoming.length === 0 ? (
-              <article className="p-6 text-center text-stone-800" style={cardStyle}>
-                <p className="text-2xl text-[#D4A843]">📬</p>
-                <p className="mt-2 font-semibold text-stone-900">No pending requests</p>
-              </article>
-            ) : (
-              incoming.map((r) => (
-                <article key={r.id} className="p-4 text-stone-900" style={cardStyle}>
-                  <p className="font-semibold text-stone-900">{displayName(r.requester)}</p>
-                  <p className="text-xs text-stone-600">wants to be friends</p>
-                  <div className="mt-3 flex gap-2">
-                    <button type="button" className="gold-btn flex-1 py-2 text-sm" onClick={() => acceptRequest(r.id)}>
-                      Accept
-                    </button>
-                    <button
-                      type="button"
-                      className="flex-1 rounded-xl border border-stone-400/50 py-2 text-sm font-semibold text-stone-800"
-                      onClick={() => declineRequest(r.id)}
-                    >
-                      Decline
-                    </button>
-                  </div>
-                </article>
-              ))
-            )}
-          </section>
-        )}
-
-        {tab === 'friends' && !loading && (
-          <section className="space-y-3">
-            {friendsList.length === 0 ? (
-              <article className="p-6 text-center text-stone-800" style={cardStyle}>
-                <p className="text-2xl text-[#D4A843]">👥</p>
-                <p className="mt-2 font-semibold text-stone-900">No friends yet</p>
-                <p className="mt-1 text-sm text-stone-600">Use Find Friends to connect.</p>
-              </article>
-            ) : (
-              friendsList.map(({ friendshipId, profile: p }) => (
-                <article
-                  key={friendshipId}
-                  className="flex flex-wrap items-center justify-between gap-3 p-4 text-stone-900"
-                  style={cardStyle}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ position: 'relative' }}>
-                      <div
-                        style={{
-                          width: '48px',
-                          height: '48px',
-                          borderRadius: '50%',
-                          background: '#D4A843',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          color: '#fff',
-                          fontSize: '20px',
-                          fontWeight: 600,
-                          boxShadow: '0 2px 8px rgba(212,168,67,0.3)'
-                        }}
-                      >
-                        {displayName(p).charAt(0).toUpperCase()}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => handleReportProfile(p.id, displayName(p))}
-                        style={{
-                          position: 'absolute',
-                          bottom: '-4px',
-                          right: '-4px',
-                          width: '20px',
-                          height: '20px',
-                          borderRadius: '50%',
-                          background: 'rgba(255,80,80,0.9)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          cursor: 'pointer',
-                          border: '2px solid var(--glass-border)',
-                          fontSize: '10px'
-                        }}
-                        title="Report profile picture"
-                      >
-                        🚩
-                      </button>
-                    </div>
-                    <div>
-                      <p className="font-semibold text-stone-900">{displayName(p)}</p>
-                      <p className="text-sm text-[#D4A843]">
-                        {t('home.dayStreak', { n: Math.max(0, Number(p.reading_streak) || 0) })}
-                      </p>
-                    </div>
-                  </div>
-                  <button
-                    type="button"
-                    className="rounded-xl border border-red-400/50 bg-red-500/15 px-3 py-2 text-xs font-semibold text-red-200"
-                    onClick={() => unfriend(friendshipId)}
-                  >
-                    Unfriend
-                  </button>
-                </article>
-              ))
-            )}
-          </section>
-        )}
+      </header>
+      <div className="sanctuary-tool-chips" role="tablist">
+        {[
+          ['friends', 'refresh.tabFriends'],
+          ['requests', 'refresh.tabRequests'],
+          ['find', 'refresh.tabFind'],
+        ].map(([key, label]) => (
+          <button key={key} type="button" role="tab" aria-selected={tab === key} aria-pressed={tab === key} onClick={() => setTab(key)}>
+            {t(label)}
+          </button>
+        ))}
       </div>
+
+      {loading && tab !== 'find' ? <p className="sanctuary-tool-status">{t('refresh.loading')}</p> : null}
+
+      {tab === 'find' ? (
+        <section className="sanctuary-tool-stack">
+          <div className="sanctuary-tool-card">
+            <label htmlFor="friend-search">{t('refresh.searchByName')}</label>
+            <input id="friend-search" className="sanctuary-tool-input" value={search} onChange={(event) => setSearch(event.target.value)} onKeyDown={(event) => event.key === 'Enter' && runSearch()} placeholder={t('refresh.searchPlaceholder')} />
+            <button type="button" data-primary="true" onClick={() => runSearch()}>{t('refresh.search')}</button>
+            <p className="sanctuary-tool-note">{t('refresh.searchHint')}</p>
+          </div>
+          {searching ? <p className="sanctuary-tool-status">{t('refresh.searching')}</p> : null}
+          {!searching && searchResults.length === 0 && search.trim() ? <p className="sanctuary-tool-status">{t('refresh.noMatches')}</p> : null}
+          <ul className="sanctuary-tool-stack">
+            {searchResults.map((person) => (
+              <li key={person.id} className="sanctuary-tool-card">
+                <p>{displayName(person)}</p>
+                {person.username ? <p className="sanctuary-tool-note">{person.username}</p> : null}
+                <button type="button" data-primary="true" onClick={() => addFriend(person.id)}>{t('refresh.addFriend')}</button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      {tab === 'requests' && !loading ? (
+        <section className="sanctuary-tool-stack">
+          {incoming.length === 0 ? <article className="sanctuary-tool-card"><p>{t('refresh.noRequests')}</p></article> : incoming.map((request) => (
+            <article key={request.id} className="sanctuary-tool-card">
+              <p>{displayName(request.requester)}</p>
+              <p className="sanctuary-tool-note">{t('refresh.wantsFriends')}</p>
+              <div className="sanctuary-tool-actions">
+                <button type="button" data-primary="true" onClick={() => acceptRequest(request.id)}>{t('refresh.accept')}</button>
+                <button type="button" onClick={() => declineRequest(request.id)}>{t('refresh.decline')}</button>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
+
+      {tab === 'friends' && !loading ? (
+        <section className="sanctuary-tool-stack">
+          {friendsList.length === 0 ? (
+            <article className="sanctuary-tool-card">
+              <p>{t('refresh.noFriends')}</p>
+              <p className="sanctuary-tool-note">{t('refresh.findPrompt')}</p>
+            </article>
+          ) : friendsList.map(({ friendshipId, profile: person }) => (
+            <article key={friendshipId} className="sanctuary-tool-card">
+              <p>{displayName(person)}</p>
+              <p className="sanctuary-tool-note">{t('home.dayStreak', { n: Math.max(0, Number(person.reading_streak) || 0) })}</p>
+              <div className="sanctuary-tool-actions">
+                <button type="button" onClick={() => handleReportProfile(person.id, displayName(person))}>{t('refresh.report')}</button>
+                <button type="button" onClick={() => unfriend(friendshipId)}>{t('refresh.unfriend')}</button>
+              </div>
+            </article>
+          ))}
+        </section>
+      ) : null}
     </div>
   )
 }

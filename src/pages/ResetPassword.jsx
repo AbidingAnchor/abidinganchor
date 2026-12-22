@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { getCachedSession, supabase } from '../lib/supabase'
 import { clearAbidingAnchorUserStorage } from '../utils/userStorage'
+import { formatAuthErrorMessage } from '../utils/authErrors'
+import '../styles/sanctuary-account.css'
 
 function captureRecoveryHintFromUrl() {
   if (typeof window === 'undefined') return { hash: '', search: '' }
@@ -117,15 +120,15 @@ export default function ResetPassword() {
     setFieldError('')
     setSubmitError('')
     if (password !== confirmPassword) {
-      setFieldError("Passwords don't match.")
+      setFieldError(t('auth.resetMismatch'))
       return
     }
     if (!password.trim()) {
-      setFieldError('Password is required.')
+      setFieldError(t('auth.resetRequired'))
       return
     }
     if (password.length < 6) {
-      setFieldError('Password must be at least 6 characters.')
+      setFieldError(t('auth.resetShort'))
       return
     }
     setLoading(true)
@@ -137,7 +140,7 @@ export default function ResetPassword() {
       setSuccess(true)
     } catch (err) {
       console.error('Update password:', err)
-      setSubmitError(err.message || 'Could not update password.')
+      setSubmitError(formatAuthErrorMessage(err) || t('auth.resetFailed'))
     } finally {
       setLoading(false)
     }
@@ -147,134 +150,62 @@ export default function ResetPassword() {
 
   return (
     <div
+      className="sanctuary-account sanctuary-reset"
       style={{
         minHeight: '100vh',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'flex-start',
-        padding: '0 20px',
+        padding: 'max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom))',
       }}
     >
-      <div style={{ height: '320px' }} />
+      <header style={{ textAlign: 'center', margin: '48px 0 16px' }}>
+        <img src="/Logo.png" alt="" className="sanctuary-auth-logo" />
+        <p className="sanctuary-auth-kicker">{t('legal.anchoredInWord')}</p>
+        <h1>{t('auth.resetTitle')}</h1>
+      </header>
 
-      <div style={{ textAlign: 'center', marginBottom: '16px', animation: 'fadeInDown 0.8s ease forwards' }}>
-        <h1
-          style={{
-            fontSize: '22px',
-            letterSpacing: '0.15em',
-            color: '#D4A843',
-            margin: '0 0 4px 0',
-            fontWeight: 300,
-            textShadow: '0 2px 8px rgba(0,0,0,0.3)',
-          }}
-        >
-          ABIDING ANCHOR
-        </h1>
-        <p
-          style={{
-            fontSize: '13px',
-            fontStyle: 'italic',
-            color: 'rgba(255,255,255,0.8)',
-            margin: 0,
-            textShadow: '0 1px 4px rgba(0,0,0,0.3)',
-          }}
-        >
-          {t('legal.anchoredInWord')}
-        </p>
-      </div>
+      <article className="sanctuary-guest-card" style={{ position: 'relative' }}>
+        <h2>{t('auth.resetChoose')}</h2>
 
-      <article
-        className="app-card"
-        style={{
-          width: '100%',
-          maxWidth: '360px',
-          position: 'relative',
-          animation: 'fadeInUp 0.8s ease forwards',
-          animationDelay: '0.2s',
-          padding: '24px',
-        }}
-      >
-        <div
-          style={{
-            position: 'absolute',
-            inset: -2,
-            borderRadius: '20px',
-            padding: '2px',
-            background: 'linear-gradient(45deg, rgba(212,168,67,0), rgba(212,168,67,0.4), rgba(212,168,67,0))',
-            backgroundSize: '200% 200%',
-            animation: 'shimmer 3s ease infinite',
-            WebkitMask: 'linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0)',
-            WebkitMaskComposite: 'xor',
-            maskComposite: 'exclude',
-            pointerEvents: 'none',
-          }}
-        />
+        {linkStatus === 'checking' ? <p>{t('auth.resetVerifying')}</p> : null}
 
-        <h2 className="font-cinzel text-[28px] text-gold text-center mb-4" style={{ textShadow: '0 2px 8px rgba(0,0,0,0.3)' }}>
-          Reset password
-        </h2>
+        {linkStatus === 'invalid' ? <p className="sanctuary-auth-error">{t('auth.resetExpired')}</p> : null}
 
-        {linkStatus === 'checking' ? (
-          <p className="text-white/[0.75] text-sm text-center">Verifying your link…</p>
-        ) : null}
-
-        {linkStatus === 'invalid' ? (
-          <p className="text-[#ffb3b3] text-sm text-center leading-relaxed">
-            This link has expired. Please request a new password reset.
-          </p>
-        ) : null}
-
-        {success ? (
-          <p className="text-gold text-sm text-center leading-relaxed">
-            Your password has been updated. You can now sign in.
-          </p>
-        ) : null}
+        {success ? <p className="sanctuary-auth-ok">{t('auth.resetUpdated')}</p> : null}
 
         {showForm ? (
           <form onSubmit={handleSubmit} className="mt-4 grid gap-3">
-            <input
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              placeholder="New Password"
-              type="password"
-              className="app-input"
-              style={{ borderRadius: '12px', padding: '12px' }}
-              autoComplete="new-password"
-            />
-            <input
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="Confirm Password"
-              type="password"
-              className="app-input"
-              style={{ borderRadius: '12px', padding: '12px' }}
-              autoComplete="new-password"
-            />
+            <label className="sanctuary-auth-field">
+              <span>{t('auth.resetNewPassword')}</span>
+              <input
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                type="password"
+                className="app-input"
+                autoComplete="new-password"
+              />
+            </label>
+            <label className="sanctuary-auth-field">
+              <span>{t('auth.resetConfirm')}</span>
+              <input
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                type="password"
+                className="app-input"
+                autoComplete="new-password"
+              />
+            </label>
             <button type="submit" className="btn-primary w-full" disabled={loading} style={{ opacity: loading ? 0.55 : 1 }}>
-              {loading ? 'Please wait…' : 'Submit'}
+              {loading ? t('auth.pleaseWait') : t('auth.resetSubmit')}
             </button>
-            {fieldError ? <p className="text-[#ffb3b3] text-sm">{fieldError}</p> : null}
-            {submitError ? <p className="text-[#ffb3b3] text-sm">{submitError}</p> : null}
+            {fieldError ? <p className="sanctuary-auth-error">{fieldError}</p> : null}
+            {submitError ? <p className="sanctuary-auth-error">{submitError}</p> : null}
           </form>
         ) : null}
       </article>
 
-      <style>{`
-        @keyframes fadeInDown {
-          from { opacity: 0; transform: translateY(-20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeInUp {
-          from { opacity: 0; transform: translateY(20px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes shimmer {
-          0% { background-position: 0% 50%; }
-          50% { background-position: 100% 50%; }
-          100% { background-position: 0% 50%; }
-        }
-      `}</style>
     </div>
   )
 }

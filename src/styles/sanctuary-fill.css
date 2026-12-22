@@ -1,0 +1,11 @@
+/* The page itself fills the scrollport, including the space above the fixed
+   navigation. Padding stays inside the painted page so short screens, loading
+   holds, and the Android safe area do not reveal another background. */
+
+.sanctuary-stage .content-scroll {
+  box-sizing: border-box;
+  flex: 1 0 auto;
+  min-height: 100%;
+  padding-bottom: calc(var(--sanctuary-nav-clearance, 80px) + env(safe-area-inset-bottom, 0px)) !important;
+  background-color: var(--sanctuary-page);
+}

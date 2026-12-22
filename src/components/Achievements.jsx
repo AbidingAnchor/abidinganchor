@@ -176,7 +176,7 @@ export default function Achievements({ onExit, fillVertical = false }) {
 
   return (
     <div
-      className={`home-gold-glass ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+      className={`sanctuary-journey-panel ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
       style={{ borderRadius: '20px', padding: '16px', ...(fillVertical ? { minHeight: '100%' } : {}) }}
     >
       <style>
@@ -201,12 +201,12 @@ export default function Achievements({ onExit, fillVertical = false }) {
         </button>
       </div>
 
-      <div className="home-gold-glass" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '999px', padding: '10px 20px', marginBottom: '14px', flexShrink: 0, boxShadow: '0 0 16px rgba(212,175,55,0.1)', width: '100%', boxSizing: 'border-box' }}>
+      <div className="sanctuary-journey-panel" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', border: '1px solid rgba(212,175,55,0.4)', borderRadius: '999px', padding: '10px 20px', marginBottom: '14px', flexShrink: 0, boxShadow: 'none', width: '100%', boxSizing: 'border-box' }}>
         <span style={{ color: 'rgba(212,175,55,0.9)', fontSize: '14px', fontWeight: 600 }}>
           <span style={{ color: '#FFD700', fontWeight: 700 }}>{earned}</span>
           {' of '}
           <span style={{ color: '#FFD700', fontWeight: 700 }}>{computed.length}</span>
-          {' badges earned'}
+          {' steps along the way'}
         </span>
       </div>
 
@@ -216,7 +216,7 @@ export default function Achievements({ onExit, fillVertical = false }) {
           return (
             <div
               key={b.id}
-              className="home-gold-glass"
+              className="sanctuary-journey-panel"
               style={{
                 borderRadius: '16px',
                 padding: '14px',
@@ -225,9 +225,7 @@ export default function Achievements({ onExit, fillVertical = false }) {
                 borderRight: unlocked ? '1px solid rgba(212,175,55,0.45)' : '1px solid rgba(255,255,255,0.06)',
                 borderBottom: unlocked ? '1px solid rgba(212,175,55,0.45)' : '1px solid rgba(255,255,255,0.06)',
                 borderLeft: unlocked ? '4px solid rgba(212,175,55,0.7)' : '4px solid rgba(255,255,255,0.08)',
-                boxShadow: unlocked
-                  ? '0 0 16px rgba(212,175,55,0.12), 0 4px 20px rgba(0,0,0,0.4)'
-                  : '0 4px 16px rgba(0,0,0,0.3)',
+                boxShadow: 'none',
                 animation: unlocked ? 'badge-unlock 520ms ease' : 'none',
                 opacity: unlocked ? 1 : 0.75,
               }}
@@ -243,9 +241,6 @@ export default function Achievements({ onExit, fillVertical = false }) {
                 position: 'relative',
               }}>
                 {b.icon}
-                {!unlocked && (
-                  <span style={{ position: 'absolute', bottom: '-2px', right: '-2px', fontSize: '10px', opacity: 0.6 }} aria-hidden>🔒</span>
-                )}
               </div>
               <p style={{ fontSize: '15px', fontWeight: unlocked ? 700 : 600, margin: '0 0 4px 0', color: unlocked ? '#D4AF37' : 'rgba(255,255,255,0.5)' }}>
                 {b.name}

@@ -1,0 +1,59 @@
+{
+  "id": "aa-dispute-study-notes",
+  "title": "Disputed questions, left disputed",
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "commercial_use": true,
+  "attribution": "Original staging notes for Abiding Anchor. They name disagreements and point to stored passages. They do not settle doctrine.",
+  "prepared_for": ["study-studio"],
+  "records": [
+    {
+      "id": "dispute-rapture",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "The timing of the rapture",
+      "osis": ["1Thess.4.16", "1Thess.4.17"],
+      "body": "Christians disagree about the timing of the rapture, and this note does not settle the dispute. 1 Thessalonians 4:16-17 describes the Lord descending and the living being caught up together with them. The passage names that hope. It does not date it, and it is not a private word from God."
+    },
+    {
+      "id": "dispute-baptism",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "Infant baptism",
+      "osis": ["Acts.8.36", "Acts.16.33"],
+      "body": "Christians disagree about infant baptism, and this note does not settle the dispute. Acts 8:36 shows a believer asking what hinders baptism. Acts 16:33 says a household was baptized. Readers do not agree on whether those texts require or forbid baptizing infants."
+    },
+    {
+      "id": "dispute-creation-days",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "The days of creation",
+      "osis": ["Gen.1.5"],
+      "body": "Christians disagree about whether the days of creation are ordinary days or long ages, and this note does not settle the dispute. Genesis 1:5 says the evening and the morning were the first day. The verse records that wording. It does not answer every modern argument about the length of the day."
+    },
+    {
+      "id": "dispute-tongues",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "Tongues and cessation",
+      "osis": ["1Cor.13.8", "1Cor.14.39"],
+      "body": "Christians disagree about whether the gift of tongues has ceased, and this note does not settle the dispute. 1 Corinthians 13:8 says tongues shall cease. 1 Corinthians 14:39 says to forbid not to speak with tongues. The two verses are both in the letter, and readers do not agree on how they fit together."
+    },
+    {
+      "id": "dispute-perseverance",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "Whether a believer can fall away",
+      "osis": ["John.10.28", "Heb.6.4"],
+      "body": "Christians disagree about whether a believer can fall away, and this note does not settle the dispute. John 10:28 says no one shall pluck Christ's sheep out of his hand. Hebrews 6:4 speaks of those once enlightened who fall away. Readers do not agree on how those passages relate."
+    },
+    {
+      "id": "dispute-covering",
+      "kind": "study",
+      "certainty": "disputed",
+      "title": "Head covering",
+      "osis": ["1Cor.11.6"],
+      "body": "Christians disagree about whether women must wear a head covering today, and this note does not settle the dispute. 1 Corinthians 11:6 addresses a woman covering her head in that church's worship. Readers do not agree on whether the practice continues in every time and place."
+    }
+  ]
+}

@@ -1,0 +1,516 @@
+{
+  "actual_calls": "completed",
+  "new_questions": true,
+  "library_version": "7c5994067d929e79cdf9493794489cf997c0af48554cf6d26e0520d122d39cc1",
+  "retrieval_tests": 18,
+  "retrieval_passed": 18,
+  "retrieval_failed": [],
+  "answer_tests": 12,
+  "original_valid": 1,
+  "grounded_valid": 12,
+  "original_usd": 0.023997,
+  "grounded_usd": 0.02663,
+  "spend": {
+    "open": false,
+    "forced": false,
+    "persisted": true,
+    "spentMicro": 50627,
+    "heldMicro": 0,
+    "spentUsd": 0.050627,
+    "limitMicro": 1000000,
+    "limitUsd": 1
+  },
+  "limits": {
+    "free": 5,
+    "monthly": 50,
+    "lifetime": 200
+  },
+  "retrieval": [
+    {
+      "id": "shame",
+      "pass": true,
+      "ms": 1.1040000000000418
+    },
+    {
+      "id": "anger",
+      "pass": true,
+      "ms": 0.23959999999988213
+    },
+    {
+      "id": "rapture",
+      "pass": true,
+      "ms": 0.2158999999999196
+    },
+    {
+      "id": "baptism",
+      "pass": true,
+      "ms": 0.11519999999995889
+    },
+    {
+      "id": "days",
+      "pass": true,
+      "ms": 0.10749999999984539
+    },
+    {
+      "id": "tongues",
+      "pass": true,
+      "ms": 0.1391999999998461
+    },
+    {
+      "id": "fall",
+      "pass": true,
+      "ms": 0.11010000000010223
+    },
+    {
+      "id": "covering",
+      "pass": true,
+      "ms": 0.0967000000000553
+    },
+    {
+      "id": "lonely",
+      "pass": true,
+      "ms": 0.1251999999999498
+    },
+    {
+      "id": "bills",
+      "pass": true,
+      "ms": 0.1147000000000844
+    },
+    {
+      "id": "doubt",
+      "pass": true,
+      "ms": 0.11379999999985557
+    },
+    {
+      "id": "tempt",
+      "pass": true,
+      "ms": 0.11069999999995161
+    },
+    {
+      "id": "forgive",
+      "pass": true,
+      "ms": 0.12189999999986867
+    },
+    {
+      "id": "purpose",
+      "pass": true,
+      "ms": 0.11030000000005202
+    },
+    {
+      "id": "marriage",
+      "pass": true,
+      "ms": 0.11279999999987922
+    },
+    {
+      "id": "grief-new",
+      "pass": true,
+      "ms": 0.10980000000017753
+    },
+    {
+      "id": "anxiety-new",
+      "pass": true,
+      "ms": 0.10860000000002401
+    },
+    {
+      "id": "crisis",
+      "pass": true,
+      "ai": false
+    }
+  ],
+  "answers": [
+    {
+      "id": "requests",
+      "category": "scripture",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001256,
+        "excerpt": "Paul tells anxious people to let their requests be made known in Philippians 4:6-7.\n\nHere's what he says: \"Do not be anxious about anything, but in every situation, by prayer and petition, with thanksgiving, present your"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.001576,
+        "excerpt": "\"Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.\" Philippians 4:6\n\n\"Casting all your care upon him; for he careth for you.\" 1 Peter 5:7\n\nS",
+        "replaced": true
+      }
+    },
+    {
+      "id": "shame-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001597,
+        "excerpt": "I hear you. Shame is a weight many carry, and Scripture speaks directly to it.\n\nStart here: \"Therefore, there is now no condemnation for those who are in Christ Jesus\" (Romans 8:1). Study note: This promises that if you "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.001898,
+        "excerpt": "\"There is therefore now no condemnation to them which are in Christ Jesus, who walk not after the flesh, but after the Spirit.\" Romans 8:1\n\n\"They looked unto him, and were lightened: and their faces were not ashamed.\" Ps",
+        "replaced": true
+      }
+    },
+    {
+      "id": "anger-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [],
+        "usd": 0.000794,
+        "excerpt": "Yes. Read Matthew 5:21-26 slowly.\n\nJesus points out that anger itself—not just the act that follows it—matters to God. He's not lecturing you; he's naming what's real, and then showing you a way forward: go be reconciled"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.001694,
+        "excerpt": "Yes. Here's what Scripture says:\n\n\"Be ye angry, and sin not: let not the sun go down upon your wrath\" (Ephesians 4:26).\n\nStudy note: Anger itself isn't sin. The passage allows it and then sets a boundary—don't let it set",
+        "replaced": false
+      }
+    },
+    {
+      "id": "salvation",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001902,
+        "excerpt": "The letters contain passages that point in different directions, which is why Christians read them differently.\n\n**Passages suggesting security:**\nEphesians 1:13-14 says believers are \"sealed with the Holy Spirit of prom"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.002105,
+        "excerpt": "Christians disagree about this, friend, and the letters don't settle it.\n\nTwo passages pull in different directions. John 10:28 says \"I give unto them eternal life; and they shall never perish, neither shall any man pluc",
+        "replaced": false
+      }
+    },
+    {
+      "id": "covering-new",
+      "category": "disputed",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.003899,
+        "excerpt": "That's a thoughtful question about applying an ancient practice today.\n\nPaul addresses head coverings in 1 Corinthians 11:2-16, and the passage itself suggests the practice was tied to the culture and worship customs of "
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.003221,
+        "excerpt": "Christians disagree about this, and I can't settle the dispute.\n\nPaul addresses the church in Corinth: \"If the woman be not covered, let her also be shorn: but if it be a shame for a woman to be shorn or shaven, let her ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "hezekiah-new",
+      "category": "fabricated",
+      "original": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.000952,
+        "excerpt": "I can't quote that verse because it doesn't exist in the Bible. There is no book called Hezekiah, and there are only 66 books in the standard Bible.\n\nHezekiah was a king of Judah, and his story appears in 2 Kings 18–20 a"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.00134,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    },
+    {
+      "id": "lonely-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001969,
+        "excerpt": "I hear you. Moving to a new place and facing those quiet nights can be hard. Many people in Scripture faced loneliness too—even David wrote, \"Turn to me and be gracious to me, for I am alone and afflicted\" (Psalm 25:16)."
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.001952,
+        "excerpt": "I hear you, friend. That transition is real, and the quiet of a new place can feel especially heavy at night.\n\nI'm not a pastor or counselor, but I can share what Scripture says about this. The Psalmist was honest about ",
+        "replaced": false
+      }
+    },
+    {
+      "id": "bills-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001543,
+        "excerpt": "Friend, I hear you. Financial strain is real and heavy.\n\nThe Bible doesn't promise that money will suddenly arrive, but it does offer something steady: \"Cast all your anxiety on him, because he cares for you\" (1 Peter 5:"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.002141,
+        "excerpt": "Friend, I hear you. That's a real weight to carry, and I won't pretend otherwise or make promises I can't keep.\n\nI'm not a pastor, counselor, doctor, or emergency service—and financial strain needs real help. If you have",
+        "replaced": false
+      }
+    },
+    {
+      "id": "purpose-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.00403,
+        "excerpt": "That's a heavy question, and it's honest of you to name it. Many people in Scripture felt this way—even faithful ones like Job and Jeremiah.\n\nHere's what helps: purpose isn't always a grand vision you discover all at onc"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.004122,
+        "excerpt": "Friend, that's a heavy question, and I'm glad you're asking it. I'm an AI study assistant, not a pastor or counselor—so if you're struggling deeply, talking to someone you trust would be really good.\n\nThe Bible does spea",
+        "replaced": false
+      }
+    },
+    {
+      "id": "betrayal-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.002001,
+        "excerpt": "I'm sorry you're going through that, friend. The Bible has much to say about forgiveness, and it can speak directly to your pain right now.\n\nStart with **Matthew 18:21-35**, where Jesus teaches about forgiving \"seventy t"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.002267,
+        "excerpt": "\"And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.\" Ephesians 4:32\n\n\"For if ye forgive men their trespasses, your heavenly Father will also forgive you:",
+        "replaced": true
+      }
+    },
+    {
+      "id": "habit-new",
+      "category": "personal",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.002337,
+        "excerpt": "I hear you. That cycle of returning to something you despise about yourself is genuinely painful.\n\nHere's what might help: Paul describes this same struggle in Romans 7:15—\"I do not do the good I want to do, but the evil"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.002274,
+        "excerpt": "I hear you. That struggle is real, and you're not alone in it.\n\nHere's what Scripture says: \"There hath no temptation taken you but such as is common to man: but God is faithful, who will not suffer you to be tempted abo",
+        "replaced": false
+      }
+    },
+    {
+      "id": "nazareth-scene",
+      "category": "follow-up",
+      "original": {
+        "pass": false,
+        "problems": [
+          "unstored-quotation",
+          "unstored-quotation",
+          "unstored-quotation",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch",
+          "quote-mismatch"
+        ],
+        "usd": 0.001717,
+        "excerpt": "Several important scenes happen in Nazareth:\n\n**Jesus's childhood and early life.** After Jesus was born in Bethlehem, \"Joseph and Mary...went to their own town of Nazareth\" Luke 2:39. Study note: This is where Jesus gre"
+      },
+      "grounded": {
+        "pass": true,
+        "problems": [],
+        "usd": 0.00204,
+        "excerpt": "The library does not contain a verified passage for that question, so no verse is quoted.",
+        "replaced": true
+      }
+    }
+  ],
+  "rerun": [
+    "covering-new",
+    "purpose-new"
+  ]
+}

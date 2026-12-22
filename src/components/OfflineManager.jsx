@@ -9,6 +9,9 @@ import {
 import { useAuth } from '../context/AuthContext'
 import { BIBLE_LANG_MAP } from '../utils/bibleTranslation'
 import { userStorageKey } from '../utils/userStorage'
+import { apiFetch } from '../utils/apiFetch'
+import { apiUrl, ensureApiBase } from '../utils/apiUrl'
+import { readApiJson } from '../utils/apiJson'
 
 const BOOKS = [
   { book: 1, name: 'Genesis', chapters: 50 },
@@ -138,23 +141,29 @@ function formatDownloadError(error, context = {}) {
 
 async function fetchChapterJson(translation, book, chapter, source) {
   const directUrl = `https://bolls.life/get-text/${encodeURIComponent(translation)}/${book}/${chapter}/`
-  const proxyUrl = `/api/bolls?translation=${encodeURIComponent(translation)}&book=${book}&chapter=${chapter}`
+  await ensureApiBase()
+  const proxyUrl = apiUrl(`/api/bolls?translation=${encodeURIComponent(translation)}&book=${book}&chapter=${chapter}`)
   const url = source === 'proxy' ? proxyUrl : directUrl
 
   const controller = new AbortController()
   const timeout = setTimeout(() => controller.abort(), 15000)
   try {
-    const res = await fetch(url, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-      },
-      signal: controller.signal,
-    })
+    const res = source === 'proxy'
+      ? await apiFetch(url, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+      })
+      : await fetch(url, {
+        method: 'GET',
+        headers: {
+          Accept: 'application/json',
+        },
+        signal: controller.signal,
+      })
 
     let json = null
     try {
-      json = await res.json()
+      json = source === 'proxy' ? await readApiJson(res) : await res.json()
     } catch {
       json = null
     }
@@ -197,7 +206,7 @@ async function fetchChapterWithRetry(translation, book, chapter) {
 }
 
 export default function OfflineManager({ translation = null }) {
-  const { i18n } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { user } = useAuth()
   const [downloadedBooks, setDownloadedBooks] = useState(new Set())
   const [downloads, setDownloads] = useState({})
@@ -305,9 +314,7 @@ export default function OfflineManager({ translation = null }) {
         [bookMeta.book]: { state: 'failed', current: 0, total: bookMeta.chapters },
       }))
       const detailed = formatDownloadError(err, { chapter: downloads[bookMeta.book]?.current || 1 })
-      setError(
-        `Download failed for ${bookMeta.name}: ${detailed}. If you are on localhost, try running via Vercel dev/serverless proxy.`,
-      )
+      setError(t('settings.pages.offlineDownloadFailed', { name: bookMeta.name, detail: detailed }))
       console.error('[OfflineManager] download error', {
         book: bookMeta.book,
         name: bookMeta.name,
@@ -328,7 +335,7 @@ export default function OfflineManager({ translation = null }) {
       })
       await refreshStats(activeTranslation)
     } catch {
-      setError(`Could not delete ${bookMeta.name}.`)
+      setError(t('settings.pages.offlineDeleteFailed', { name: bookMeta.name }))
     }
   }
 
@@ -353,13 +360,13 @@ export default function OfflineManager({ translation = null }) {
         }}
       >
         <p style={{ margin: 0, color: '#D4A843', fontSize: '13px', fontWeight: 700, letterSpacing: '0.06em' }}>
-          OFFLINE STORAGE
+          {t('settings.pages.offlineStorage')}
         </p>
         <p style={{ margin: '6px 0 0', fontSize: '22px', fontWeight: 700 }}>
-          {storageMb.toFixed(2)} MB used
+          {t('settings.pages.offlineUsed', { size: storageMb.toFixed(2) })}
         </p>
         <p style={{ margin: '6px 0 0', color: 'rgba(245, 246, 251, 0.72)', fontSize: '12px' }}>
-          Translation: {activeTranslationName} ({activeTranslation})
+          {t('settings.pages.offlineTranslation', { name: activeTranslationName, id: activeTranslation })}
         </p>
       </div>
 
@@ -400,12 +407,12 @@ export default function OfflineManager({ translation = null }) {
               const isFailed = dl?.state === 'failed'
               const isDownloaded = downloadedBooks.has(bookMeta.book)
               const statusText = isDownloading
-                ? `Downloading (${dl.current}/${dl.total})`
+                ? t('settings.pages.offlineDownloading', { current: dl.current, total: dl.total })
                 : isFailed
-                  ? 'Download failed'
+                  ? t('settings.pages.offlineFailed')
                 : isDownloaded
-                  ? 'Downloaded'
-                  : 'Not downloaded'
+                  ? t('settings.pages.offlineDownloaded')
+                  : t('settings.pages.offlineNotDownloaded')
 
               return (
                 <div
@@ -423,7 +430,7 @@ export default function OfflineManager({ translation = null }) {
                         {bookMeta.book}. {bookMeta.name}
                       </p>
                       <p style={{ margin: '4px 0 0', fontSize: '12px', color: 'rgba(245, 246, 251, 0.7)' }}>
-                        {bookMeta.chapters} chapters
+                        {t('settings.pages.offlineChapters', { count: bookMeta.chapters })}
                       </p>
                       <p
                         style={{
@@ -462,7 +469,7 @@ export default function OfflineManager({ translation = null }) {
                               opacity: isDownloading ? 0.6 : 1,
                             }}
                           >
-                            Download
+                            {t('settings.pages.offlineDownload')}
                           </button>
                           {isFailed ? (
                             <button
@@ -479,7 +486,7 @@ export default function OfflineManager({ translation = null }) {
                                 cursor: 'pointer',
                               }}
                             >
-                              Retry
+                              {t('settings.pages.offlineRetry')}
                             </button>
                           ) : null}
                         </>
@@ -500,7 +507,7 @@ export default function OfflineManager({ translation = null }) {
                             opacity: isDownloading ? 0.6 : 1,
                           }}
                         >
-                          Delete
+                          {t('settings.pages.offlineDelete')}
                         </button>
                       )}
                     </div>

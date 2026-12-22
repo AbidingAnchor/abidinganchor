@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { readingPlans } from '../data/readingPlans'
+import '../styles/sanctuary-tools.css'
 import { useAuth } from '../context/AuthContext'
 import { userStorageKey } from '../utils/userStorage'
 import { getLocalCalendarDateKey } from '../utils/localCalendarDate'
@@ -83,39 +84,36 @@ export default function ReadingPlans() {
     const completedCount = Object.keys(planState.completedDays || {}).length
     const done = completedCount === selectedPlan.days.length
     return (
-      <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '110px', paddingBottom: '110px', maxWidth: '680px', margin: '0 auto' }}>
-        <div className="mb-3 flex items-center justify-between">
-          <button type="button" onClick={() => setSelectedPlanId(null)} className="rounded-lg border border-white/30 px-3 py-1 text-sm text-white/85">← Back</button>
-          <p className="text-xs text-white/70">🔥 Streak: {planState.streak || 0}</p>
+      <div className="content-scroll sanctuary-tool">
+        <div className="sanctuary-tool-actions">
+          <button type="button" onClick={() => setSelectedPlanId(null)}>Back</button>
+          <p className="sanctuary-tool-note">Days kept: {planState.streak || 0}</p>
         </div>
-        <article className="glass-panel rounded-2xl p-4 text-white">
-          <h1 className="text-2xl font-bold text-[#D4A843]">{selectedPlan.icon} {selectedPlan.title}</h1>
-          <p className="mt-1 text-sm text-white/80">{selectedPlan.description}</p>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full" style={{ width: `${Math.round((completedCount / selectedPlan.days.length) * 100)}%`, background: '#D4A843' }} />
-          </div>
-          <p className="mt-2 text-xs text-white/70">{completedCount}/{selectedPlan.days.length} completed</p>
+        <article className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">{selectedPlan.topic}</p>
+          <h1>{selectedPlan.title}</h1>
+          <p className="sanctuary-tool-lede">{selectedPlan.description}</p>
+          <div className="sanctuary-tool-progress" aria-hidden="true"><span style={{ width: `${Math.round((completedCount / selectedPlan.days.length) * 100)}%` }} /></div>
+          <p className="sanctuary-tool-note">{completedCount}/{selectedPlan.days.length} completed</p>
         </article>
-
         {done && celebratePlanId === selectedPlan.id ? (
-          <div className="mt-3 glass-panel rounded-2xl border border-[#D4A843]/45 p-4 text-center text-white">
-            <p className="text-lg font-semibold text-[#D4A843]">🏆 Plan Complete!</p>
-            <p className="mt-1 text-sm text-white/85">You finished {selectedPlan.title}. Keep walking in the Word.</p>
+          <div className="sanctuary-tool-card">
+            <p className="sanctuary-tool-kicker">Plan complete</p>
+            <p>You finished {selectedPlan.title}. Keep walking in the Word.</p>
           </div>
         ) : null}
-
-        <div className="mt-4 space-y-3">
+        <div className="sanctuary-tool-stack">
           {selectedPlan.days.map((d) => {
             const isDone = !!planState.completedDays?.[d.day]
             return (
-              <article key={d.day} className="glass-panel rounded-2xl p-4 text-white">
-                <p className="text-xs uppercase tracking-[0.12em] text-[#D4A843]">Day {d.day}</p>
-                <h2 className="mt-1 text-lg font-semibold">{d.title}</h2>
-                <p className="mt-1 text-xs uppercase tracking-[0.12em] text-white/70">{d.scripture}</p>
-                <p className="mt-2 text-sm text-white/90">{d.reflection}</p>
-                <p className="mt-2 text-sm italic text-white/80">🙏 {d.prayer}</p>
-                <button type="button" disabled={isDone} onClick={() => markDayComplete(selectedPlan, d.day)} className="mt-3 rounded-lg px-3 py-1.5 text-sm font-semibold disabled:opacity-70" style={{ background: isDone ? 'rgba(212,168,67,0.25)' : '#D4A843', color: isDone ? '#D4A843' : '#1a1a1a' }}>
-                  {isDone ? '✓ Completed' : 'Mark Day Complete'}
+              <article key={d.day} className="sanctuary-tool-card">
+                <p className="sanctuary-tool-kicker">Day {d.day}</p>
+                <h2>{d.title}</h2>
+                <p className="sanctuary-tool-kicker">{d.scripture}</p>
+                <p>{d.reflection}</p>
+                <p className="sanctuary-tool-lede">{d.prayer}</p>
+                <button type="button" data-primary={isDone ? undefined : 'true'} disabled={isDone} onClick={() => markDayComplete(selectedPlan, d.day)}>
+                  {isDone ? 'Completed' : 'Mark day complete'}
                 </button>
               </article>
             )
@@ -126,41 +124,34 @@ export default function ReadingPlans() {
   }
 
   return (
-    <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '110px', paddingBottom: '110px', maxWidth: '680px', margin: '0 auto' }}>
-      <h1 className="text-2xl font-bold text-white">📅 <span style={{ color: '#D4A843' }}>Reading Plans</span></h1>
-      <p className="mt-1 text-sm text-white/80">Start a journey with God&apos;s Word.</p>
-
+    <div className="content-scroll sanctuary-tool">
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/reading-plans.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">Scripture</p>
+          <h1>Reading Plans</h1>
+          <p className="sanctuary-tool-lede">Start a journey with God&apos;s Word.</p>
+        </div>
+      </header>
       {activePlan ? (
-        <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
-          <p className="text-xs uppercase tracking-[0.12em] text-[#D4A843]">Active Plan</p>
-          <p className="mt-1 font-semibold">{activePlan.title}</p>
-          <div className="mt-2 h-2 overflow-hidden rounded-full bg-white/15">
-            <div className="h-full rounded-full" style={{ width: `${activeProgress.percent}%`, background: '#D4A843' }} />
-          </div>
-          <p className="mt-2 text-xs text-white/70">Day {Math.min(activeProgress.done + 1, activeProgress.total)} of {activeProgress.total}</p>
-          <button type="button" onClick={() => setSelectedPlanId(activePlan.id)} className="mt-3 rounded-lg px-3 py-1.5 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>
-            Continue
-          </button>
+        <section className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">Active plan</p>
+          <p>{activePlan.title}</p>
+          <div className="sanctuary-tool-progress" aria-hidden="true"><span style={{ width: `${activeProgress.percent}%` }} /></div>
+          <p className="sanctuary-tool-note">Day {Math.min(activeProgress.done + 1, activeProgress.total)} of {activeProgress.total}</p>
+          <button type="button" data-primary="true" onClick={() => setSelectedPlanId(activePlan.id)}>Continue</button>
         </section>
       ) : null}
-
-      <section className="mt-4 grid gap-3 sm:grid-cols-2">
+      <section className="sanctuary-tool-grid">
         {loading ? (
-          <>
-            <article className="glass-panel rounded-2xl p-4"><div className="gold-skeleton" /><div className="mt-2 gold-skeleton" style={{ width: '75%' }} /></article>
-            <article className="glass-panel rounded-2xl p-4"><div className="gold-skeleton" /><div className="mt-2 gold-skeleton" style={{ width: '75%' }} /></article>
-          </>
+          <p className="sanctuary-tool-status" role="status">Loading plans…</p>
         ) : readingPlans.map((p) => (
-          <article key={p.id} className="glass-panel rounded-2xl p-4 text-white">
-            <div className="flex items-center justify-between">
-              <p className="text-lg font-semibold">{p.icon} {p.title}</p>
-              <span className="rounded-full border border-[#D4A843]/60 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-[#D4A843]">{p.duration} days</span>
-            </div>
-            <p className="mt-1 text-xs uppercase tracking-[0.12em] text-white/70">{p.topic}</p>
-            <p className="mt-2 text-sm text-white/85">{p.description}</p>
-            <button type="button" onClick={() => startPlan(p.id)} className="mt-3 rounded-lg px-3 py-1.5 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>
-              Start Plan
-            </button>
+          <article key={p.id} className="sanctuary-tool-card">
+            <p className="sanctuary-tool-kicker">{p.topic}</p>
+            <h2>{p.title}</h2>
+            <p>{p.duration} days</p>
+            <p>{p.description}</p>
+            <button type="button" data-primary="true" onClick={() => startPlan(p.id)}>Start plan</button>
           </article>
         ))}
       </section>

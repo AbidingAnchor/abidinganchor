@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
-import { useAiUsage } from '../hooks/useAiUsage'
-import { withAiLimit } from '../utils/withAiLimit'
+import { postCompanion } from '../utils/aiRequest'
+import { isStudyStudioRecord } from '../utils/journal'
 
 function weekKeyForDate(date = new Date()) {
   const d = new Date(date)
@@ -64,7 +64,7 @@ async function fetchJournalRowsLast7Days(uid, sinceIso) {
   try {
     const { data, error } = await supabase
       .from(table)
-      .select('content, verse, verse_reference, created_at')
+      .select('content, verse, verse_reference, entry_type, created_at')
       .eq('user_id', uid)
       .gte('created_at', sinceIso)
       .order('created_at', { ascending: false })
@@ -73,7 +73,7 @@ async function fetchJournalRowsLast7Days(uid, sinceIso) {
       logSupabaseTableError(table, error)
       return []
     }
-    return data || []
+    return (data || []).filter((row) => !isStudyStudioRecord(row))
   } catch (e) {
     logSupabaseTableError(table, e)
     return []
@@ -104,7 +104,6 @@ async function fetchPrayerRowsLast7Days(uid, sinceIso) {
 export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, userId, onDismiss }) {
   const { t } = useTranslation()
   const { profile } = useAuth()
-  const { checkAndIncrement } = useAiUsage()
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [recap, setRecap] = useState('')
@@ -113,31 +112,9 @@ export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, user
   const [limitReachedOpen, setLimitReachedOpen] = useState(false)
   const localDismissKey = useMemo(() => `weekly-recap-dismissed-${weekStorageKey}`, [weekStorageKey])
 
-  const callAiRecap = async (payloadPrompt) => {
-    const API_URL = import.meta.env.VITE_AI_API_URL || '/api/ai-companion'
-    const endpoints = [API_URL, '/.netlify/functions/ai-companion']
-    let lastError = null
-    for (const endpoint of endpoints) {
-      try {
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ messages: [{ role: 'user', content: payloadPrompt }] }),
-        })
-        if (!res.ok) {
-          const body = await res.text()
-          lastError = new Error(`${endpoint} ${res.status}: ${body}`)
-          continue
-        }
-        const data = await res.json()
-        const text = (data?.reply || '').trim()
-        if (text) return text
-      } catch (e) {
-        lastError = e
-      }
-    }
-    throw lastError || new Error('Unable to generate recap.')
-  }
+  const callAiRecap = (payloadPrompt) => postCompanion({
+    messages: [{ role: 'user', content: payloadPrompt }],
+  })
 
   useEffect(() => {
     setDismissed(localStorage.getItem(localDismissKey) === 'true')
@@ -205,33 +182,18 @@ export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, user
         return
       }
 
-      const aiCallFn = async () => {
-        return await callAiRecap(payloadPrompt)
-      }
-
-      const result = await withAiLimit(
-        checkAndIncrement,
-        aiCallFn,
-        {
-          isSupporter: profile?.is_supporter || false,
-          onLimitReached: () => {
-            setLimitReachedOpen(true)
-          }
-        }
-      )
-
-      if (result === null) {
-        setRecap('You have reached your daily AI limit. Upgrade to Supporter for unlimited access.')
+      const data = await callAiRecap(payloadPrompt)
+      setRecap(data?.reply || 'Keep seeking the Lord in Scripture and prayer this week.')
+    } catch (e) {
+      if (e?.status === 429) {
+        setLimitReachedOpen(true)
+        setRecap('')
         setError('')
         return
       }
-
-      const aiText = await result
-      setRecap(aiText || 'God is at work in your week. Keep seeking Him in Word and prayer.')
-    } catch (e) {
       setRecap('Your weekly recap will be available on the live app 🙏')
       setError('')
-      if (import.meta.env.DEV) console.error('weekly recap error', e)
+      if (import.meta.env.DEV) console.error('weekly recap error', e?.status || 'failed')
     } finally {
       setLoading(false)
     }
@@ -398,7 +360,7 @@ export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, user
               Daily Limit Reached
             </h2>
             <p style={{ color: 'white', fontSize: '15px', lineHeight: 1.5, marginBottom: '16px' }}>
-              You've reached your daily limit of 5 AI interactions. Upgrade to Supporter for unlimited access to weekly recaps.
+              Today&apos;s free study help is used up. Membership choices are in Settings.
             </p>
             <div style={{ display: 'flex', gap: '12px' }}>
               <button
@@ -422,7 +384,7 @@ export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, user
                 type="button"
                 onClick={() => {
                   setLimitReachedOpen(false)
-                  window.location.href = '/support'
+                  window.location.href = '/settings/membership'
                 }}
                 style={{
                   flex: 1,
@@ -436,7 +398,7 @@ export default function WeeklyRecap({ weekStorageKey, autoGenerate = false, user
                   cursor: 'pointer',
                 }}
               >
-                Upgrade to Supporter
+                Membership settings
               </button>
             </div>
           </div>

@@ -1,38 +1,39 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { userStorageKey } from '../utils/userStorage'
+import '../styles/sanctuary-tools.css'
 
 const popularVerses = [
-  { ref: 'John 3:16', text: 'For God so loved the world that he gave his one and only Son...' },
-  { ref: 'Philippians 4:13', text: 'I can do all this through him who gives me strength.' },
-  { ref: 'Romans 8:28', text: 'And we know that in all things God works for the good of those who love him.' },
-  { ref: 'Psalm 23:1', text: 'The LORD is my shepherd, I lack nothing.' },
-  { ref: 'Proverbs 3:5-6', text: 'Trust in the LORD with all your heart and lean not on your own understanding...' },
-  { ref: 'Isaiah 41:10', text: 'Do not fear, for I am with you; do not be dismayed, for I am your God.' },
-  { ref: 'Jeremiah 29:11', text: 'For I know the plans I have for you, declares the LORD...' },
-  { ref: 'Psalm 46:1', text: 'God is our refuge and strength, an ever-present help in trouble.' },
-  { ref: 'Matthew 11:28', text: 'Come to me, all you who are weary and burdened, and I will give you rest.' },
-  { ref: '2 Timothy 1:7', text: 'For the Spirit God gave us does not make us timid, but gives us power, love and self-discipline.' },
-  { ref: 'Hebrews 11:1', text: 'Now faith is confidence in what we hope for and assurance about what we do not see.' },
-  { ref: 'Psalm 121:1-2', text: 'I lift up my eyes to the mountains—where does my help come from?' },
-  { ref: 'Romans 12:2', text: 'Be transformed by the renewing of your mind.' },
-  { ref: 'Galatians 5:22-23', text: 'The fruit of the Spirit is love, joy, peace, forbearance, kindness, goodness, faithfulness...' },
-  { ref: 'Ephesians 2:8-9', text: 'For it is by grace you have been saved, through faith...' },
-  { ref: 'John 14:27', text: 'Peace I leave with you; my peace I give you.' },
-  { ref: 'Psalm 34:8', text: 'Taste and see that the LORD is good.' },
-  { ref: 'Psalm 119:105', text: 'Your word is a lamp for my feet, a light on my path.' },
-  { ref: 'Joshua 1:9', text: 'Be strong and courageous. Do not be afraid; do not be discouraged.' },
-  { ref: 'Isaiah 40:31', text: 'Those who hope in the LORD will renew their strength.' },
-  { ref: '1 Corinthians 13:13', text: 'And now these three remain: faith, hope and love.' },
-  { ref: 'Romans 15:13', text: 'May the God of hope fill you with all joy and peace as you trust in him.' },
-  { ref: 'Matthew 6:33', text: 'Seek first his kingdom and his righteousness.' },
-  { ref: 'James 1:5', text: 'If any of you lacks wisdom, you should ask God.' },
-  { ref: 'Psalm 37:4', text: 'Take delight in the LORD, and he will give you the desires of your heart.' },
-  { ref: 'Micah 6:8', text: 'Act justly and to love mercy and to walk humbly with your God.' },
-  { ref: 'Lamentations 3:22-23', text: 'His compassions never fail. They are new every morning.' },
-  { ref: 'Deuteronomy 31:6', text: 'Be strong and courageous. Do not be afraid or terrified.' },
-  { ref: 'John 8:12', text: 'I am the light of the world. Whoever follows me will never walk in darkness.' },
-  { ref: '1 Peter 5:7', text: 'Cast all your anxiety on him because he cares for you.' },
+  { ref: 'John 3:16', text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
+  { ref: 'Philippians 4:13', text: 'I can do all things through Christ which strengtheneth me.' },
+  { ref: 'Romans 8:28', text: 'And we know that all things work together for good to them that love God, to them who are the called according to his purpose.' },
+  { ref: 'Psalm 23:1', text: 'The LORD is my shepherd; I shall not want.' },
+  { ref: 'Proverbs 3:5-6', text: 'Trust in the LORD with all thine heart; and lean not unto thine own understanding. In all thy ways acknowledge him, and he shall direct thy paths.' },
+  { ref: 'Isaiah 41:10', text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.' },
+  { ref: 'Jeremiah 29:11', text: 'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.' },
+  { ref: 'Psalm 46:1', text: 'God is our refuge and strength, a very present help in trouble.' },
+  { ref: 'Matthew 11:28', text: 'Come unto me, all ye that labour and are heavy laden, and I will give you rest.' },
+  { ref: '2 Timothy 1:7', text: 'For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.' },
+  { ref: 'Hebrews 11:1', text: 'Now faith is the substance of things hoped for, the evidence of things not seen.' },
+  { ref: 'Psalm 121:1-2', text: 'I will lift up mine eyes unto the hills, from whence cometh my help. My help cometh from the LORD, which made heaven and earth.' },
+  { ref: 'Romans 12:2', text: 'And be not conformed to this world: but be ye transformed by the renewing of your mind, that ye may prove what is that good, and acceptable, and perfect, will of God.' },
+  { ref: 'Galatians 5:22-23', text: 'But the fruit of the Spirit is love, joy, peace, longsuffering, gentleness, goodness, faith, Meekness, temperance: against such there is no law.' },
+  { ref: 'Ephesians 2:8-9', text: 'For by grace are ye saved through faith; and that not of yourselves: it is the gift of God: Not of works, lest any man should boast.' },
+  { ref: 'John 14:27', text: 'Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.' },
+  { ref: 'Psalm 34:8', text: 'O taste and see that the LORD is good: blessed is the man that trusteth in him.' },
+  { ref: 'Psalm 119:105', text: 'Thy word is a lamp unto my feet, and a light unto my path.' },
+  { ref: 'Joshua 1:9', text: 'Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.' },
+  { ref: 'Isaiah 40:31', text: 'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.' },
+  { ref: '1 Corinthians 13:13', text: 'And now abideth faith, hope, charity, these three; but the greatest of these is charity.' },
+  { ref: 'Romans 15:13', text: 'Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.' },
+  { ref: 'Matthew 6:33', text: 'But seek ye first the kingdom of God, and his righteousness; and all these things shall be added unto you.' },
+  { ref: 'James 1:5', text: 'If any of you lack wisdom, let him ask of God, that giveth to all men liberally, and upbraideth not; and it shall be given him.' },
+  { ref: 'Psalm 37:4', text: 'Delight thyself also in the LORD; and he shall give thee the desires of thine heart.' },
+  { ref: 'Micah 6:8', text: 'He hath shewed thee, O man, what is good; and what doth the LORD require of thee, but to do justly, and to love mercy, and to walk humbly with thy God?' },
+  { ref: 'Lamentations 3:22-23', text: 'It is of the LORD’s mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.' },
+  { ref: 'Deuteronomy 31:6', text: 'Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee.' },
+  { ref: 'John 8:12', text: 'Then spake Jesus again unto them, saying, I am the light of the world: he that followeth me shall not walk in darkness, but shall have the light of life.' },
+  { ref: '1 Peter 5:7', text: 'Casting all your care upon him; for he careth for you.' },
 ]
 
 const themes = {
@@ -150,16 +151,20 @@ export default function ScriptureArt() {
   }
 
   return (
-    <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '110px', paddingBottom: '110px', maxWidth: '680px', margin: '0 auto' }}>
-      <h1 className="text-2xl font-bold text-white"><span style={{ color: '#D4A843' }}>🎨</span> Scripture Art</h1>
+    <div className="content-scroll sanctuary-tool">
+      <header>
+        <p className="sanctuary-tool-kicker">Create</p>
+        <h1>Scripture Art</h1>
+        <p className="sanctuary-tool-lede">Set a verse in a frame you can keep or share.</p>
+      </header>
 
-      <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
-        <textarea value={verse} onChange={(e) => setVerse(e.target.value)} rows={4} className="w-full glass-input-field rounded-xl p-3 text-sm text-white" />
-        <input value={reference} onChange={(e) => setReference(e.target.value)} className="mt-2 w-full glass-input-field rounded-xl p-3 text-sm text-white" placeholder="John 3:16" />
+      <section className="mt-4 sanctuary-tool-card rounded-2xl p-4 text-white">
+        <textarea value={verse} onChange={(e) => setVerse(e.target.value)} rows={4} className="w-full sanctuary-tool-input rounded-xl p-3 text-sm text-white" />
+        <input value={reference} onChange={(e) => setReference(e.target.value)} className="mt-2 w-full sanctuary-tool-input rounded-xl p-3 text-sm text-white" placeholder="John 3:16" />
         <button type="button" onClick={() => setShowPicker(true)} className="mt-2 rounded-lg border border-[#D4A843] px-3 py-2 text-sm text-[#D4A843]">Pick a verse</button>
       </section>
 
-      <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
+      <section className="mt-4 sanctuary-tool-card rounded-2xl p-4 text-white">
         <p className="text-xs uppercase tracking-[0.12em] text-white/75">Background Theme</p>
         <div className="mt-2 flex flex-wrap gap-2">
           {Object.keys(themes).map((k) => (
@@ -190,7 +195,7 @@ export default function ScriptureArt() {
         </label>
       </section>
 
-      <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
+      <section className="mt-4 sanctuary-tool-card rounded-2xl p-4 text-white">
         <canvas ref={canvasRef} width={1080} height={1080} style={{ width: '100%', borderRadius: '12px' }} />
         <div className="mt-3 flex gap-2">
           <button type="button" onClick={download} className="rounded-xl px-3 py-2 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>Download Image</button>
@@ -199,7 +204,7 @@ export default function ScriptureArt() {
         </div>
       </section>
 
-      <section className="mt-4 glass-panel rounded-2xl p-4 text-white">
+      <section className="mt-4 sanctuary-tool-card rounded-2xl p-4 text-white">
         <p className="text-sm font-semibold text-[#D4A843]">Saved Gallery</p>
         <div className="mt-3 grid grid-cols-3 gap-2">
           {gallery.map((item) => (
@@ -209,8 +214,8 @@ export default function ScriptureArt() {
       </section>
 
       {showPicker ? (
-        <div className="glass-scrim fixed inset-0 z-50 p-4">
-          <div className="glass-panel mx-auto mt-20 max-h-[70vh] max-w-[680px] overflow-auto rounded-2xl p-4 text-white">
+        <div className="sanctuary-tool-scrim sanctuary-video-dialog" role="dialog" aria-modal="true" aria-label="Pick a verse">
+          <div className="sanctuary-tool-card mx-auto mt-20 max-h-[70vh] max-w-[680px] overflow-auto rounded-2xl p-4 text-white">
             <div className="mb-2 flex items-center justify-between">
               <p className="font-semibold text-[#D4A843]">Pick a Verse</p>
               <button type="button" onClick={() => setShowPicker(false)}>✕</button>
@@ -225,7 +230,7 @@ export default function ScriptureArt() {
                     setReference(v.ref)
                     setShowPicker(false)
                   }}
-                  className="glass-panel w-full rounded-xl p-3 text-left"
+                  className="sanctuary-tool-card w-full rounded-xl p-3 text-left"
                 >
                   <p className="text-xs text-[#D4A843]">{v.ref}</p>
                   <p className="text-sm text-white/90">{v.text}</p>

@@ -15,47 +15,47 @@
 
 /* All text that is white in day mode must become dark */
 [data-theme="day"] .text-white,
-[data-theme="day"] [class*="text-white"],
-[data-theme="day"] [class*="text-slate"],
-[data-theme="day"] [class*="text-gray"] {
+[data-theme="day"] [class*="text-white"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="text-slate"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="text-gray"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Nav bar */
-[data-theme="day"] nav,
-[data-theme="day"] [class*="nav"],
-[data-theme="day"] [class*="Nav"],
-[data-theme="day"] [class*="bottom-bar"],
-[data-theme="day"] [class*="tab-bar"] {
+[data-theme="day"] nav:not(:where(.sanctuary-nav)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="nav"]:not(:where(.sanctuary-nav-shell, .sanctuary-nav-shell *)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Nav"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="bottom-bar"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="tab-bar"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: var(--nav-bg) !important;
   border-top-color: var(--nav-border) !important;
 }
 
 /* Nav icons and labels */
-[data-theme="day"] nav *,
-[data-theme="day"] [class*="Nav"] * {
+[data-theme="day"] nav:not(:where(.sanctuary-nav)) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Nav"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: var(--nav-icon) !important;
   stroke: var(--nav-icon) !important;
   fill: currentColor !important;
 }
 
 /* Active nav item */
-[data-theme="day"] nav [class*="active"] *,
-[data-theme="day"] [class*="Nav"] [class*="active"] * {
+[data-theme="day"] nav [class*="active"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Nav"] [class*="active"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: var(--nav-icon-active) !important;
 }
 
 /* Headings */
-[data-theme="day"] h1,
-[data-theme="day"] h2,
-[data-theme="day"] h3,
-[data-theme="day"] h4 {
+[data-theme="day"] h1:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] h2:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] h3:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] h4:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Paragraph and span text */
-[data-theme="day"] p,
-[data-theme="day"] span:not([class*="emoji"]) {
+[data-theme="day"] p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] span:not([class*="emoji"], :where(.sanctuary-greeting span)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #4A4A4A !important;
 }
 
@@ -108,121 +108,121 @@
 }
 
 /* Labels and small text */
-[data-theme="day"] label,
-[data-theme="day"] small,
-[data-theme="day"] [class*="label"],
-[data-theme="day"] [class*="muted"] {
+[data-theme="day"] label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] small:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="label"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="muted"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #6B6B6B !important;
 }
 
 /* Section titles / gold accents stay gold but darker */
-[data-theme="day"] [class*="section-title"],
-[data-theme="day"] [class*="gold"],
+[data-theme="day"] [class*="section-title"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="gold"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] [style*="#D4A843"]:not(.reader-chapter-nav-day):not(.reader-font-btn-day),
 [data-theme="day"] [style*="D4A843"]:not(.reader-chapter-nav-day):not(.reader-font-btn-day) {
   color: #D4A843 !important;
 }
 
 /* Input fields */
-[data-theme="day"] input,
-[data-theme="day"] textarea,
-[data-theme="day"] select {
+[data-theme="day"] input:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] textarea:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] select:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(255, 250, 238, 0.95) !important;
   color: #1A1A1A !important;
   border-color: rgba(212, 168, 67, 0.30) !important;
 }
 
-[data-theme="day"] input::placeholder,
-[data-theme="day"] textarea::placeholder {
+[data-theme="day"] input:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *))::placeholder,
+[data-theme="day"] textarea:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *))::placeholder {
   color: rgba(26, 42, 78, 0.55) !important;
 }
 
 /* Buttons — primary stays gold, secondary gets light bg */
-[data-theme="day"] button[class*="primary"],
-[data-theme="day"] [class*="btn-primary"] {
+[data-theme="day"] button[class*="primary"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="btn-primary"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #D4A843 !important;
   border: 1px solid #D4A843 !important;
   color: #0a1a3e !important;
 }
 
-[data-theme="day"] button[class*="primary"][aria-pressed="true"],
-[data-theme="day"] [class*="btn-primary"][aria-pressed="true"],
-[data-theme="day"] button[class*="primary"][aria-current="page"],
-[data-theme="day"] [class*="btn-primary"][aria-current="page"] {
+[data-theme="day"] button[class*="primary"][aria-pressed="true"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="btn-primary"][aria-pressed="true"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] button[class*="primary"][aria-current="page"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="btn-primary"][aria-current="page"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #D4A843 !important;
   color: #ffffff !important;
 }
 
-[data-theme="day"] button[class*="secondary"],
-[data-theme="day"] [class*="btn-secondary"] {
+[data-theme="day"] button[class*="secondary"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="btn-secondary"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: transparent !important;
   border: 1px solid #0a1a3e !important;
   color: #0a1a3e !important;
 }
 
 /* Read screen Bible text specifically */
-[data-theme="day"] [class*="verse"],
-[data-theme="day"] [class*="scripture"] {
+[data-theme="day"] [class*="verse"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="scripture"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1a2a4e !important;
 }
 
 /* More drawer text */
-[data-theme="day"] [class*="drawer"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="Drawer"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="more"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="More"] :where(p, span, h1, h2, h3, h4, label, small) {
+[data-theme="day"] [class*="drawer"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Drawer"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="more"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="More"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Journey screen text */
-[data-theme="day"] [class*="journey"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="Journey"] :where(p, span, h1, h2, h3, h4, label, small) {
+[data-theme="day"] [class*="journey"]:not(.sanctuary-journey) :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Journey"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Share Your Faith / Create screen text */
-[data-theme="day"] [class*="create"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="Create"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="faith"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="Faith"] :where(p, span, h1, h2, h3, h4, label, small) {
+[data-theme="day"] [class*="create"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Create"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="faith"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Faith"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Settings screen text */
-[data-theme="day"] [class*="settings"] :where(p, span, h1, h2, h3, h4, label, small),
-[data-theme="day"] [class*="Settings"] :where(p, span, h1, h2, h3, h4, label, small) {
+[data-theme="day"] [class*="settings"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Settings"] :where(p, span, h1, h2, h3, h4, label, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 
 /* Footer links */
-[data-theme="day"] footer :where(a, span, p, small),
-[data-theme="day"] [class*="footer"] :where(a, span, p, small) {
+[data-theme="day"] footer :where(a, span, p, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="footer"] :where(a, span, p, small):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #6B6B6B !important;
 }
 
 /* ── PRESERVE: things that should NOT change in day mode ── */
 
 /* Keep colored buttons their own color */
-[data-theme="day"] button[style*="background"] {
+[data-theme="day"] button[style*="background"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: inherit;
 }
 
 /* Keep emoji from being recolored */
-[data-theme="day"] [class*="emoji"] {
+[data-theme="day"] [class*="emoji"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: unset !important;
 }
 
 /* Keep Sign Out button red */
-[data-theme="day"] [class*="signout"],
-[data-theme="day"] [class*="sign-out"],
-[data-theme="day"] [class*="logout"] {
+[data-theme="day"] [class*="signout"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="sign-out"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="logout"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #ef4444 !important;
   color: white !important;
 }
 
 /* Keep gold Share a Prayer button */
-[data-theme="day"] [class*="prayer-btn"],
-[data-theme="day"] [class*="share-prayer"] {
+[data-theme="day"] [class*="prayer-btn"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="share-prayer"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #8B6200 !important;
   color: white !important;
 }
@@ -232,7 +232,7 @@
 /* All cards, modals, bottom sheets, and drawers - warm cream/parchment */
 [data-theme="day"] .daily-encounter-card-premium,
 [data-theme="day"] .daily-streak-card,
-[data-theme="day"] .home-gold-glass:not(.daily-encounter-card-premium),
+[data-theme="day"] .home-gold-glass:not(.daily-encounter-card-premium):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] .weekly-recap,
 [data-theme="day"] .journal-entry-card,
 [data-theme="day"] [style*="rgba(255, 255, 255, 0.06)"],
@@ -240,15 +240,15 @@
 [data-theme="day"] [style*="rgba(15, 22, 55, 0.92)"],
 [data-theme="day"] .verse-card,
 [data-theme="day"] .bg-parchment,
-[data-theme="day"] [class*="modal"],
-[data-theme="day"] [class*="Modal"],
-[data-theme="day"] [class*="sheet"],
-[data-theme="day"] [class*="Sheet"],
-[data-theme="day"] [class*="bottom-sheet"],
-[data-theme="day"] [class*="drawer"],
-[data-theme="day"] [class*="Drawer"],
-[data-theme="day"] dialog,
-[data-theme="day"] [role="dialog"],
+[data-theme="day"] [class*="modal"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Modal"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="sheet"]:not(:where(.sanctuary-reader-sheet, .sanctuary-reader-sheet *, .sanctuary-prayer-sheet, .sanctuary-prayer-sheet *, .sanctuary-journal-sheet, .sanctuary-journal-sheet *)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Sheet"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="bottom-sheet"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="drawer"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Drawer"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] dialog:not(:where(.sanctuary-reader-sheet)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [role="dialog"]:not(:where(.sanctuary-prayer-sheet, .sanctuary-prayer-player, .sanctuary-prayer-player-layer, .sanctuary-journal-sheet, .sanctuary-journal-editor, .sanctuary-fellowship-dialog, .sanctuary-journey-dialog, .sanctuary-sermon-player)):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] [style*="rgba(1,4,9,0.96)"],
 [data-theme="day"] [style*="rgba(0,0,0,0.96)"],
 [data-theme="day"] [style*="rgba(1, 4, 9, 0.97)"] {
@@ -261,8 +261,8 @@
 }
 
 /* More menu specifically - higher opacity */
-[data-theme="day"] [class*="drawer"],
-[data-theme="day"] [class*="Drawer"] {
+[data-theme="day"] [class*="drawer"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Drawer"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #F0E8D4 !important;
 }
 
@@ -274,7 +274,7 @@
 
 /* Testimony Wall cards */
 [data-theme="day"] .testimonies section article,
-[data-theme="day"] [class*="testimony"] article {
+[data-theme="day"] [class*="testimony"] article:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: #F0E8D4 !important;
 }
 
@@ -372,20 +372,20 @@
 /* All text in cards, modals, sheets, and drawers - navy color */
 [data-theme="day"] .daily-encounter-card-premium *,
 [data-theme="day"] .daily-streak-card *,
-[data-theme="day"] .home-gold-glass:not(.daily-encounter-card-premium) *,
+[data-theme="day"] .home-gold-glass:not(.daily-encounter-card-premium) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] .weekly-recap *,
 [data-theme="day"] .journal-entry-card *,
 [data-theme="day"] .prayer-card *,
 [data-theme="day"] .verse-card *,
 [data-theme="day"] .bg-parchment *,
-[data-theme="day"] [class*="modal"] *,
-[data-theme="day"] [class*="Modal"] *,
-[data-theme="day"] [class*="sheet"] *,
-[data-theme="day"] [class*="Sheet"] *,
-[data-theme="day"] [class*="bottom-sheet"] *,
+[data-theme="day"] [class*="modal"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Modal"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="sheet"]:not(:where(.sanctuary-reader-sheet, .sanctuary-reader-sheet *)) *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="Sheet"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="bottom-sheet"] *:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 [data-theme="day"] [class*="Drawer"] *:not(.bible-chapter-nav):not(.bible-font-btn):not(.reader-chapter-nav-day):not(.reader-font-btn-day),
-[data-theme="day"] dialog *:not(.bible-chapter-nav):not(.bible-font-btn):not(.reader-chapter-nav-day):not(.reader-font-btn-day),
-[data-theme="day"] [role="dialog"] *:not(.bible-chapter-nav):not(.bible-font-btn):not(.reader-chapter-nav-day):not(.reader-font-btn-day) {
+[data-theme="day"] dialog:not(:where(.sanctuary-reader-sheet)) *:not(.bible-chapter-nav):not(.bible-font-btn):not(.reader-chapter-nav-day):not(.reader-font-btn-day),
+[data-theme="day"] [role="dialog"]:not(:where(.sanctuary-drawer, .sanctuary-journey-dialog, .sanctuary-fellowship-dialog, .sanctuary-sermon-player, .sanctuary-companion-history, .sanctuary-companion-limit, .sanctuary-overview-dialog, .sanctuary-testimony-menu, .sanctuary-testimony-dialog, .sanctuary-video-dialog, .sanctuary-tool-scrim)) *:not(.bible-chapter-nav):not(.bible-font-btn):not(.reader-chapter-nav-day):not(.reader-font-btn-day) {
   color: #0a1a3e !important;
 }
 
@@ -401,25 +401,25 @@
 
 /* Fellowship header - match sky background instead of solid navy */
 [data-theme="day"] .fellowship-header,
-[data-theme="day"] [class*="fellowship"] header {
+[data-theme="day"] [class*="fellowship"] header:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: transparent !important;
 }
 
 /* Fellowship header specific - cream background for day theme */
-[data-theme="day"] [class*="fellowship"] .bg-white,
-[data-theme="day"] [class*="fellowship"] .bg-gray-800 {
+[data-theme="day"] [class*="fellowship"] .bg-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="fellowship"] .bg-gray-800:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(237, 224, 196, 0.95) !important;
 }
 
-[data-theme="day"] [class*="fellowship"] .text-gray-800,
-[data-theme="day"] [class*="fellowship"] .text-gray-600,
-[data-theme="day"] [class*="fellowship"] .text-gray-700 {
+[data-theme="day"] [class*="fellowship"] .text-gray-800:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="fellowship"] .text-gray-600:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+[data-theme="day"] [class*="fellowship"] .text-gray-700:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #0a1a3e !important;
 }
 
 /* ── Night homepage tiles: chrome is centralized in index.css (html[data-theme="night"] .home-gold-glass, .home-tools-grid > a) */
 
-body.theme-night .home-page .home-gold-glass .daily-encounter-action-btn {
+body.theme-night .home-page .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(10px) !important;
@@ -427,57 +427,57 @@ body.theme-night .home-page .home-gold-glass .daily-encounter-action-btn {
   color: #d4a843 !important;
 }
 
-body.theme-night .home-page .home-gold-glass .daily-encounter-action-btn:hover {
+body.theme-night .home-page .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(212, 168, 67, 0.12) !important;
   border-color: rgba(212, 168, 67, 0.5) !important;
 }
 
 /* Day sky — parchment card copy (beats global [data-theme="day"] navy rules) */
-body.theme-day .app-card p,
-body.theme-morning .app-card p,
-body.theme-afternoon .app-card p,
-body.theme-day .glass-panel p,
-body.theme-morning .glass-panel p,
-body.theme-afternoon .glass-panel p,
-body.theme-day .glass-card p,
-body.theme-morning .glass-card p,
-body.theme-afternoon .glass-card p,
-body.theme-day .home-gold-glass p,
-body.theme-morning .home-gold-glass p,
-body.theme-afternoon .home-gold-glass p,
-body.theme-day .glass:not(.glass-nav-bar) p,
-body.theme-morning .glass:not(.glass-nav-bar) p,
-body.theme-afternoon .glass:not(.glass-nav-bar) p {
+body.theme-day .app-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .app-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .app-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-card p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass:not(.glass-nav-bar) p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass:not(.glass-nav-bar) p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass:not(.glass-nav-bar) p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #2a1f0e !important;
 }
 
-body.theme-day .home-gold-glass p[style*="#D4A843"],
-body.theme-morning .home-gold-glass p[style*="#D4A843"],
-body.theme-afternoon .home-gold-glass p[style*="#D4A843"],
+body.theme-day .home-gold-glass p[style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass p[style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass p[style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-day .home-gold-glass p[style*="212, 168, 67"],
 body.theme-morning .home-gold-glass p[style*="212, 168, 67"],
 body.theme-afternoon .home-gold-glass p[style*="212, 168, 67"] {
   color: #d4a843 !important;
 }
 
-body.theme-day .app-card span:not([class*="emoji"]),
-body.theme-morning .app-card span:not([class*="emoji"]),
-body.theme-afternoon .app-card span:not([class*="emoji"]),
-body.theme-day .glass-panel span:not([class*="emoji"]),
-body.theme-morning .glass-panel span:not([class*="emoji"]),
-body.theme-afternoon .glass-panel span:not([class*="emoji"]),
-body.theme-day .home-gold-glass span:not([class*="emoji"]),
-body.theme-morning .home-gold-glass span:not([class*="emoji"]),
-body.theme-afternoon .home-gold-glass span:not([class*="emoji"]),
-body.theme-day .glass:not(.glass-nav-bar) span:not([class*="emoji"]),
-body.theme-morning .glass:not(.glass-nav-bar) span:not([class*="emoji"]),
-body.theme-afternoon .glass:not(.glass-nav-bar) span:not([class*="emoji"]) {
+body.theme-day .app-card span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .app-card span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .app-card span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .home-gold-glass span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass:not(.glass-nav-bar) span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass:not(.glass-nav-bar) span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass:not(.glass-nav-bar) span:not([class*="emoji"]):not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: rgba(42, 31, 14, 0.85) !important;
 }
 
-body.theme-day .home-gold-glass .daily-encounter-action-btn,
-body.theme-morning .home-gold-glass .daily-encounter-action-btn,
-body.theme-afternoon .home-gold-glass .daily-encounter-action-btn {
+body.theme-day .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   background: rgba(255, 255, 255, 0.04) !important;
   border: 1px solid rgba(255, 255, 255, 0.1) !important;
   backdrop-filter: blur(10px) !important;
@@ -485,83 +485,83 @@ body.theme-afternoon .home-gold-glass .daily-encounter-action-btn {
   color: #d4a843 !important;
 }
 
-body.theme-day .home-gold-glass .daily-encounter-action-btn:hover,
-body.theme-morning .home-gold-glass .daily-encounter-action-btn:hover,
-body.theme-afternoon .home-gold-glass .daily-encounter-action-btn:hover {
+body.theme-day .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-morning .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover,
+body.theme-afternoon .home-gold-glass .daily-encounter-action-btn:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)):hover {
   background: rgba(212, 168, 67, 0.12) !important;
   border-color: rgba(212, 168, 67, 0.5) !important;
 }
 
 /* Premium daily encounter: light copy on navy glass (day themes force dark text on .home-gold-glass) */
-body.theme-day .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse,
-body.theme-morning .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse,
-body.theme-afternoon .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse {
+body.theme-day .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass.daily-encounter-card-premium .daily-encounter-verse:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: rgba(255, 255, 255, 0.96) !important;
 }
 
-body.theme-day .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection,
-body.theme-morning .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection,
-body.theme-afternoon .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection {
+body.theme-day .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass.daily-encounter-card-premium .daily-encounter-reflection:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: rgba(255, 255, 255, 0.88) !important;
 }
 
-body.theme-day .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label,
-body.theme-morning .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label,
-body.theme-afternoon .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label {
+body.theme-day .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .home-gold-glass.daily-encounter-card-premium span.daily-encounter-action-label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #d4a843 !important;
 }
 
-body.theme-day .app-card.text-white,
-body.theme-morning .app-card.text-white,
-body.theme-afternoon .app-card.text-white,
-body.theme-day .glass-panel.text-white,
-body.theme-morning .glass-panel.text-white,
-body.theme-afternoon .glass-panel.text-white,
-body.theme-day .glass-card.text-white,
-body.theme-morning .glass-card.text-white,
-body.theme-afternoon .glass-card.text-white,
+body.theme-day .app-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .app-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .app-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-card.text-white:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
 body.theme-day .glass.text-white,
 body.theme-morning .glass.text-white,
 body.theme-afternoon .glass.text-white {
   color: #2a1f0e !important;
 }
 
-body.theme-day .glass-panel h1,
-body.theme-morning .glass-panel h1,
-body.theme-afternoon .glass-panel h1,
-body.theme-day .glass-panel h2,
-body.theme-morning .glass-panel h2,
-body.theme-afternoon .glass-panel h2,
-body.theme-day .glass-panel h3,
-body.theme-morning .glass-panel h3,
-body.theme-afternoon .glass-panel h3,
-body.theme-day .glass-panel h4,
-body.theme-morning .glass-panel h4,
-body.theme-afternoon .glass-panel h4 {
+body.theme-day .glass-panel h1:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel h1:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel h1:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel h2:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel h2:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel h2:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel h3:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel h3:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel h3:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel h4:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel h4:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel h4:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #2a1f0e !important;
 }
 
-body.theme-day .glass-panel [class*="section-title"],
-body.theme-morning .glass-panel [class*="section-title"],
-body.theme-afternoon .glass-panel [class*="section-title"],
-body.theme-day .glass-panel [class*="gold"],
-body.theme-morning .glass-panel [class*="gold"],
-body.theme-afternoon .glass-panel [class*="gold"],
-body.theme-day .glass-panel [style*="#D4A843"],
-body.theme-morning .glass-panel [style*="#D4A843"],
-body.theme-afternoon .glass-panel [style*="#D4A843"],
-body.theme-day .glass-panel [style*="D4A843"],
-body.theme-morning .glass-panel [style*="D4A843"],
-body.theme-afternoon .glass-panel [style*="D4A843"] {
+body.theme-day .glass-panel [class*="section-title"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel [class*="section-title"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel [class*="section-title"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel [class*="gold"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel [class*="gold"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel [class*="gold"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel [style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel [style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel [style*="#D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel [style*="D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel [style*="D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel [style*="D4A843"]:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #d4a843 !important;
 }
 
-body.theme-day .glass-panel label,
-body.theme-morning .glass-panel label,
-body.theme-afternoon .glass-panel label,
-body.theme-day .glass-panel small,
-body.theme-morning .glass-panel small,
-body.theme-afternoon .glass-panel small {
+body.theme-day .glass-panel label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel label:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-day .glass-panel small:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-morning .glass-panel small:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)),
+body.theme-afternoon .glass-panel small:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: rgba(42, 31, 14, 0.65) !important;
 }
 
@@ -569,7 +569,7 @@ body.theme-afternoon .glass-panel small {
   color: #1A1A1A !important;
 }
 
-[data-theme="day"] .home-gold-glass p {
+[data-theme="day"] .home-gold-glass p:not([class*="sanctuary-"]):not(:where([class*="sanctuary-"] *)) {
   color: #1A1A1A !important;
 }
 

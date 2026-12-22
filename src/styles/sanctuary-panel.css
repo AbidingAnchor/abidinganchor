@@ -1,0 +1,75 @@
+/* Shared Sanctuary panels. Equivalent cards keep one border, radius, and pad. */
+
+.sanctuary-panel,
+.sanctuary-nav-card {
+  border: 1px solid var(--sx-line);
+  border-radius: 16px;
+  background: linear-gradient(145deg, var(--sx-surface), var(--sx-surface-2) 72%);
+  color: var(--sx-ivory);
+  box-shadow: none;
+}
+
+.sanctuary-panel {
+  padding: 16px 18px;
+  height: auto;
+}
+
+.sanctuary-nav-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 72px;
+  height: auto;
+  padding: 16px 18px;
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-nav-card-mark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--sx-gold) 18%, var(--sx-surface));
+  color: var(--sx-gold);
+}
+
+.sanctuary-nav-card-mark svg,
+.sanctuary-nav-card-chevron {
+  display: block;
+}
+
+.sanctuary-nav-card-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.sanctuary-nav-card-copy strong {
+  color: var(--sx-ivory);
+  font: 400 1.05rem/1.3 var(--sx-serif);
+}
+
+.sanctuary-nav-card-copy small {
+  color: var(--sx-muted);
+  font: 400 0.86rem/1.45 var(--sx-sans);
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-nav-card-chevron {
+  flex: none;
+  margin-inline-start: auto;
+  color: var(--sx-gold);
+}
+
+.sanctuary-nav-card:focus-visible {
+  outline: 2px solid var(--sx-gold);
+  outline-offset: 2px;
+}

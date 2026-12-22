@@ -1,6 +1,15 @@
 import { getActiveStorageUserId, userStorageKey } from '../utils/userStorage'
 
+import { apiUrl, ensureApiBase } from '../utils/apiUrl'
+import { apiFetch } from '../utils/apiFetch'
+import { readApiJson } from '../utils/apiJson'
+
 const API_BASE = '/api/bible?path=';
+
+async function bibleApiUrl(path) {
+  await ensureApiBase()
+  return apiUrl(`${API_BASE}${path}`)
+}
 
 export const DEFAULT_BIBLE_ID = 'de4e12af7f28f599-02'; // KJV
 
@@ -22,22 +31,22 @@ export const POPULAR_BIBLES = [
 ];
 
 export async function getBooks(bibleId) {
-  const res = await fetch(`${API_BASE}bibles/${bibleId}/books`);
-  const data = await res.json();
+  const res = await apiFetch(await bibleApiUrl(`bibles/${bibleId}/books`));
+  const data = await readApiJson(res);
   return data.data || [];
 }
 
 export async function getChapters(bibleId, bookId) {
-  const res = await fetch(`${API_BASE}bibles/${bibleId}/books/${bookId}/chapters`);
-  const data = await res.json();
+  const res = await apiFetch(await bibleApiUrl(`bibles/${bibleId}/books/${bookId}/chapters`));
+  const data = await readApiJson(res);
   return data.data || [];
 }
 
 export async function getChapter(bibleId, chapterId) {
-  const res = await fetch(
-    `${API_BASE}bibles/${bibleId}/chapters/${chapterId}?content-type=json&include-notes=false&include-titles=true&include-chapter-numbers=false&include-verse-numbers=true&include-verse-spans=false`
+  const res = await apiFetch(
+    await bibleApiUrl(`bibles/${bibleId}/chapters/${chapterId}?content-type=json&include-notes=false&include-titles=true&include-chapter-numbers=false&include-verse-numbers=true&include-verse-spans=false`)
   );
-  const data = await res.json();
+  const data = await readApiJson(res);
   return data.data || null;
 }
 

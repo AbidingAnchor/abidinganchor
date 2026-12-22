@@ -1,23 +1,26 @@
-import { useEffect, useLayoutEffect, useState, useMemo, useRef, useCallback } from 'react'
+import { useEffect, useId, useState, useMemo, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { BookOpen, ChevronDown, ChevronLeft, ChevronRight, CloudDownload, Globe, Highlighter, Link2, Maximize2, MessageCircle, NotebookPen, Settings2, X } from 'lucide-react'
+import { SUPPORTED_LANGS } from '../i18n'
+import '../styles/sanctuary-reader.css'
+import { TextSkeleton } from './SanctuaryPlaceholders'
 import { dedupeVersesByNumber, prepareBibleReaderVerseText } from '../utils/kjvVerseText'
 import { BOOK_CDN_TO_OSIS } from '../utils/bookOsisMap'
 import { fetchApiBibleChapterVerses, resolveBibleIdForLanguage } from '../services/apiBible'
 import { fetchGetBibleChapter, resolveGetBibleTranslationId } from '../services/getBibleApi'
 import { POPULAR_BIBLES, getSavedBibleId, saveBibleId } from '../services/bibleApi'
 import {
-  isChapterDownloaded,
   loadChapter as loadOfflineChapter,
   saveChapter as saveOfflineChapter,
-  deleteBook,
 } from '../services/offlineStorage'
 import BibleTranslationSelector from './BibleTranslationSelector'
 import { useAuth } from '../context/AuthContext'
 import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
 import { userStorageKey } from '../utils/userStorage'
 import { supabase } from '../lib/supabase'
-import { BIBLE_LANG_MAP, fetchBollsGetTextForUiLang, fetchBollsGetTextForTranslationId } from '../utils/bibleTranslation'
+import { BIBLE_LANG_MAP, BOLLS_GETTEXT_FALLBACK, fetchBollsGetTextForTranslationId } from '../utils/bibleTranslation'
 import tobitData from '../data/deuterocanonical/tobit.json'
 import judithData from '../data/deuterocanonical/judith.json'
 import wisdomData from '../data/deuterocanonical/wisdom.json'
@@ -34,15 +37,48 @@ const BIBLE_FONT_MAX = 24
 const BIBLE_FONT_DEFAULT = 18
 const BIBLE_FONT_STEP = 2
 
-/** Layout zones (viewport-fixed). Zone 1 = app header, Zone 5 = tab bar — defined in App; not styled here. */
-const APP_BAR_HEIGHT_PX = 56
-/** Scroll offset ~ compact chapter header (title row + pills; border below both). */
-const CHAPTER_ZONE_HEIGHT_PX = 118
-const BOTTOM_CHROME_NAV_PX = 60
-const BOTTOM_TAB_BAR_PX = 60
-const APP_BAR_TOP_OFFSET = `calc(env(safe-area-inset-top, 0px) + ${APP_BAR_HEIGHT_PX}px)`
-const BIBLE_SCROLL_TOP_OFFSET = `calc(env(safe-area-inset-top, 0px) + ${APP_BAR_HEIGHT_PX + CHAPTER_ZONE_HEIGHT_PX}px)`
-const BIBLE_SCROLL_BOTTOM_PX = BOTTOM_CHROME_NAV_PX + BOTTOM_TAB_BAR_PX
+const CANONS = { protestant: 'Protestant', catholic: 'Catholic', orthodox: 'Orthodox' }
+const READING_APPEARANCES = ['auto', 'light', 'dark']
+const LANGUAGE_NAMES = Object.fromEntries(SUPPORTED_LANGS.map((code) => [
+  code, new Intl.DisplayNames([code], { type: 'language' }).of(code),
+]))
+
+function ReaderSheet({ title, theme, closeLabel, onClose, children }) {
+  const ref = useRef(null)
+  const titleId = useId()
+
+  useEffect(() => {
+    const dialog = ref.current
+    const opener = document.activeElement
+    dialog.showModal()
+    return () => {
+      dialog.close()
+      opener?.focus({ preventScroll: true })
+    }
+  }, [])
+
+  return createPortal(
+    <dialog
+      className="sanctuary-reader-sheet"
+      aria-labelledby={titleId}
+      data-reading-theme={theme}
+      ref={ref}
+      onCancel={(event) => { event.preventDefault(); onClose() }}
+      onClick={(event) => { if (event.target === event.currentTarget) onClose() }}
+    >
+      <div className="sanctuary-reader-sheet-inner">
+        <div className="sanctuary-reader-sheet-title">
+          <h2 id={titleId}>{title}</h2>
+          <button className="sanctuary-reader-icon" type="button" aria-label={closeLabel} onClick={onClose}>
+            <X size={20} aria-hidden="true" />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>,
+    document.body,
+  )
+}
 
 function clampBibleFontSize(n) {
   if (!Number.isFinite(n)) return BIBLE_FONT_DEFAULT
@@ -69,7 +105,7 @@ function cleanVerseText(text) {
 /** Default for bible-api.com when no API.Bible key or when using non-getBible English texts — WEB is reliable on bible-api.com. */
 const DEFAULT_BIBLE_API_COM_TRANSLATION = 'web'
 
-const HAS_API_BIBLE = Boolean(import.meta.env.VITE_API_BIBLE_KEY)
+const HAS_API_BIBLE = import.meta.env.VITE_SCRIPTURE_API === '1'
 
 /** bible-api.com `translation` ids — labels match the actual public-domain texts. */
 const BIBLE_READER_TRANSLATIONS = [
@@ -90,11 +126,11 @@ function translationStorageKey(userId) {
 function getStoredTranslationId(userId) {
   if (typeof window === 'undefined') return DEFAULT_BIBLE_API_COM_TRANSLATION
   const k = translationStorageKey(userId)
-  let raw = localStorage.getItem(k)
+  let raw = localStorage.getItem(k)?.toLowerCase()
   if (raw == null && userId) {
     const legacy = localStorage.getItem('abidinganchor-bible-reader-translation')
     if (legacy) {
-      raw = legacy
+      raw = legacy.toLowerCase()
       try {
         localStorage.setItem(k, legacy)
       } catch {
@@ -413,9 +449,28 @@ function loadStrongsGreekDataset() {
 
 export default function BibleReader({ open, onModeChange }) {
   const { t, i18n } = useTranslation()
+  const navigate = useNavigate()
   const { user } = useAuth()
   const skyPeriod = useThemeBackgroundType()
-  const dayTheme = skyPeriod === 'day'
+  const appearanceKey = userStorageKey(user?.id, 'bible-reading-appearance')
+  const [appearance, setAppearance] = useState('auto')
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem(appearanceKey)
+      setAppearance(READING_APPEARANCES.includes(saved) ? saved : 'auto')
+    } catch {
+      setAppearance('auto')
+    }
+  }, [appearanceKey])
+  const readingTheme = appearance === 'auto' ? (skyPeriod === 'day' ? 'light' : 'dark') : appearance
+
+  useEffect(() => {
+    if (!open) return undefined
+    const root = document.documentElement
+    if (root.classList.contains('sky-quiet')) return undefined
+    root.classList.add('sky-quiet')
+    return () => root.classList.remove('sky-quiet')
+  }, [open])
 
   /** Normalize locale (e.g. ar-SA) to 2-letter language code. */
   const uiLang = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().slice(0, 2)
@@ -424,10 +479,11 @@ export default function BibleReader({ open, onModeChange }) {
   const [chapter, setChapter] = useState(1)
   const [verses, setVerses] = useState([])
   const [loading, setLoading] = useState(true)
+  const [retryCount, setRetryCount] = useState(0)
   const [highlightsByVerse, setHighlightsByVerse] = useState({})
   const [notesByVerse, setNotesByVerse] = useState({})
   const [activeVerse, setActiveVerse] = useState(null)
-  const [verseMenuRect, setVerseMenuRect] = useState(null)
+  const [showVerseMenu, setShowVerseMenu] = useState(false)
   const [showNoteModal, setShowNoteModal] = useState(false)
   const [noteDraft, setNoteDraft] = useState('')
   const [showNoteViewer, setShowNoteViewer] = useState(false)
@@ -439,26 +495,27 @@ export default function BibleReader({ open, onModeChange }) {
   const [selectedStrongsEntry, setSelectedStrongsEntry] = useState(null)
   const [jumpHighlightTarget, setJumpHighlightTarget] = useState(null)
   const [showBookPicker, setShowBookPicker] = useState(false)
-  const [testamentFilter, setTestamentFilter] = useState('old')
-  const [bibleCategory, setBibleCategory] = useState('protestant')
-  const [currentBooks, setCurrentBooks] = useState(PROTESTANT_BOOKS)
   const [showChapterPicker, setShowChapterPicker] = useState(false)
   const [showTranslationPicker, setShowTranslationPicker] = useState(false)
-  const [translationDropdownRect, setTranslationDropdownRect] = useState(null)
-  const translationButtonRef = useRef(null)
-  const [activeTranslationId, setActiveTranslationId] = useState(DEFAULT_BIBLE_API_COM_TRANSLATION)
-  const [bibleId, setBibleId] = useState(() => getSavedBibleId() || DEFAULT_BIBLE_API_COM_TRANSLATION)
-  const bibleIdRef = useRef(bibleId)
+  const [showLanguagePicker, setShowLanguagePicker] = useState(false)
+  const [activeTranslationId, setActiveTranslationId] = useState(() => getStoredTranslationId(user?.id))
   const [fontSize, setFontSize] = useState(BIBLE_FONT_DEFAULT)
   const [showReadingControls, setShowReadingControls] = useState(false)
   const [isCurrentChapterOffline, setIsCurrentChapterOffline] = useState(false)
+  const [loadedVersionCode, setLoadedVersionCode] = useState('')
   const [showHindiBiblePicker, setShowHindiBiblePicker] = useState(false)
   const [cachedHindiCatalogId, setCachedHindiCatalogId] = useState(null)
   const [hindiSavedBibleId, setHindiSavedBibleId] = useState(null)
   const [immersiveMode, setImmersiveMode] = useState(false)
-  const [showImmersiveHint, setShowImmersiveHint] = useState(false)
   const verseContainerRef = useRef(null)
   const prefetchedChaptersRef = useRef(new Set())
+
+  const showEnglishBibleVersions = uiLang === 'en'
+  const bibleCategory = !showEnglishBibleVersions ? 'protestant'
+    : activeTranslationId === 'lxxe' ? 'orthodox'
+    : (activeTranslationId === 'dra' || activeTranslationId === 'cpdv') ? 'catholic' : 'protestant'
+  const currentBooks = bibleCategory === 'catholic' ? CATHOLIC_BOOKS
+    : bibleCategory === 'orthodox' ? ORTHODOX_BOOKS : PROTESTANT_BOOKS
 
   const selectedBook = useMemo(() => {
     const book = currentBooks[bookIndex];
@@ -470,334 +527,131 @@ export default function BibleReader({ open, onModeChange }) {
   }, [bookIndex, currentBooks]);
 
   const getBibleSlug = resolveGetBibleTranslationId(uiLang, activeTranslationId)
-  const showEnglishBibleVersions = uiLang === 'en'
   const showHindiApiBiblePicker = uiLang === 'hi' && HAS_API_BIBLE
   const bollsTranslationId = BIBLE_LANG_MAP[uiLang] || null
-  const getStorageTranslationKey = useCallback(
-    (overrideBibleId = null) => getBibleSlug || bollsTranslationId || activeTranslationId || uiLang || overrideBibleId || bibleIdRef.current,
-    [getBibleSlug, bollsTranslationId, activeTranslationId, uiLang],
-  )
-
-  const loadChapter = useCallback(async (overrideBibleId, currentBook, currentChapter) => {
-    console.log('loadChapter called, translation:', activeTranslationId)
-    console.log('Loading chapter with translation:', activeTranslationId)
-    let cancelled = false
+  const loadChapter = useCallback(async (currentBook, currentChapter, signal) => {
+    const { bookNumber, cdnName, deuterocanonical } = currentBook
     setLoading(true)
+    setIsCurrentChapterOffline(false)
+    setLoadedVersionCode('')
+    setVerses([])
 
-    // Show static message for Orthodox placeholder
-    if (activeTranslationId === 'orthodox-coming-soon') {
-      setVerses([{ verse: 1, text: 'Orthodox Bible coming soon. We are working on adding full Orthodox Bible support.' }])
+    const translation = activeTranslationId.toLowerCase()
+    const hindiId = showHindiApiBiblePicker ? hindiSavedBibleId : null
+    const cacheKey = `reader-${uiLang}-${hindiId || (showEnglishBibleVersions ? translation : (bollsTranslationId || getBibleSlug || uiLang))}`
+    // Offline Manager uses the provider's uppercase translation IDs. Existing WEB saves
+    // also use a lowercase key. Never look up an English download for another language or canon.
+    const downloadKey = hindiId ? null : showEnglishBibleVersions
+      ? (['web', 'kjv', 'asv', 'webbe', 'bbe', 'darby'].includes(translation) ? translation.toUpperCase() : null)
+      : bollsTranslationId
+    const legacyKey = showEnglishBibleVersions && downloadKey ? translation : null
+
+    const publish = (rows, offline = false, version = '') => {
+      if (signal.aborted) return
+      setVerses(rows)
+      setIsCurrentChapterOffline(offline)
+      setLoadedVersionCode(version)
       setLoading(false)
-      return
     }
 
-    const idToUse = overrideBibleId || bibleIdRef.current
-    const storageTranslation = getStorageTranslationKey(overrideBibleId)
-    const isDeuterocanonicalBook = currentBook.deuterocanonical
-    const isDraTranslation = activeTranslationId === 'dra'
-    
-    const offlineLookupKeys = Array.from(
-      new Set(
-        [storageTranslation, overrideBibleId, idToUse, getBibleSlug, bollsTranslationId, activeTranslationId, uiLang]
-          .filter(Boolean)
-          .map((x) => String(x)),
-      ),
-    )
-
-    const saveOfflineWithFallbackKeys = async (rows) => {
-      const keysToSave = Array.from(new Set([storageTranslation, idToUse].filter(Boolean).map((x) => String(x))))
-      await Promise.all(
-        keysToSave.map((k) => saveOfflineChapter(k, currentBook.bookNumber, currentChapter, rows)),
-      )
+    const normalize = (source) => {
+      const rows = dedupeVersesByNumber(source).filter((row) => row.verse > 0 && row.text)
+      // Unavailable editions can return the same long provider notice at every verse number.
+      const firstText = String(rows[0]?.text || '')
+      if (rows.length < 2 || (firstText.length > 500 && rows.every((row) => row.text === firstText))) return []
+      return rows.map((row) => ({
+        verse: row.verse,
+        text: prepareBibleReaderVerseText(String(row.text).replace(/[ⓐ-ⓩ]/g, '').replace(/<[^>]*>/g, '')),
+      })).filter((row) => row.text)
     }
 
-    try {
-      // Only use offline cache if activeTranslationId is WEB (the downloaded translation)
-      if (activeTranslationId === 'WEB') {
-        console.log('Checking offline cache for keys:', offlineLookupKeys)
-        for (const key of offlineLookupKeys) {
-          const downloaded = await isChapterDownloaded(key, currentBook.bookNumber, currentChapter)
-          if (!downloaded) continue
-          const offlineVerses = await loadOfflineChapter(key, currentBook.bookNumber, currentChapter)
-          if (!cancelled && Array.isArray(offlineVerses)) {
-            console.log('Found offline cache, returning cached verses')
-            setVerses(offlineVerses)
-            setIsCurrentChapterOffline(true)
-            setLoading(false)
+    const requestRows = async (url) => {
+      const response = await fetch(url, { signal })
+      if (!response.ok) throw new Error(`HTTP ${response.status}`)
+      const data = await response.json()
+      return Array.isArray(data) ? data : data.verses
+    }
+
+    const fromApiBible = async (id) => {
+      const osis = BOOK_CDN_TO_OSIS[cdnName]
+      return id && osis ? fetchApiBibleChapterVerses(id, osis, currentChapter) : []
+    }
+
+    const providers = []
+    if (showEnglishBibleVersions) {
+      if (translation === 'lxxe') {
+        const orthodoxBook = deuterocanonical ? ORTHODOX_DEUTEROCANONICAL_BOOK_MAP[cdnName] : bookNumber
+        if (orthodoxBook) providers.push(() => requestRows(`https://bolls.life/get-text/LXXE/${orthodoxBook}/${currentChapter}/`))
+      } else {
+        if (translation === 'dra' || translation === 'cpdv') {
+          const localRows = DEUTEROCANONICAL_JSON_MAP[cdnName]?.chapters?.[currentChapter]
+          if (deuterocanonical && localRows?.length) {
+            publish(normalize(localRows), true)
             return
           }
-        }
-        console.log('No offline cache found, proceeding to API fetch')
-      } else {
-        console.log('Skipping offline cache for non-WEB translation:', activeTranslationId)
-      }
-    } catch {
-      // Ignore offline read errors and continue with normal network fetch flow.
-    }
-
-    const loadFromBibleApiCom = () => {
-      const url = `https://bible-api.com/${currentBook.cdnName}+${currentChapter}?translation=${activeTranslationId}`
-      console.log('Fetching URL:', url)
-      return fetch(url)
-        .then((r) => {
-          if (!r.ok) throw new Error(`HTTP ${r.status}`)
-          return r.json()
-        })
-        .then((data) => {
-          console.log('API Response verse 1:', data?.verses?.[0]?.text)
-          const rows = dedupeVersesByNumber(data.verses || [])
-          return rows.map((v) => ({
-            verse: v.verse,
-            text: prepareBibleReaderVerseText(v.text),
-          }))
-        })
-    }
-
-    try {
-      // For LXXE (Orthodox), always route to bolls.life API
-      if (activeTranslationId === 'lxxe') {
-        if (isDeuterocanonicalBook) {
-          // Use specific bolls.life book numbers for Deuterocanonical books
-          const bollsBookNumber = ORTHODOX_DEUTEROCANONICAL_BOOK_MAP[currentBook.cdnName]
-          console.log(`[BibleReader] LXXE Deuterocanonical book fetch: book=${currentBook.cdnName}, bollsBookNumber=${bollsBookNumber}, chapter=${currentChapter}`)
-          if (bollsBookNumber) {
-            const bollsUrl = `https://bolls.life/get-text/LXXE/${bollsBookNumber}/${currentChapter}/`
-            console.log(`[BibleReader] LXXE Deuterocanonical fetch URL: ${bollsUrl}`)
-            const response = await fetch(bollsUrl)
-            console.log(`[BibleReader] LXXE Deuterocanonical response status: ${response.status}, ok: ${response.ok}`)
-            if (response.ok) {
-              const data = await response.json()
-              console.log(`[BibleReader] LXXE Deuterocanonical raw response:`, data)
-              if (Array.isArray(data) && data.length) {
-                const normalized = data.map((v) => ({
-                  verse: v.verse,
-                  text: prepareBibleReaderVerseText(v.text),
-                }))
-                setVerses(normalized)
-                setIsCurrentChapterOffline(true)
-                setLoading(false)
-                return
-              }
-            }
-            console.log('[BibleReader] bolls.life returned non-OK for LXXE Deuterocanonical book')
-          } else {
-            console.log(`[BibleReader] No bollsBookNumber found for ${currentBook.cdnName} in ORTHODOX_DEUTEROCANONICAL_BOOK_MAP`)
+          const catholicBook = CATHOLIC_DEUTEROCANONICAL_BOOK_MAP[cdnName]
+          if (deuterocanonical && catholicBook && translation === 'dra') {
+            providers.push(() => requestRows(`https://bolls.life/get-text/DRA/${catholicBook}/${currentChapter}/`))
           }
         } else {
-          // Use regular book number for non-Deuterocanonical books
-          console.log(`[BibleReader] LXXE regular book fetch: book=${currentBook.cdnName}, bookNumber=${currentBook.bookNumber}, chapter=${currentChapter}`)
-          const bollsUrl = `https://bolls.life/get-text/LXXE/${currentBook.bookNumber}/${currentChapter}/`
-          console.log(`[BibleReader] LXXE regular fetch URL: ${bollsUrl}`)
-          const response = await fetch(bollsUrl)
-          console.log(`[BibleReader] LXXE regular response status: ${response.status}, ok: ${response.ok}`)
-          if (response.ok) {
-            const data = await response.json()
-            console.log(`[BibleReader] LXXE regular raw response:`, data)
-            if (Array.isArray(data) && data.length) {
-              const normalized = data.map((v) => ({
-                verse: v.verse,
-                text: prepareBibleReaderVerseText(v.text),
-              }))
-              setVerses(normalized)
-              setIsCurrentChapterOffline(true)
-              setLoading(false)
-              return
-            }
-          }
-          console.log('[BibleReader] bolls.life returned non-OK for LXXE book')
+          providers.push(() => fetchBollsGetTextForTranslationId(translation, bookNumber, currentChapter))
         }
-        // If bolls.life fails for LXXE, show error and don't fall through to other APIs
-        if (!cancelled) {
-          setVerses([{ verse: 1, text: 'Unable to load chapter. Please try again.' }])
-          setIsCurrentChapterOffline(false)
-          setLoading(false)
+        if (getBibleSlug) providers.push(async () => (await fetchGetBibleChapter(getBibleSlug, bookNumber, currentChapter)).verses)
+        providers.push(() => requestRows(`https://bible-api.com/${cdnName}+${currentChapter}?translation=${translation}`))
+        if (HAS_API_BIBLE) {
+          const apiId = POPULAR_BIBLES.find((entry) => entry.abbr?.toLowerCase() === translation)?.id
+          if (apiId) providers.push(() => fromApiBible(apiId))
         }
+      }
+    } else {
+      const localizedProviders = []
+      if (hindiId) localizedProviders.push(['IRV', () => fromApiBible(hindiId)])
+      if (bollsTranslationId) localizedProviders.push([bollsTranslationId, () => requestRows(`https://bolls.life/get-text/${bollsTranslationId}/${bookNumber}/${currentChapter}/`)])
+      if (getBibleSlug) localizedProviders.push([getBibleSlug, async () => (await fetchGetBibleChapter(getBibleSlug, bookNumber, currentChapter)).verses])
+      const fallbackId = BOLLS_GETTEXT_FALLBACK[uiLang]
+      if (fallbackId) localizedProviders.push([fallbackId, () => requestRows(`https://bolls.life/get-text/${fallbackId}/${bookNumber}/${currentChapter}/`)])
+      if (showHindiApiBiblePicker && !hindiId) {
+        localizedProviders.push(['IRV', async () => fromApiBible(await resolveBibleIdForLanguage(uiLang))])
+      }
+      providers.push(...localizedProviders.map(([version, fetchRows]) => async () => ({ version, rows: await fetchRows() })))
+    }
+
+    for (const key of new Set([cacheKey, downloadKey, legacyKey].filter(Boolean))) {
+      const cached = await loadOfflineChapter(key, bookNumber, currentChapter)
+      if (signal.aborted) return
+      const rows = normalize(cached)
+      // These canons contain no one-verse chapters. Some providers return a notice as verse 1.
+      if (rows.length >= 2) {
+        const version = key === cacheKey ? cached[0]?.readerVersion : key
+        publish(rows, true, version)
         return
       }
-
-      // For Deuterocanonical books with DRA or Catholic translations, use local JSON
-      if (isDeuterocanonicalBook && (isDraTranslation || activeTranslationId === 'cpdv')) {
-        const localData = DEUTEROCANONICAL_JSON_MAP[currentBook.cdnName]
-        if (localData && localData.chapters && localData.chapters[currentChapter]) {
-          console.log(`[BibleReader] Loading Deuterocanonical book from local JSON: ${currentBook.cdnName} chapter ${currentChapter}`)
-          const chapterVerses = localData.chapters[currentChapter]
-          if (!cancelled) {
-            const normalized = chapterVerses.map((v) => ({
-              verse: v.verse,
-              text: prepareBibleReaderVerseText(v.text),
-            }))
-            setVerses(normalized)
-            setIsCurrentChapterOffline(true)
-            setLoading(false)
-          }
-          return
-        }
-      }
-
-      // TRANSLATION-SPECIFIC BIBLE — use activeTranslationId instead of uiLang for translation picker
-      // Skip bolls.life for DRA (not supported) and go straight to bible-api.com, EXCEPT for Deuterocanonical books
-      const skipBolls = ['dra']
-      let bollsRows = null
-
-      if (!skipBolls.includes(activeTranslationId) || (isDraTranslation && isDeuterocanonicalBook)) {
-        try {
-          if (isDraTranslation && isDeuterocanonicalBook) {
-            // For Deuterocanonical books with DRA, use specific bolls.life book numbers
-            const bollsBookNumber = CATHOLIC_DEUTEROCANONICAL_BOOK_MAP[currentBook.cdnName]
-            if (bollsBookNumber) {
-              console.log(`[BibleReader] Fetching Deuterocanonical book from bolls.life: DRA/${bollsBookNumber}/${currentChapter}`)
-              const bollsUrl = `https://bolls.life/get-text/DRA/${bollsBookNumber}/${currentChapter}/`
-              const response = await fetch(bollsUrl)
-              if (response.ok) {
-                const data = await response.json()
-                if (Array.isArray(data) && data.length) {
-                  bollsRows = data
-                }
-              } else {
-                console.log('[BibleReader] bolls.life returned non-OK for Deuterocanonical book')
-              }
-            }
-          } else {
-            bollsRows = await fetchBollsGetTextForTranslationId(activeTranslationId, currentBook.bookNumber, currentChapter)
-          }
-        } catch (err) {
-          console.error('[BibleReader] bolls.life error:', err)
-        }
-      } else {
-        console.log('[BibleReader] Skipping bolls.life for translation:', activeTranslationId)
-      }
-      if (bollsRows?.length) {
-        if (!cancelled) {
-          const normalized = bollsRows.map((v) => ({
-            verse: v.verse,
-            text: prepareBibleReaderVerseText((v.text || '').replace(/[ⓐ-ⓩ]/g, '').replace(/<[^>]*>/g, '').replace(/\s{2,}/g, ' ').trim()),
-          }))
-          setVerses(normalized)
-          await saveOfflineWithFallbackKeys(normalized)
-          setIsCurrentChapterOffline(true)
-          setLoading(false)
-        }
-        return
-      }
-
-      if (getBibleSlug) {
-        const { verses: rawGb } = await fetchGetBibleChapter(getBibleSlug, currentBook.bookNumber, currentChapter)
-        if (!cancelled) {
-          if (rawGb?.length) {
-            const normalized = dedupeVersesByNumber(
-              rawGb.map((v) => ({
-                verse: v.verse,
-                text: prepareBibleReaderVerseText(v.text),
-              })),
-            )
-            setVerses(normalized)
-            await saveOfflineWithFallbackKeys(normalized)
-            setIsCurrentChapterOffline(true)
-          } else {
-            setVerses([])
-            await saveOfflineWithFallbackKeys([])
-            setIsCurrentChapterOffline(false)
-          }
-          setLoading(false)
-          return
-        }
-      }
-      if (HAS_API_BIBLE && (showEnglishBibleVersions || uiLang === 'hi')) {
-        let currentBibleId = await resolveBibleIdForLanguage(uiLang)
-        if (uiLang === 'hi') {
-          const catalogHi = currentBibleId
-          if (catalogHi && !cancelled) setCachedHindiCatalogId(catalogHi)
-          let saved = hindiSavedBibleId
-          try {
-            saved = saved ?? getSavedBibleId()
-          } catch {
-            saved = null
-          }
-          const hindiIds = new Set(
-            POPULAR_BIBLES.filter((b) => b.language === 'हिंदी' && b.id).map((b) => b.id),
-          )
-          if (catalogHi) hindiIds.add(catalogHi)
-          if (saved && hindiIds.has(saved)) currentBibleId = saved
-        }
-        const osis = BOOK_CDN_TO_OSIS[currentBook.cdnName]
-        if (idToUse && osis) { // Use idToUse here
-          console.log('[BibleReader] Fetching Bible with ID:', idToUse) // Fixed console.log
-          const raw = await fetchApiBibleChapterVerses(idToUse, osis, currentChapter) // Use idToUse here
-          if (!cancelled && raw?.length) {
-            const normalized = dedupeVersesByNumber(
-              raw.map((v) => ({
-                verse: v.verse,
-                text: prepareBibleReaderVerseText(v.text),
-              })),
-            )
-            setVerses(normalized)
-            await saveOfflineWithFallbackKeys(normalized)
-            setIsCurrentChapterOffline(true)
-            setLoading(false)
-            return
-          }
-        }
-      }
-
-      const rows = await loadFromBibleApiCom()
-      if (!cancelled) {
-        // Special handling for Deuterocanonical books that failed to load
-        if (isDeuterocanonicalBook && isDraTranslation && (!rows || rows.length === 0)) {
-          setVerses([{ verse: 1, text: 'This book is coming soon in a future update.' }])
-          setIsCurrentChapterOffline(false)
-          setLoading(false)
-        } else {
-          setVerses(rows || [])
-          await saveOfflineWithFallbackKeys(rows || [])
-          setIsCurrentChapterOffline(Boolean(rows?.length))
-          setLoading(false)
-        }
-      }
-    } catch (err) {
-      if (import.meta.env.DEV) console.error('Error loading verses:', err)
-      if (!cancelled) {
-        // Special handling for Deuterocanonical books that failed to load
-        if (isDeuterocanonicalBook && isDraTranslation) {
-          setVerses([{ verse: 1, text: 'This book is coming soon in a future update.' }])
-          setIsCurrentChapterOffline(false)
-          setLoading(false)
-        } else {
-          setVerses([])
-          setIsCurrentChapterOffline(false)
-          setLoading(false)
-        }
-      }
     }
 
-  }, [
-    activeTranslationId,
-    bollsTranslationId,
-    getBibleSlug,
-    hindiSavedBibleId,
-    showEnglishBibleVersions,
-    uiLang,
-    getStorageTranslationKey,
-  ])
-
-  useEffect(() => {
-    if (!open || !selectedBook || !chapter) {
-      setIsCurrentChapterOffline(false)
-      return
-    }
-    let cancelled = false
-    ;(async () => {
+    for (const fetchRows of providers) {
+      if (signal.aborted) return
       try {
-        const translationKey = getStorageTranslationKey()
-        const downloaded = await isChapterDownloaded(translationKey, selectedBook.bookNumber, chapter)
-        if (!cancelled) setIsCurrentChapterOffline(downloaded)
-      } catch {
-        if (!cancelled) setIsCurrentChapterOffline(false)
+        const result = await fetchRows()
+        const rows = normalize(Array.isArray(result) ? result : result?.rows)
+        if (signal.aborted) return
+        if (rows.length < 2) continue
+        const version = result?.version || translation
+        publish(rows, false, version)
+        const cachedRows = [{ ...rows[0], readerVersion: version }, ...rows.slice(1)]
+        void saveOfflineChapter(cacheKey, bookNumber, currentChapter, cachedRows)
+          .then(() => { if (!signal.aborted) setIsCurrentChapterOffline(true) })
+          .catch(() => {})
+        return
+      } catch (error) {
+        if (!signal.aborted && import.meta.env.DEV) console.debug('Bible chapter source unavailable:', error)
       }
-    })()
-    return () => {
-      cancelled = true
     }
-  }, [open, selectedBook, chapter, getStorageTranslationKey])
+
+    publish([])
+  }, [
+    activeTranslationId, bollsTranslationId, getBibleSlug, hindiSavedBibleId, showEnglishBibleVersions,
+    showHindiApiBiblePicker, uiLang,
+  ])
 
   useEffect(() => {
     setActiveTranslationId(getStoredTranslationId(user?.id))
@@ -808,10 +662,6 @@ export default function BibleReader({ open, onModeChange }) {
       /* ignore */
     }
   }, [user?.id])
-
-  useEffect(() => {
-    bibleIdRef.current = bibleId
-  }, [bibleId])
 
   useEffect(() => {
     if (uiLang === 'hi') {
@@ -833,7 +683,6 @@ export default function BibleReader({ open, onModeChange }) {
           console.log('[BibleReader] Auto-switching to Hindi Bible:', HINDI_BIBLE_ID)
           saveBibleId(HINDI_BIBLE_ID)
           setHindiSavedBibleId(HINDI_BIBLE_ID)
-          bibleIdRef.current = HINDI_BIBLE_ID
         }
       } catch {
         setHindiSavedBibleId(null)
@@ -854,16 +703,6 @@ export default function BibleReader({ open, onModeChange }) {
       }
     }
   }, [uiLang, user?.id])
-
-  useEffect(() => {
-    let newBibleId = null;
-    if (uiLang === 'hi') {
-      newBibleId = hindiSavedBibleId;
-    } else {
-      newBibleId = activeTranslationId;
-    }
-    setBibleId(newBibleId);
-  }, [uiLang, activeTranslationId, hindiSavedBibleId]);
 
   useEffect(() => {
     try {
@@ -904,19 +743,7 @@ export default function BibleReader({ open, onModeChange }) {
       const id = await resolveBibleIdForLanguage('hi')
       if (!cancelled && id) setCachedHindiCatalogId(id)
     })()
-    const navBtnStyle = {
-    background: 'transparent',
-    border: '1px solid #D4A843',
-    borderRadius: '16px',
-    color: '#D4A843',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    padding: '6px 14px',
-    lineHeight: 1.2,
-  };
-
-  return () => {
+    return () => {
       cancelled = true
     }
   }, [open, uiLang])
@@ -926,19 +753,6 @@ export default function BibleReader({ open, onModeChange }) {
     const matthewIndex = currentBooks.findIndex(book => book.cdnName === 'matthew')
     return matthewIndex !== -1 ? matthewIndex - 1 : currentBooks.length - 1
   }, [currentBooks])
-
-  const filteredBooks = useMemo(() => {
-    // For Protestant, Catholic, and Orthodox, each has its own book list
-    // No filtering needed since each denomination has its own complete list
-    const start = testamentFilter === 'old' ? 0 : OLD_TESTAMENT_LAST_INDEX + 1
-    const end = testamentFilter === 'old' ? OLD_TESTAMENT_LAST_INDEX : currentBooks.length - 1
-    const booksInTestament = currentBooks.slice(start, end + 1)
-    
-    return booksInTestament.map((book, offset) => ({
-      book,
-      index: start + offset,
-    }))
-  }, [testamentFilter, currentBooks, OLD_TESTAMENT_LAST_INDEX])
 
   const translationOptions = useMemo(
     () =>
@@ -973,68 +787,6 @@ export default function BibleReader({ open, onModeChange }) {
     if (!showEnglishBibleVersions) setShowTranslationPicker(false)
   }, [showEnglishBibleVersions])
 
-  // Auto-switch Bible category based on translation selection
-  useEffect(() => {
-    if (activeTranslationId === 'cpdv' || activeTranslationId === 'dra') {
-      setBibleCategory('catholic')
-    } else if (activeTranslationId === 'lxxe') {
-      setBibleCategory('orthodox')
-    } else {
-      setBibleCategory('protestant')
-    }
-  }, [activeTranslationId])
-
-  // Switch book lists when denomination changes and reset to Genesis chapter 1
-  useEffect(() => {
-    if (bibleCategory === 'catholic') {
-      setCurrentBooks(CATHOLIC_BOOKS)
-    } else if (bibleCategory === 'orthodox') {
-      setCurrentBooks(ORTHODOX_BOOKS)
-    } else {
-      setCurrentBooks(PROTESTANT_BOOKS)
-    }
-    // Reset to Genesis chapter 1 when denomination changes
-    setBookIndex(0)
-    setChapter(1)
-    setVerses([])
-  }, [bibleCategory])
-
-
-  const measureTranslationDropdownPosition = useCallback(() => {
-    const el = translationButtonRef.current
-    if (!el) return
-    const r = el.getBoundingClientRect()
-    const gap = 6
-    const menuWidth = Math.min(200, window.innerWidth - 16)
-    let left = r.right - menuWidth
-    left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8))
-    const top = r.bottom + gap
-    setTranslationDropdownRect({ top, left })
-  }, [])
-
-  useLayoutEffect(() => {
-    if (!showTranslationPicker || !showEnglishBibleVersions) {
-      setTranslationDropdownRect(null)
-      return undefined
-    }
-    measureTranslationDropdownPosition()
-    const onScrollOrResize = () => measureTranslationDropdownPosition()
-    window.addEventListener('resize', onScrollOrResize)
-    window.addEventListener('scroll', onScrollOrResize, true)
-    return () => {
-      window.removeEventListener('resize', onScrollOrResize)
-      window.removeEventListener('scroll', onScrollOrResize, true)
-    }
-  }, [showTranslationPicker, showEnglishBibleVersions, measureTranslationDropdownPosition])
-
-  useEffect(() => {
-    if (!showTranslationPicker || !showEnglishBibleVersions) return undefined
-    const onKeyDown = (e) => {
-      if (e.key === 'Escape') setShowTranslationPicker(false)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [showTranslationPicker, showEnglishBibleVersions])
 
   useEffect(() => {
     if (!open) return
@@ -1054,14 +806,14 @@ export default function BibleReader({ open, onModeChange }) {
 
   useEffect(() => {
     if (!open || !selectedBook) return
-    console.log('Translation changed to:', activeTranslationId)
-    setVerses([])
-    loadChapter(null, selectedBook, chapter)
-  }, [open, selectedBook, chapter, activeTranslationId])
+    const request = new AbortController()
+    void loadChapter(selectedBook, chapter, request.signal)
+    return () => request.abort()
+  }, [open, selectedBook, chapter, loadChapter, retryCount])
 
   // Pre-fetch next chapter in background when current chapter loads
   useEffect(() => {
-    if (!open || !selectedBook || loading || !chapter) return
+    if (!open || !selectedBook || loading || !chapter || !showEnglishBibleVersions || bibleCategory !== 'protestant' || !navigator.onLine) return
 
     const prefetchKey = `${activeTranslationId}-${selectedBook.bookNumber}-${chapter}`
     if (prefetchedChaptersRef.current.has(prefetchKey)) return
@@ -1093,23 +845,18 @@ export default function BibleReader({ open, onModeChange }) {
     }
 
     prefetchNextChapter()
-  }, [open, selectedBook, chapter, loading, activeTranslationId, bookIndex, currentBooks])
+  }, [open, selectedBook, chapter, loading, activeTranslationId, bookIndex, currentBooks, bibleCategory, showEnglishBibleVersions])
 
   useEffect(() => {
     if (verseContainerRef.current) {
-      verseContainerRef.current.scrollTo({ top: 0, behavior: 'smooth' })
+      verseContainerRef.current.scrollTo({ top: 0, behavior: 'instant' })
     }
-  }, [chapter])
-
-  useEffect(() => {
-    if (!showBookPicker) return
-    setTestamentFilter(bookIndex <= OLD_TESTAMENT_LAST_INDEX ? 'old' : 'new')
-  }, [showBookPicker, bookIndex, OLD_TESTAMENT_LAST_INDEX])
+  }, [bookKey, chapter])
 
   useEffect(() => {
     if (!open) return
     setActiveVerse(null)
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     setShowNoteModal(false)
     setShowNoteViewer(false)
     setShowCrossRefsModal(false)
@@ -1180,10 +927,10 @@ export default function BibleReader({ open, onModeChange }) {
   }, [open, user?.id, bookKey, chapter])
 
   useEffect(() => {
-    if (!verseMenuRect && !showNoteModal && !showNoteViewer && !showCrossRefsModal && !showStrongsModal) return undefined
+    if (!showVerseMenu && !showNoteModal && !showNoteViewer && !showCrossRefsModal && !showStrongsModal) return undefined
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {
-        setVerseMenuRect(null)
+        setShowVerseMenu(false)
         setActiveVerse(null)
         setShowNoteModal(false)
         setShowNoteViewer(false)
@@ -1194,17 +941,12 @@ export default function BibleReader({ open, onModeChange }) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [verseMenuRect, showNoteModal, showNoteViewer, showCrossRefsModal, showStrongsModal])
+  }, [showVerseMenu, showNoteModal, showNoteViewer, showCrossRefsModal, showStrongsModal])
 
-  const openVerseMenu = (verseNum, clientX, clientY) => {
+  const openVerseMenu = (verseNum) => {
     if (!verseNum) return
     setActiveVerse(Number(verseNum))
-    const menuWidth = 230
-    const gap = 10
-    const maxLeft = window.innerWidth - menuWidth - 8
-    const left = Math.max(8, Math.min(clientX - menuWidth / 2, maxLeft))
-    const top = Math.max(8, clientY + gap)
-    setVerseMenuRect({ top, left, width: menuWidth })
+    setShowVerseMenu(true)
   }
 
   const saveHighlight = async (verseNum) => {
@@ -1212,7 +954,7 @@ export default function BibleReader({ open, onModeChange }) {
     const verse = Number(verseNum)
     const color = 'gold'
     setHighlightsByVerse((prev) => ({ ...(prev || {}), [String(verse)]: color }))
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     try {
       const { error } = await supabase
         .from('verse_highlights')
@@ -1228,7 +970,7 @@ export default function BibleReader({ open, onModeChange }) {
 
   const openAddNote = (verseNum) => {
     const verse = Number(verseNum)
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     setShowNoteViewer(false)
     setActiveVerse(verse)
     setNoteDraft(notesByVerse[String(verse)] || '')
@@ -1258,7 +1000,7 @@ export default function BibleReader({ open, onModeChange }) {
     const verse = Number(verseNum)
     setActiveVerse(verse)
     setShowNoteModal(false)
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     setShowNoteViewer(true)
   }
 
@@ -1283,7 +1025,7 @@ export default function BibleReader({ open, onModeChange }) {
     const verse = Number(verseNum)
     if (!bookKey || !chapter || !verse) return
     setActiveVerse(verse)
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     setShowNoteModal(false)
     setShowNoteViewer(false)
     setShowCrossRefsModal(true)
@@ -1341,7 +1083,7 @@ export default function BibleReader({ open, onModeChange }) {
       .filter(Boolean)
       .filter((w, idx, arr) => arr.findIndex((x) => x.toLowerCase() === w.toLowerCase()) === idx)
     setActiveVerse(verse)
-    setVerseMenuRect(null)
+    setShowVerseMenu(false)
     setShowNoteModal(false)
     setShowNoteViewer(false)
     setShowCrossRefsModal(false)
@@ -1448,632 +1190,246 @@ export default function BibleReader({ open, onModeChange }) {
 
   if (!open) return null
 
-  const navBtnStyle = {
-    background: 'transparent',
-    border: '1px solid #D4A843',
-    borderRadius: '16px',
-    color: '#D4A843',
-    fontSize: '13px',
-    fontWeight: 600,
-    cursor: 'pointer',
-    padding: '6px 14px',
-    lineHeight: 1.2,
-  };
+  const bookName = bookDisplayName(selectedBook)
+  const chapterLabel = t('bible.chapter', { n: chapter })
+  const previousLabel = t('bible.readerPrevious')
+  const nextLabel = t('bible.readerNext')
+  const versionLabel = showHindiApiBiblePicker ? hindiPillAbbr : selectedTranslation.label
+  const versionCode = showHindiApiBiblePicker
+    ? 'IRV'
+    : showEnglishBibleVersions
+      ? activeTranslationId.toUpperCase()
+      : (loadedVersionCode || getBibleSlug || bollsTranslationId || uiLang).toUpperCase()
+
+  const changeFontSize = (step) => setFontSize((size) => clampBibleFontSize(size + step))
+  const toggleImmersive = () => {
+    setImmersiveMode((active) => !active)
+  }
 
   return (
-    <div style={{ position: 'relative', zIndex: 10, width: '100%', minHeight: '100dvh', background: 'transparent' }}>
-      {/*
-        ZONE 1 — App bar (logo, Read title, settings): fixed in App — do not style here.
-        ZONE 2 — Chapter header + Read/Listen (fixed below app bar)
-      */}
-      <div
-        className="bible-reader-header home-gold-glass"
-        style={{
-          position: 'fixed',
-          top: APP_BAR_TOP_OFFSET,
-          left: 0,
-          right: 0,
-          height: 'auto',
-          zIndex: 90,
-          borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
-          boxSizing: 'border-box',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'flex-start',
-          paddingTop: 16,
-          paddingBottom: 16,
-          paddingLeft: 20,
-          paddingRight: 20,
-          transition: 'opacity 0.3s ease',
-          opacity: immersiveMode ? 0 : 1,
-        }}
-      >
-        <div style={{ maxWidth: '680px', margin: '0 auto', width: '100%' }}>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', padding: '0 16px' }}>
-            <button
-              type="button"
-              className="home-gold-glass rounded-full px-4 py-2"
-              onClick={() => {
-                if (chapter > 1) {
-                  setChapter(chapter - 1)
-                } else if (bookIndex > 0) {
-                  setBookIndex(bookIndex - 1)
-                  setChapter(currentBooks[bookIndex - 1]?.chapters || 1)
-                }
-              }}
-              disabled={bookIndex === 0 && chapter === 1}
-              style={{
-                color: dayTheme ? '#8B6914' : '#D4A843',
-                fontSize: dayTheme ? '18px' : '20px',
-                cursor: (bookIndex === 0 && chapter === 1) ? 'not-allowed' : 'pointer',
-                lineHeight: '1',
-                opacity: (bookIndex === 0 && chapter === 1) ? 0.3 : 1,
-                transition: 'all 0.2s ease',
-                alignSelf: 'center',
-                border: dayTheme ? '1px solid rgba(212,175,55,0.4)' : 'none',
-                background: dayTheme ? 'rgba(212,175,55,0.15)' : 'transparent',
-                borderRadius: '999px',
-                width: dayTheme ? '36px' : undefined,
-                height: dayTheme ? '36px' : undefined,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              ←
-            </button>
-            
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+    <main className="sanctuary-reader" data-reading-theme={readingTheme} data-immersive={immersiveMode || undefined} aria-busy={loading || undefined}>
+      {!immersiveMode && (
+        <div className="sanctuary-reader-toolbar">
+          <div className="sanctuary-reader-toolbar-inner">
+            <div className="sanctuary-reader-location">
               <button
                 type="button"
+                className="sanctuary-reader-select"
+                aria-label={t('bible.selectBook') + ': ' + bookName}
+                title={bookName}
+                aria-haspopup="dialog"
                 onClick={() => setShowBookPicker(true)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: dayTheme ? '#2C1810' : '#ffffff',
-                  fontSize: '32px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  padding: '0 8px',
-                  letterSpacing: '-0.02em',
-                  lineHeight: '1.1',
-                  fontFamily: 'Georgia, serif',
-                  textShadow: dayTheme ? '0 1px 3px rgba(180,120,60,0.15)' : 'none',
-                }}
               >
-                {selectedBook ? bookDisplayName(selectedBook) : t('bible.loading')}
+                <BookOpen size={16} aria-hidden="true" />
+                <span>{bookName}</span>
+                <ChevronDown size={13} aria-hidden="true" />
               </button>
               <button
                 type="button"
+                className="sanctuary-reader-select"
+                aria-label={chapterLabel}
+                aria-haspopup="dialog"
                 onClick={() => setShowChapterPicker(true)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: dayTheme ? 'rgba(160,100,40,0.8)' : 'rgba(251, 191, 36, 0.7)',
-                  fontSize: '13px',
-                  fontWeight: 400,
-                  cursor: 'pointer',
-                  padding: '0 8px',
-                  lineHeight: '1.2',
-                  fontStyle: 'italic',
-                  fontFamily: dayTheme ? 'Georgia, serif' : undefined,
-                }}
               >
-                {t('bible.chapter', { n: chapter })}
+                {chapter}
+                <ChevronDown size={13} aria-hidden="true" />
               </button>
             </div>
-            
-            <button
-              type="button"
-              className="home-gold-glass rounded-full px-4 py-2"
-              onClick={() => {
-                if (chapter < maxChapter) {
-                  setChapter(chapter + 1)
-                } else if (bookIndex < currentBooks.length - 1) {
-                  setBookIndex(bookIndex + 1)
-                  setChapter(1)
-                }
-              }}
-              disabled={bookIndex === currentBooks.length - 1 && chapter === maxChapter}
-              style={{
-                color: dayTheme ? '#8B6914' : '#D4A843',
-                fontSize: dayTheme ? '18px' : '20px',
-                cursor: (bookIndex === currentBooks.length - 1 && chapter === maxChapter) ? 'not-allowed' : 'pointer',
-                lineHeight: '1',
-                opacity: (bookIndex === currentBooks.length - 1 && chapter === maxChapter) ? 0.3 : 1,
-                transition: 'all 0.2s ease',
-                alignSelf: 'center',
-                border: dayTheme ? '1px solid rgba(212,175,55,0.4)' : 'none',
-                background: dayTheme ? 'rgba(212,175,55,0.15)' : 'transparent',
-                borderRadius: '999px',
-                width: dayTheme ? '36px' : undefined,
-                height: dayTheme ? '36px' : undefined,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              →
-            </button>
-          </div>
-          
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginTop: 4, marginBottom: 0, gap: '6px', flexShrink: 0 }}>
-            {showEnglishBibleVersions && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBibleCategory('protestant')
-                    const categoryTranslations = translationOptions.filter(opt => opt.denomination === 'Protestant')
-                    const currentInCategory = categoryTranslations.some(opt => opt.id === activeTranslationId)
-                    if (!currentInCategory && categoryTranslations.length > 0) {
-                      setActiveTranslationId(categoryTranslations[0].id)
-                    }
-                  }}
-                  style={{
-                    background: bibleCategory === 'protestant'
-                      ? 'linear-gradient(135deg, #C8960C, #D4AF37)'
-                      : (dayTheme ? 'transparent' : 'rgba(255, 255, 255, 0.05)'),
-                    border: bibleCategory === 'protestant'
-                      ? 'none'
-                      : (dayTheme ? 'none' : '1px solid rgba(255, 255, 255, 0.1)'),
-                    borderRadius: '999px',
-                    color: bibleCategory === 'protestant' ? '#1A0F00' : (dayTheme ? 'rgba(100,70,20,0.7)' : 'rgba(255, 255, 255, 0.6)'),
-                    fontSize: '11px',
-                    fontWeight: bibleCategory === 'protestant' ? 700 : 500,
-                    cursor: 'pointer',
-                    padding: '6px 16px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    transition: 'all 0.2s ease',
-                    boxShadow: bibleCategory === 'protestant' ? '0 2px 8px rgba(212,175,55,0.4)' : 'none',
-                  }}
-                >
-                  Protestant
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBibleCategory('catholic')
-                    const categoryTranslations = translationOptions.filter(opt => opt.denomination === 'Catholic')
-                    const currentInCategory = categoryTranslations.some(opt => opt.id === activeTranslationId)
-                    if (!currentInCategory && categoryTranslations.length > 0) {
-                      setActiveTranslationId(categoryTranslations[0].id)
-                    }
-                  }}
-                  style={{
-                    background: bibleCategory === 'catholic'
-                      ? 'linear-gradient(135deg, #C8960C, #D4AF37)'
-                      : (dayTheme ? 'transparent' : 'rgba(255, 255, 255, 0.05)'),
-                    border: bibleCategory === 'catholic'
-                      ? 'none'
-                      : (dayTheme ? 'none' : '1px solid rgba(255, 255, 255, 0.1)'),
-                    borderRadius: '999px',
-                    color: bibleCategory === 'catholic' ? '#1A0F00' : (dayTheme ? 'rgba(100,70,20,0.7)' : 'rgba(255, 255, 255, 0.6)'),
-                    fontSize: '11px',
-                    fontWeight: bibleCategory === 'catholic' ? 700 : 500,
-                    cursor: 'pointer',
-                    padding: '6px 16px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    transition: 'all 0.2s ease',
-                    boxShadow: bibleCategory === 'catholic' ? '0 2px 8px rgba(212,175,55,0.4)' : 'none',
-                  }}
-                >
-                  Catholic
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBibleCategory('orthodox')
-                    const categoryTranslations = translationOptions.filter(opt => opt.denomination === 'Orthodox')
-                    const currentInCategory = categoryTranslations.some(opt => opt.id === activeTranslationId)
-                    if (!currentInCategory && categoryTranslations.length > 0) {
-                      setActiveTranslationId(categoryTranslations[0].id)
-                    }
-                  }}
-                  style={{
-                    background: bibleCategory === 'orthodox'
-                      ? 'linear-gradient(135deg, #C8960C, #D4AF37)'
-                      : (dayTheme ? 'transparent' : 'rgba(255, 255, 255, 0.05)'),
-                    border: bibleCategory === 'orthodox'
-                      ? 'none'
-                      : (dayTheme ? 'none' : '1px solid rgba(255, 255, 255, 0.1)'),
-                    borderRadius: '999px',
-                    color: bibleCategory === 'orthodox' ? '#1A0F00' : (dayTheme ? 'rgba(100,70,20,0.7)' : 'rgba(255, 255, 255, 0.6)'),
-                    fontSize: '11px',
-                    fontWeight: bibleCategory === 'orthodox' ? 700 : 500,
-                    cursor: 'pointer',
-                    padding: '6px 16px',
-                    height: '32px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    transition: 'all 0.2s ease',
-                    boxShadow: bibleCategory === 'orthodox' ? '0 2px 8px rgba(212,175,55,0.4)' : 'none',
-                  }}
-                >
-                  Orthodox
-                </button>
-              </>
-            )}
-            {showEnglishBibleVersions || showHindiApiBiblePicker ? (
-              <button
-                ref={translationButtonRef}
-                type="button"
-                className="bible-translation-btn"
-                onClick={() => {
-                  if (showHindiApiBiblePicker) setShowHindiBiblePicker(true)
-                  else setShowTranslationPicker((o) => !o)
-                }}
-                style={{
-                  background: 'rgba(240, 192, 64, 0.1)',
-                  border: '1px solid rgba(240, 192, 64, 0.4)',
-                  borderRadius: '50px',
-                  color: dayTheme ? '#D4A843' : 'rgba(255, 255, 255, 0.7)',
-                  borderColor: dayTheme ? '#D4A843' : 'rgba(240, 192, 64, 0.4)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  cursor: 'pointer',
-                  padding: '0 16px',
-                  height: '40px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  transition: 'all 0.2s ease',
-                }}
-                aria-expanded={showHindiApiBiblePicker ? showHindiBiblePicker : showTranslationPicker}
-                aria-haspopup="listbox"
-              >
-                {HAS_API_BIBLE && showHindiApiBiblePicker
-                  ? hindiPillAbbr
-                  : HAS_API_BIBLE
-                    ? uiLang.toUpperCase()
-                    : selectedTranslation.label}
-              </button>
-            ) : (
-              <span className="bible-translation-btn" style={{
-                fontSize: '12px',
-                fontWeight: 600,
-                color: dayTheme ? '#D4A843' : 'rgba(255, 255, 255, 0.7)',
-                borderColor: dayTheme ? '#D4A843' : 'rgba(240, 192, 64, 0.4)',
-                padding: '0 16px',
-                height: '40px',
-                display: 'inline-flex',
-                alignItems: 'center',
-                background: 'rgba(240, 192, 64, 0.1)',
-                border: '1px solid rgba(240, 192, 64, 0.4)',
-                borderRadius: '50px',
-              }}>
-                {getBibleSlug ? String(getBibleSlug).toUpperCase() : ''}
-              </span>
-            )}
-
-            <span
-              title={isCurrentChapterOffline ? 'Available offline' : 'Not saved offline'}
-              aria-label={isCurrentChapterOffline ? 'Chapter available offline' : 'Chapter not available offline'}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '40px',
-                height: '40px',
-                borderRadius: '50px',
-                background: isCurrentChapterOffline ? 'rgba(212, 168, 67, 0.18)' : 'rgba(255, 255, 255, 0.08)',
-                border: `1px solid ${isCurrentChapterOffline ? 'rgba(212, 168, 67, 0.5)' : 'rgba(255, 255, 255, 0.2)'}`,
-                color: isCurrentChapterOffline ? '#D4A843' : 'rgba(255, 255, 255, 0.7)',
-                fontSize: '16px',
-                lineHeight: 1,
-              }}
-            >
-              {isCurrentChapterOffline ? '📥' : '🌐'}
-            </span>
-            
-            {onModeChange && (
+            <div className="sanctuary-reader-edition">
               <button
                 type="button"
-                className="bible-read-btn"
-                onClick={() => onModeChange('read')}
-                style={{
-                  background: '#D4A843',
-                  color: '#ffffff',
-                  border: 'none',
-                  borderRadius: '50px',
-                  padding: '0 16px',
-                  height: '40px',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  display: 'flex',
-                  alignItems: 'center',
-                  transition: 'all 0.2s ease',
-                }}
+                className="sanctuary-reader-select"
+                aria-label={t('settings.uiLanguage') + ': ' + LANGUAGE_NAMES[uiLang]}
+                aria-haspopup="dialog"
+                onClick={() => setShowLanguagePicker(true)}
               >
-                {t('bible.read')}
+                <Globe size={15} aria-hidden="true" />
+                {uiLang.toUpperCase()}
               </button>
-            )}
-            
-            <button
-              type="button"
-              className="home-gold-glass rounded-full"
-              onClick={() => setShowReadingControls(true)}
-              style={{
-                color: '#D4A843',
-                fontSize: '18px',
-                cursor: 'pointer',
-                width: '40px',
-                height: '40px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.2s ease',
-                border: 'none',
-                background: 'transparent',
-              }}
-              aria-label="Reading settings"
-            >
-              ⚙
-            </button>
+              {showEnglishBibleVersions || showHindiApiBiblePicker ? (
+                <button
+                  type="button"
+                  className="sanctuary-reader-select sanctuary-reader-version"
+                  aria-label={t('bible.translation') + ': ' + versionLabel}
+                  aria-haspopup="dialog"
+                  onClick={() => {
+                    if (showHindiApiBiblePicker) setShowHindiBiblePicker(true)
+                    else setShowTranslationPicker(true)
+                  }}
+                >
+                  {versionCode}
+                  <ChevronDown size={13} aria-hidden="true" />
+                </button>
+              ) : (
+                <span className="sanctuary-reader-version" title={t('bible.translation')}>{versionCode}</span>
+              )}
+              {onModeChange && (
+                <button type="button" className="sanctuary-reader-select" onClick={() => onModeChange('read')}>
+                  {t('bible.read')}
+                </button>
+              )}
+              <button
+                className="sanctuary-reader-icon"
+                type="button"
+                aria-label={t('bible.readerSettings')}
+                aria-haspopup="dialog"
+                onClick={() => setShowReadingControls(true)}
+              >
+                <Settings2 size={19} aria-hidden="true" />
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
-      {/* ZONE 3 — Scrollable Bible text only */}
-      <div
-        ref={verseContainerRef}
-        onClick={() => {
-          if (!immersiveMode) {
-            setImmersiveMode(true)
-            setShowImmersiveHint(true)
-            setTimeout(() => setShowImmersiveHint(false), 2000)
-          } else {
-            setImmersiveMode(false)
-          }
-        }}
-        style={{
-          position: 'fixed',
-          top: BIBLE_SCROLL_TOP_OFFSET,
-          bottom: BIBLE_SCROLL_BOTTOM_PX,
-          left: 0,
-          right: 0,
-          overflowY: 'auto',
-          WebkitOverflowScrolling: 'touch',
-          paddingTop: '8px',
-          paddingBottom: '0',
-          paddingLeft: '16px',
-          paddingRight: '16px',
-          zIndex: 40,
-          boxSizing: 'border-box',
-          background: 'transparent',
-        }}
-      >
-        <div style={{ maxWidth: '680px', margin: '0 auto', width: '100%', animation: 'fadeIn 0.6s ease-out', padding: '0', minHeight: '50vh' }}>
-          {loading ? (
-            <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '50vh', paddingBottom: '80px', padding: '80px 24px' }}>
-              {/* Gold skeleton loading state */}
-              {[...Array(8)].map((_, i) => (
-                <div
-                  key={i}
-                  style={{
-                    width: `${60 + Math.random() * 30}%`,
-                    height: '12px',
-                    background: 'rgba(212, 168, 67, 0.2)',
-                    borderRadius: '4px',
-                    marginBottom: '12px',
-                    animation: 'pulse 1.5s ease-in-out infinite',
-                    animationDelay: `${i * 0.1}s`,
-                  }}
-                />
-              ))}
+      <div className="sanctuary-reader-scroll" ref={verseContainerRef} onClick={toggleImmersive}>
+        <article className="sanctuary-reader-paper" aria-labelledby="sanctuary-reader-chapter" aria-busy={loading || undefined}>
+          <div className="sanctuary-reader-masthead">
+            {!immersiveMode && (
+              <button
+                className="sanctuary-reader-icon"
+                type="button"
+                aria-label={previousLabel}
+                disabled={bookIndex === 0 && chapter === 1}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (chapter > 1) goToPreviousChapter()
+                  else {
+                    setBookIndex(bookIndex - 1)
+                    setChapter(currentBooks[bookIndex - 1]?.chapters || 1)
+                  }
+                }}
+              >
+                <ChevronLeft size={21} aria-hidden="true" />
+              </button>
+            )}
+            <div className="sanctuary-reader-heading">
+              <p className="sanctuary-reader-kicker">{chapterLabel}</p>
+              <h2 id="sanctuary-reader-chapter">{bookName}</h2>
+              <div className="sanctuary-reader-ornament" aria-hidden="true"><span /></div>
+              {isCurrentChapterOffline && (
+                <p className="sanctuary-reader-offline">
+                  <CloudDownload size={13} aria-hidden="true" />
+                  {t('bible.readerOffline')}
+                </p>
+              )}
+            </div>
+            {!immersiveMode && (
+              <button
+                className="sanctuary-reader-icon"
+                type="button"
+                aria-label={nextLabel}
+                disabled={bookIndex === currentBooks.length - 1 && chapter === maxChapter}
+                onClick={(event) => {
+                  event.stopPropagation()
+                  if (chapter < maxChapter) goToNextChapter()
+                  else {
+                    setBookIndex(bookIndex + 1)
+                    setChapter(1)
+                  }
+                }}
+              >
+                <ChevronRight size={21} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+          {loading && !verses.length ? (
+            <div className="sanctuary-reader-status">
+              <TextSkeleton label={t('bible.loading')} />
+            </div>
+          ) : !verses.length ? (
+            <div className="sanctuary-reader-status">
+              <p role="status">{t('bible.readerUnavailable')}</p>
+              <button className="sanctuary-reader-select" type="button" onClick={(event) => {
+                event.stopPropagation()
+                setRetryCount((count) => count + 1)
+              }}>
+                {t('bible.readerRetry')}
+              </button>
             </div>
           ) : (
-            <div
-              className="bible-verse-well"
-              style={{
-                color: dayTheme ? '#1C1008' : 'rgba(255, 255, 255, 0.92)',
-                fontSize: `${fontSize}px`,
-                lineHeight: dayTheme ? '1.75' : '1.9',
-                fontFamily: 'Georgia, serif',
-                minHeight: '50vh',
-              }}
-            >
-              {verses.map((v) => (
-                (() => {
-                  const isJumpHighlight =
-                    jumpHighlightTarget &&
-                    jumpHighlightTarget.book === bookKey &&
-                    Number(jumpHighlightTarget.chapter) === Number(chapter) &&
-                    Number(jumpHighlightTarget.verse) === Number(v.verse)
-                  return (
-                <p
-                  key={v.verse}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    openVerseMenu(v.verse, e.clientX, e.clientY)
-                  }}
-                  style={{
-                    marginBottom: dayTheme ? '8px' : '16px',
-                    textAlign: 'left',
-                    cursor: 'pointer',
-                    background: dayTheme
-                      ? 'transparent'
-                      : (highlightsByVerse[String(v.verse)] || isJumpHighlight ? 'rgba(251, 191, 36, 0.08)' : 'transparent'),
-                    color: dayTheme ? '#1C1008' : 'rgba(255, 255, 255, 0.92)',
-                    borderLeft: dayTheme
-                      ? (highlightsByVerse[String(v.verse)] || isJumpHighlight ? '3px solid rgba(251,191,36,0.6)' : 'none')
-                      : (highlightsByVerse[String(v.verse)] || isJumpHighlight ? '3px solid rgba(251, 191, 36, 0.6)' : 'none'),
-                    borderTop: 'none',
-                    borderRight: 'none',
-                    borderBottom: 'none',
-                    paddingTop: '4px',
-                    paddingBottom: '4px',
-                    paddingLeft: (highlightsByVerse[String(v.verse)] || isJumpHighlight) ? '12px' : '0',
-                    paddingRight: '0',
-                    borderRadius: dayTheme ? '0' : (highlightsByVerse[String(v.verse)] || isJumpHighlight ? '0' : '0'),
-                    boxShadow: 'none',
-                    backdropFilter: 'none',
-                    WebkitBackdropFilter: 'none',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  <sup
-                    style={{
-                      color: dayTheme ? '#C8960C' : '#FBBF24',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      marginRight: '6px',
-                      verticalAlign: 'super',
-                      fontFamily: dayTheme ? 'Georgia, serif' : undefined,
-                    }}
+            <div className="sanctuary-reader-verses" style={{ fontSize: `${fontSize}px` }}>
+              {verses.map((v) => {
+                const verseKey = String(v.verse)
+                const isJumpHighlight = jumpHighlightTarget?.book === bookKey &&
+                  Number(jumpHighlightTarget.chapter) === chapter &&
+                  Number(jumpHighlightTarget.verse) === Number(v.verse)
+                return (
+                  <div
+                    key={verseKey}
+                    id={`sanctuary-reader-verse-${verseKey}`}
+                    className="sanctuary-reader-verse"
+                    data-highlighted={(highlightsByVerse[verseKey] || isJumpHighlight) ? true : undefined}
                   >
-                    {v.verse}
-                  </sup>
-                  {cleanVerseText(v.text)}
-                  {notesByVerse[String(v.verse)] ? (
                     <button
+                      className="sanctuary-reader-verse-main"
                       type="button"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        openNoteViewer(v.verse)
+                      onClick={(event) => {
+                        event.stopPropagation()
+                        if (window.getSelection()?.type === 'Range') return
+                        openVerseMenu(v.verse)
                       }}
-                      style={{
-                        background: 'rgba(251, 191, 36, 0.15)',
-                        border: '1px solid rgba(251, 191, 36, 0.3)',
-                        cursor: 'pointer',
-                        padding: '4px 10px',
-                        margin: '0 0 0 8px',
-                        color: '#FBBF24',
-                        fontSize: '12px',
-                        fontWeight: 600,
-                        borderRadius: '99px',
-                        transition: 'all 0.2s ease',
-                      }}
-                      aria-label={`View note for verse ${v.verse}`}
-                      title="View note"
+                      aria-haspopup="dialog"
                     >
-                      📝
+                      <span className="sanctuary-reader-verse-number">{v.verse}</span>
+                      <span className="sanctuary-reader-verse-text">{cleanVerseText(v.text)}</span>
                     </button>
-                  ) : null}
-                </p>
-                  )
-                })()
-              ))}
+                    {notesByVerse[verseKey] && (
+                      <button
+                        className="sanctuary-reader-icon sanctuary-reader-verse-note"
+                        type="button"
+                        onClick={(event) => {
+                          event.stopPropagation()
+                          openNoteViewer(v.verse)
+                        }}
+                        aria-label={t('bible.readerViewNote', { n: v.verse })}
+                      >
+                        <NotebookPen size={16} aria-hidden="true" />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
             </div>
           )}
-        </div>
+        </article>
       </div>
 
-      {/* Verse action menu (portaled) */}
-      {verseMenuRect &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <>
-            <div
-              onClick={() => {
-                setVerseMenuRect(null)
-                setActiveVerse(null)
-              }}
-              style={{ position: 'fixed', inset: 0, zIndex: 10030, background: 'rgba(0, 0, 0, 0.5)' }}
-              aria-hidden
-            />
-            <div
-              style={{
-                position: 'fixed',
-                bottom: 0,
-                left: 0,
-                right: 0,
-                zIndex: 10031,
-                background: 'rgba(6, 15, 38, 0.75)',
-                backdropFilter: 'blur(28px)',
-                WebkitBackdropFilter: 'blur(28px)',
-                borderTop: '1px solid rgba(255, 255, 255, 0.09)',
-                borderRadius: '24px 24px 0 0',
-                padding: '24px',
-                animation: 'slideUp 0.3s ease-out',
-              }}
-              onClick={(e) => e.stopPropagation()}
-              role="menu"
-              aria-label="Verse options"
-            >
-              <div style={{ maxWidth: '680px', margin: '0 auto' }}>
-                <p style={{ margin: '0 0 20px', fontSize: '11px', fontWeight: 600, letterSpacing: '0.18em', color: '#F0C040', textTransform: 'uppercase', textAlign: 'center' }}>
-                  Verse {activeVerse ?? ''}
-                </p>
-                <div style={{ display: 'flex', gap: '12px', justifyContent: 'center', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    onClick={() => saveHighlight(activeVerse)}
-                    style={{
-                      background: 'rgba(240, 192, 64, 0.15)',
-                      border: '1px solid rgba(240, 192, 64, 0.3)',
-                      color: '#F0C040',
-                      borderRadius: '16px',
-                      padding: '12px 20px',
-                      cursor: 'pointer',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    � Highlight
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openAddNote(activeVerse)}
-                    style={{
-                      background: 'rgba(240, 192, 64, 0.15)',
-                      border: '1px solid rgba(240, 192, 64, 0.3)',
-                      color: '#F0C040',
-                      borderRadius: '16px',
-                      padding: '12px 20px',
-                      cursor: 'pointer',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    📝 Note
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openCrossReferences(activeVerse)}
-                    style={{
-                      background: 'rgba(240, 192, 64, 0.15)',
-                      border: '1px solid rgba(240, 192, 64, 0.3)',
-                      color: '#F0C040',
-                      borderRadius: '16px',
-                      padding: '12px 20px',
-                      cursor: 'pointer',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    🔗 Cross Ref
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => openStrongsConcordance(activeVerse)}
-                    style={{
-                      background: 'rgba(240, 192, 64, 0.15)',
-                      border: '1px solid rgba(240, 192, 64, 0.3)',
-                      color: '#F0C040',
-                      borderRadius: '16px',
-                      padding: '12px 20px',
-                      cursor: 'pointer',
-                      fontWeight: 600,
-                      fontSize: '14px',
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    📖 Strong's
-                  </button>
-                </div>
-              </div>
-            </div>
-          </>,
-          document.body,
-        )}
+      {showVerseMenu && (
+        <ReaderSheet
+          title={t('bible.readerVerse', { n: activeVerse })}
+          theme={readingTheme}
+          closeLabel={t('common.close')}
+          onClose={() => { setShowVerseMenu(false); setActiveVerse(null) }}
+        >
+          <div className="sanctuary-reader-actions">
+            <button type="button" onClick={() => saveHighlight(activeVerse)}>
+              <Highlighter size={17} aria-hidden="true" />{t('bible.readerHighlight')}
+            </button>
+            <button type="button" onClick={() => openAddNote(activeVerse)}>
+              <NotebookPen size={17} aria-hidden="true" />{t('bible.readerNote')}
+            </button>
+            <button type="button" onClick={() => openCrossReferences(activeVerse)}>
+              <Link2 size={17} aria-hidden="true" />{t('bible.readerCrossReferences')}
+            </button>
+            <button type="button" onClick={() => openStrongsConcordance(activeVerse)}>
+              <BookOpen size={17} aria-hidden="true" />{t('bible.readerStrongs')}
+            </button>
+            <button type="button" onClick={() => {
+              const verse = verses.find((item) => String(item.verse) === String(activeVerse))
+              const share = new URLSearchParams({
+                section: 'scripture',
+                ref: `${bookName} ${chapter}:${activeVerse}`.slice(0, 80),
+                text: cleanVerseText(verse?.text || '').slice(0, 500),
+              })
+              setShowVerseMenu(false)
+              navigate(`/community?${share.toString()}`)
+            }}>
+              <MessageCircle size={17} aria-hidden="true" />{t('bible.readerShareCommunity')}
+            </button>
+          </div>
+        </ReaderSheet>
+      )}
 
       {/* Add Note modal */}
       {showNoteModal && typeof document !== 'undefined'
@@ -2084,7 +1440,7 @@ export default function BibleReader({ open, onModeChange }) {
               onClick={() => setShowNoteModal(false)}
             >
               <div
-                className="glass-panel"
+                className="glass-panel sanctuary-reader-study" data-reading-theme={readingTheme}
                 style={{
                   width: 'min(520px, calc(100vw - 24px))',
                   borderRadius: '18px',
@@ -2179,7 +1535,7 @@ export default function BibleReader({ open, onModeChange }) {
               onClick={() => setShowCrossRefsModal(false)}
             >
               <div
-                className="glass-panel"
+                className="glass-panel sanctuary-reader-study" data-reading-theme={readingTheme}
                 style={{
                   width: 'min(560px, calc(100vw - 24px))',
                   maxHeight: 'min(78vh, 720px)',
@@ -2278,7 +1634,7 @@ export default function BibleReader({ open, onModeChange }) {
               }}
             >
               <div
-                className="glass-panel"
+                className="glass-panel sanctuary-reader-study" data-reading-theme={readingTheme}
                 style={{
                   width: 'min(560px, calc(100vw - 24px))',
                   maxHeight: 'min(80vh, 760px)',
@@ -2417,7 +1773,7 @@ export default function BibleReader({ open, onModeChange }) {
               onClick={() => setShowNoteViewer(false)}
             >
               <div
-                className="glass-panel"
+                className="glass-panel sanctuary-reader-study" data-reading-theme={readingTheme}
                 style={{
                   width: 'min(520px, calc(100vw - 24px))',
                   borderRadius: '18px',
@@ -2501,795 +1857,170 @@ export default function BibleReader({ open, onModeChange }) {
           )
         : null}
 
-      {/* ZONE 4 — Chapter / font nav (floating pill above bottom tab bar). ZONE 5 — tab bar: fixed in App. */}
-      <div
-        className="bible-reader-bottom-controls home-gold-glass rounded-full"
-        style={{
-          position: 'fixed',
-          bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
-          left: 16,
-          right: 16,
-          height: 'auto',
-          zIndex: 90,
-          paddingTop: '8px',
-          paddingBottom: '8px',
-          paddingLeft: '24px',
-          paddingRight: '24px',
-          boxSizing: 'border-box',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: '12px',
-          maxWidth: '680px',
-          margin: '0 auto',
-          background: dayTheme ? 'rgba(255,248,230,0.92)' : undefined,
-          backdropFilter: dayTheme ? 'blur(16px)' : undefined,
-          WebkitBackdropFilter: dayTheme ? 'blur(16px)' : undefined,
-          border: dayTheme ? '1px solid rgba(212,175,55,0.35)' : undefined,
-          borderRadius: '999px',
-          boxShadow: dayTheme
-            ? '0 4px 24px rgba(180,140,60,0.2), inset 0 1px 0 rgba(255,255,255,0.8)'
-            : '0 8px 32px rgba(0, 0, 0, 0.4)',
-          transition: 'opacity 0.3s ease, transform 0.3s ease',
-          opacity: immersiveMode ? 0 : 1,
-          transform: immersiveMode ? 'translateY(20px)' : 'translateY(0)',
-          animation: 'slideUp 0.4s ease-out 0.2s both',
-        }}
-      >
-        <div style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'flex-start' }}>
-          <button
-            type="button"
-            onClick={goToPreviousChapter}
-            disabled={chapter === 1 || loading}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: dayTheme ? '#8B6914' : 'rgba(255, 255, 255, 0.6)',
-              fontSize: '14px',
-              fontWeight: dayTheme ? 600 : 500,
-              cursor: chapter === 1 || loading ? 'not-allowed' : 'pointer',
-              padding: '4px 12px',
-              lineHeight: 1.2,
-              opacity: chapter === 1 || loading ? 0.3 : 1,
-              transition: 'all 0.2s ease',
-            }}
-          >
-            ← Prev
-          </button>
-        </div>
-        <div
-          style={{ flex: '0 0 auto', display: 'flex', alignItems: 'center', gap: '8px' }}
-          aria-label="Bible text size"
-        >
-          <button
-            type="button"
-            onClick={() => {
-              setFontSize((s) => {
-                const next = clampBibleFontSize(s - BIBLE_FONT_STEP)
-                try {
-                  localStorage.setItem(userStorageKey(user?.id, 'bible-font-size'), String(next))
-                } catch {
-                  /* ignore */
-                }
-                return next
-              })
-            }}
-            disabled={fontSize <= BIBLE_FONT_MIN}
-            style={{
-              background: dayTheme ? 'rgba(212,175,55,0.15)' : 'transparent',
-              border: dayTheme ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
-              color: dayTheme ? '#8B6914' : 'rgba(255, 255, 255, 0.8)',
-              fontSize: '14px',
-              fontWeight: 700,
-              cursor: fontSize <= BIBLE_FONT_MIN ? 'not-allowed' : 'pointer',
-              padding: '4px 12px',
-              opacity: fontSize <= BIBLE_FONT_MIN ? 0.35 : 1,
-              borderRadius: '8px',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            A-
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setFontSize((s) => {
-                const next = clampBibleFontSize(s + BIBLE_FONT_STEP)
-                try {
-                  localStorage.setItem(userStorageKey(user?.id, 'bible-font-size'), String(next))
-                } catch {
-                  /* ignore */
-                }
-                return next
-              })
-            }}
-            disabled={fontSize >= BIBLE_FONT_MAX}
-            style={{
-              background: dayTheme ? 'rgba(212,175,55,0.15)' : 'transparent',
-              border: dayTheme ? '1px solid rgba(212,175,55,0.3)' : '1px solid rgba(255, 255, 255, 0.2)',
-              color: dayTheme ? '#8B6914' : 'rgba(255, 255, 255, 0.8)',
-              fontSize: '14px',
-              fontWeight: 700,
-              cursor: fontSize >= BIBLE_FONT_MAX ? 'not-allowed' : 'pointer',
-              padding: '4px 12px',
-              opacity: fontSize >= BIBLE_FONT_MAX ? 0.35 : 1,
-              borderRadius: '8px',
-              transition: 'all 0.2s ease',
-            }}
-          >
-            A+
-          </button>
-        </div>
-        <div style={{ flex: '0 0 auto', display: 'flex', justifyContent: 'flex-end' }}>
-          <button
-            type="button"
-            onClick={goToNextChapter}
-            disabled={chapter === maxChapter || loading}
-            style={{
-              background: 'transparent',
-              border: 'none',
-              color: dayTheme ? '#8B6914' : '#D4A843',
-              fontSize: '14px',
-              fontWeight: dayTheme ? 600 : 600,
-              cursor: chapter === maxChapter || loading ? 'not-allowed' : 'pointer',
-              padding: '4px 12px',
-              lineHeight: 1.2,
-              opacity: chapter === maxChapter || loading ? 0.3 : 1,
-              transition: 'all 0.2s ease',
-            }}
-          >
-            Next →
-          </button>
-        </div>
-      </div>
-
-      {/* Immersive mode hint indicator */}
-      {showImmersiveHint && immersiveMode && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 'calc(140px + env(safe-area-inset-bottom, 0px))',
-            left: '50%',
-            transform: 'translateX(-50%)',
-            zIndex: 100,
-            background: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(8px)',
-            WebkitBackdropFilter: 'blur(8px)',
-            padding: '8px 16px',
-            borderRadius: '999px',
-            color: 'rgba(255, 255, 255, 0.8)',
-            fontSize: '12px',
-            fontWeight: 500,
-            animation: 'fadeIn 0.3s ease-out',
-          }}
-        >
-          Tap to exit
+      {immersiveMode ? (
+        <button className="sanctuary-reader-return sanctuary-reader-select" type="button" onClick={toggleImmersive}>
+          <X size={16} aria-hidden="true" />{t('bible.readerExitFocus')}
+        </button>
+      ) : (
+        <div className="sanctuary-reader-dock">
+          <div className="sanctuary-reader-dock-inner">
+            <button className="sanctuary-reader-select" type="button" aria-label={previousLabel} onClick={goToPreviousChapter} disabled={chapter === 1 || loading}>
+              <ChevronLeft size={18} aria-hidden="true" />{t('bible.readerPrevShort')}
+            </button>
+            <div className="sanctuary-reader-font" role="group" aria-label={t('settings.fontSize')}>
+              <button className="sanctuary-reader-select" type="button" aria-label={t('bible.readerSmaller')} onClick={() => changeFontSize(-BIBLE_FONT_STEP)} disabled={fontSize <= BIBLE_FONT_MIN}>
+                A−
+              </button>
+              <button className="sanctuary-reader-select" type="button" aria-label={t('bible.readerLarger')} onClick={() => changeFontSize(BIBLE_FONT_STEP)} disabled={fontSize >= BIBLE_FONT_MAX}>
+                A+
+              </button>
+            </div>
+            <button className="sanctuary-reader-select" type="button" aria-label={nextLabel} onClick={goToNextChapter} disabled={chapter === maxChapter || loading}>
+              {t('bible.readerNextShort')}<ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
         </div>
       )}
 
-      {/* Book Picker Modal */}
-      {showBookPicker && typeof document !== 'undefined' ? createPortal(
-        <>
-          <div
-            onClick={() => setShowBookPicker(false)}
-            style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0, 0, 0, 0.5)' }}
-            aria-hidden
-          />
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              zIndex: 201,
-              maxHeight: '85vh',
-              background: dayTheme ? 'rgba(245, 240, 225, 0.95)' : 'rgba(6, 15, 38, 0.75)',
-              backdropFilter: 'blur(28px)',
-              WebkitBackdropFilter: 'blur(28px)',
-              borderTop: dayTheme ? '1px solid rgba(212, 168, 67, 0.3)' : '1px solid rgba(255, 255, 255, 0.09)',
-              borderRadius: '24px 24px 0 0',
-              padding: '24px',
-              animation: 'slideUp 0.3s ease-out',
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Book selector"
-          >
-            <div style={{ maxWidth: '680px', margin: '0 auto' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2 style={{
-                  color: dayTheme ? '#D4A843' : '#F0C040',
-                  fontSize: '20px',
-                  fontWeight: 600,
-                  margin: 0
-                }}>
-                  {t('bible.selectBook')}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowBookPicker(false)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'rgba(255, 255, 255, 0.6)',
-                    fontSize: '24px',
-                    cursor: 'pointer',
-                    padding: '8px',
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div style={{
-                maxHeight: '50vh',
-                overflowY: 'auto',
-                paddingBottom: '20px'
-              }}>
-                {/* Old Testament Section */}
-                <div style={{ marginBottom: '20px' }}>
-                  <h3 style={{
-                    color: dayTheme ? '#D4A843' : '#F0C040',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    margin: '0 0 12px 0',
-                    textTransform: 'uppercase',
-                    letterSpacing: '1px',
-                  }}>
-                    Old Testament
-                  </h3>
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '12px',
-                  }}>
-                    {currentBooks.slice(0, OLD_TESTAMENT_LAST_INDEX + 1)
-                      .map((book, idx) => (
-                        <button
-                          key={book.name}
-                          type="button"
-                          onClick={() => handleBookSelect(idx)}
-                          style={{
-                            background: idx === bookIndex
-                              ? (dayTheme ? 'rgba(212, 168, 67, 0.2)' : 'rgba(240, 192, 64, 0.15)')
-                              : (dayTheme ? 'rgba(212, 168, 67, 0.08)' : 'rgba(255, 255, 255, 0.04)'),
-                            border: idx === bookIndex
-                              ? (dayTheme ? '1px solid rgba(212, 168, 67, 0.5)' : '1px solid rgba(240, 192, 64, 0.4)')
-                              : (dayTheme ? '1px solid rgba(212, 168, 67, 0.2)' : '1px solid rgba(255, 255, 255, 0.1)'),
-                            color: idx === bookIndex
-                              ? (dayTheme ? '#D4A843' : '#F0C040')
-                              : (dayTheme ? 'rgba(10, 20, 50, 0.85)' : 'rgba(255, 255, 255, 0.85)'),
-                            fontSize: '14px',
-                            fontWeight: idx === bookIndex ? 600 : 500,
-                            cursor: 'pointer',
-                            padding: '14px 12px',
-                            borderRadius: '12px',
-                            textAlign: 'left',
-                            transition: 'all 0.2s ease',
-                          }}
-                        >
-                          {bookDisplayName(book)}
-                        </button>
-                      ))}
-                  </div>
-                </div>
-
-                {/* Deuterocanonical Section - shown inline in OT for Catholic/Orthodox since each denomination has its own list */}
-
-                {/* New Testament Section */}
-                <div>
-                  <h3 style={{
-                    color: dayTheme ? '#D4A843' : '#F0C040',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    margin: '0 0 12px 0',
-                    textTransform: 'uppercase',
-                    letterSpacing: '1px',
-                  }}>
-                    New Testament
-                  </h3>
-                  <div style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '12px',
-                  }}>
-                    {currentBooks.slice(OLD_TESTAMENT_LAST_INDEX + 1)
-                      .map((book, idx) => {
-                        const actualIndex = OLD_TESTAMENT_LAST_INDEX + 1 + idx
-                        return (
-                          <button
-                            key={book.name}
-                            type="button"
-                            onClick={() => handleBookSelect(actualIndex)}
-                            style={{
-                              background: actualIndex === bookIndex
-                                ? (dayTheme ? 'rgba(212, 168, 67, 0.2)' : 'rgba(240, 192, 64, 0.15)')
-                                : (dayTheme ? 'rgba(212, 168, 67, 0.08)' : 'rgba(255, 255, 255, 0.04)'),
-                              border: actualIndex === bookIndex
-                                ? (dayTheme ? '1px solid rgba(212, 168, 67, 0.5)' : '1px solid rgba(240, 192, 64, 0.4)')
-                                : (dayTheme ? '1px solid rgba(212, 168, 67, 0.2)' : '1px solid rgba(255, 255, 255, 0.1)'),
-                              color: actualIndex === bookIndex
-                                ? (dayTheme ? '#D4A843' : '#F0C040')
-                                : (dayTheme ? 'rgba(10, 20, 50, 0.85)' : 'rgba(255, 255, 255, 0.85)'),
-                              fontSize: '14px',
-                              fontWeight: actualIndex === bookIndex ? 600 : 500,
-                              cursor: 'pointer',
-                              padding: '14px 12px',
-                              borderRadius: '12px',
-                              textAlign: 'left',
-                              transition: 'all 0.2s ease',
-                            }}
-                          >
-                            {bookDisplayName(book)}
-                          </button>
-                        )
-                      })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </>,
-        document.body,
-      ) : null}
-
-      {/* Translation dropdown — portaled + anchored to WEB pill (see Journal modals pattern) */}
-      {showTranslationPicker &&
-        showEnglishBibleVersions &&
-        translationDropdownRect &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <>
-            <div
-              onClick={() => setShowTranslationPicker(false)}
-              style={{
-                position: 'fixed',
-                inset: 0,
-                zIndex: 10019,
-                background: 'transparent',
-              }}
-              aria-hidden
-            />
-            <div
-              className="read-translation-picker"
-              style={{
-                position: 'fixed',
-                top: `max(${translationDropdownRect.top}px, calc(env(safe-area-inset-top, 0px) + 8px))`,
-                left: translationDropdownRect.left,
-                width: 200,
-                boxSizing: 'border-box',
-                zIndex: 10020,
-                background: 'var(--glass-bg)',
-                border: '1px solid var(--glass-border-hover)',
-                borderRadius: '12px',
-                padding: '10px 8px 8px',
-                maxHeight: 'min(200px, calc(100dvh - env(safe-area-inset-top, 0px) - 16px))',
-                overflowY: 'auto',
-                overflowX: 'hidden',
-                pointerEvents: 'auto',
-                boxShadow: 'var(--glass-shadow)',
-                color: 'var(--text-primary)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-              }}
-              role="listbox"
-              aria-label={t('bible.translation')}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <p
-                className="read-translation-picker__title"
-                style={{
-                  color: 'var(--text-primary)',
-                  fontSize: '11px',
-                  fontWeight: 700,
-                  margin: '0 6px 6px',
-                  letterSpacing: '0.06em',
-                  textTransform: 'uppercase',
-                }}
-              >
-                {t('bible.translation')}
-              </p>
-              <p
-                className="read-translation-picker__note"
-                style={{
-                  color: 'var(--text-muted)',
-                  fontSize: '10px',
-                  margin: '0 6px 8px',
-                  lineHeight: 1.35,
-                }}
-              >
-                {HAS_API_BIBLE ? t('bible.apiFollowsAppLanguage') : t('bible.publicDomainNote')}
-              </p>
-              {!HAS_API_BIBLE ? (
-                <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-                  {filteredTranslationOptions.map((opt, index) => {
-                    const active = opt.id === activeTranslationId
-                    return (
-                      <li
-                        key={opt.id}
-                        style={{
-                          margin: 0,
-                          padding: 0,
-                          borderBottom:
-                            index < filteredTranslationOptions.length - 1
-                              ? '1px solid var(--glass-border)'
-                              : 'none',
-                        }}
-                      >
-                        <button
-                          type="button"
-                          role="option"
-                          aria-selected={active}
-                          onClick={() => {
-                            setActiveTranslationId(opt.id)
-                            setShowTranslationPicker(false)
-                          }}
-                          style={{
-                            background: active ? 'var(--glass-bg-hover)' : 'transparent',
-                            border: active ? '1px solid var(--glass-border-hover)' : '1px solid transparent',
-                            borderRadius: '8px',
-                            color: 'var(--text-primary)',
-                            cursor: 'pointer',
-                            padding: '10px 10px',
-                            textAlign: 'left',
-                            width: '100%',
-                            display: 'block',
-                            transition: 'background 0.15s ease',
-                          }}
-                        >
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-                            <span
-                              className="read-translation-picker__label"
-                              style={{
-                                fontSize: '14px',
-                                fontWeight: 700,
-                                color: active ? '#F0C040' : 'var(--text-primary)',
-                                display: 'block',
-                                flex: 1,
-                              }}
-                            >
-                              {opt.label}
-                            </span>
-                            <span
-                              style={{
-                                fontSize: '9px',
-                                fontWeight: 600,
-                                textTransform: 'uppercase',
-                                letterSpacing: '0.05em',
-                                padding: '2px 6px',
-                                borderRadius: '4px',
-                                background: opt.denomination === 'Catholic' 
-                                  ? 'rgba(192, 64, 64, 0.2)' 
-                                  : opt.denomination === 'Orthodox'
-                                    ? 'rgba(64, 128, 192, 0.2)'
-                                    : 'rgba(240, 192, 64, 0.15)',
-                                color: opt.denomination === 'Catholic'
-                                  ? '#E06666'
-                                  : opt.denomination === 'Orthodox'
-                                    ? '#6699CC'
-                                    : '#D4A843',
-                                border: `1px solid ${opt.denomination === 'Catholic'
-                                  ? 'rgba(192, 64, 64, 0.3)'
-                                  : opt.denomination === 'Orthodox'
-                                    ? 'rgba(64, 128, 192, 0.3)'
-                                    : 'rgba(240, 192, 64, 0.3)'}`,
-                              }}
-                            >
-                              {opt.denomination}
-                            </span>
-                          </div>
-                          <span
-                            className="read-translation-picker__sublabel"
-                            style={{
-                              fontSize: '11px',
-                              fontWeight: 500,
-                              color: 'var(--text-secondary)',
-                              display: 'block',
-                              marginTop: '2px',
-                              lineHeight: 1.3,
-                            }}
-                          >
-                            {opt.subtitle}
-                          </span>
-                        </button>
-                      </li>
-                    )
-                  })}
-                </ul>
-              ) : null}
-              <button
-                type="button"
-                className="read-translation-picker__close"
-                onClick={() => setShowTranslationPicker(false)}
-                style={{
-                  background: 'none',
-                  border: 'none',
-                  color: 'var(--text-muted)',
-                  fontSize: '12px',
-                  cursor: 'pointer',
-                  marginTop: '6px',
-                  padding: '8px 10px',
-                  width: '100%',
-                }}
-              >
-                {t('common.close')}
-              </button>
-            </div>
-          </>,
-          document.body,
-        )}
-
-      {/* Chapter Picker Modal */}
-      {showChapterPicker && typeof document !== 'undefined' ? createPortal(
-        <>
-          <div
-            onClick={() => setShowChapterPicker(false)}
-            style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0, 0, 0, 0.5)' }}
-            aria-hidden
-          />
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              zIndex: 201,
-              maxHeight: '85vh',
-              background: 'rgba(6, 15, 38, 0.75)',
-              backdropFilter: 'blur(28px)',
-              WebkitBackdropFilter: 'blur(28px)',
-              borderTop: '1px solid rgba(255, 255, 255, 0.09)',
-              borderRadius: '24px 24px 0 0',
-              padding: '24px',
-              animation: 'slideUp 0.3s ease-out',
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Chapter selector"
-          >
-            <div style={{ maxWidth: '680px', margin: '0 auto' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
-                <h2 style={{ 
-                  color: '#F0C040', 
-                  fontSize: '20px', 
-                  fontWeight: 600, 
-                  margin: 0
-                }}>
-                  {selectedBook ? bookDisplayName(selectedBook) : ''}
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowChapterPicker(false)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'rgba(255, 255, 255, 0.6)',
-                    fontSize: '24px',
-                    cursor: 'pointer',
-                    padding: '8px',
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-              <div style={{ 
-                display: 'grid', 
-                gridTemplateColumns: 'repeat(6, 1fr)', 
-                gap: '12px',
-                maxHeight: '50vh',
-                overflowY: 'auto',
-                paddingBottom: '20px'
-              }}>
-                {Array.from({ length: maxChapter }, (_, i) => i + 1).map((chapterNum) => (
-                  <button
-                    key={chapterNum}
-                    type="button"
-                    onClick={() => handleChapterSelect(chapterNum)}
-                    style={{
-                      background: chapterNum === chapter ? 'rgba(240, 192, 64, 0.15)' : 'rgba(255, 255, 255, 0.04)',
-                      color: chapterNum === chapter ? '#F0C040' : 'rgba(255, 255, 255, 0.85)',
-                      borderRadius: '12px',
-                      width: '48px',
-                      height: '48px',
-                      border: chapterNum === chapter ? '1px solid rgba(240, 192, 64, 0.4)' : '1px solid rgba(255, 255, 255, 0.1)',
-                      cursor: 'pointer',
-                      fontSize: '15px',
-                      fontWeight: chapterNum === chapter ? 600 : 500,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    {chapterNum}
+      {showBookPicker && (
+        <ReaderSheet title={t('bible.selectBook')} theme={readingTheme} closeLabel={t('common.close')} onClose={() => setShowBookPicker(false)}>
+          {[
+            [t('search.oldTestament'), currentBooks.slice(0, OLD_TESTAMENT_LAST_INDEX + 1), 0],
+            [t('search.newTestament'), currentBooks.slice(OLD_TESTAMENT_LAST_INDEX + 1), OLD_TESTAMENT_LAST_INDEX + 1],
+          ].map(([label, books, start]) => (
+            <section className="sanctuary-reader-picker-section" key={label}>
+              <h3>{label}</h3>
+              <div className="sanctuary-reader-book-grid">
+                {books.map((book, index) => (
+                  <button key={book.name} type="button" aria-current={start + index === bookIndex || undefined} onClick={() => handleBookSelect(start + index)}>
+                    {bookDisplayName(book)}
                   </button>
                 ))}
               </div>
+            </section>
+          ))}
+        </ReaderSheet>
+      )}
+
+      {showChapterPicker && (
+        <ReaderSheet title={bookName + ' · ' + t('bible.chapterPlain')} theme={readingTheme} closeLabel={t('common.close')} onClose={() => setShowChapterPicker(false)}>
+          <div className="sanctuary-reader-chapter-grid">
+            {Array.from({ length: maxChapter }, (_, index) => index + 1).map((number) => (
+              <button key={number} type="button" aria-current={number === chapter || undefined} onClick={() => handleChapterSelect(number)}>{number}</button>
+            ))}
+          </div>
+        </ReaderSheet>
+      )}
+
+      {showTranslationPicker && showEnglishBibleVersions && (
+        <ReaderSheet title={t('bible.translation')} theme={readingTheme} closeLabel={t('common.close')} onClose={() => setShowTranslationPicker(false)}>
+          <div className="sanctuary-reader-picker-section">
+            <h3>{t('bible.readerCanon')}</h3>
+            <div className="sanctuary-reader-segments">
+              {Object.entries(CANONS).map(([id, label]) => (
+                <button
+                  key={id}
+                  type="button"
+                  aria-pressed={bibleCategory === id}
+                  onClick={() => {
+                    const options = translationOptions.filter((option) => option.denomination === label)
+                    if (!options.some((option) => option.id === activeTranslationId) && options.length) {
+                      setBookIndex(0)
+                      setChapter(1)
+                      setActiveTranslationId(options[0].id)
+                    }
+                  }}
+                >
+                  {t('bible.readerCanon_' + id, { defaultValue: label })}
+                </button>
+              ))}
             </div>
           </div>
-        </>,
-        document.body,
-      ) : null}
-
-      {/* Reading Controls Modal */}
-      {showReadingControls && typeof document !== 'undefined' ? createPortal(
-        <>
-          <div
-            onClick={() => setShowReadingControls(false)}
-            style={{ position: 'fixed', inset: 0, zIndex: 200, background: 'rgba(0, 0, 0, 0.5)' }}
-            aria-hidden
-          />
-          <div
-            style={{
-              position: 'fixed',
-              bottom: 0,
-              left: 0,
-              right: 0,
-              zIndex: 201,
-              maxHeight: '85vh',
-              background: 'rgba(6, 15, 38, 0.75)',
-              backdropFilter: 'blur(28px)',
-              WebkitBackdropFilter: 'blur(28px)',
-              borderTop: '1px solid rgba(255, 255, 255, 0.09)',
-              borderRadius: '24px 24px 0 0',
-              padding: '24px',
-              animation: 'slideUp 0.3s ease-out',
-            }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Reading controls"
-          >
-            <div style={{ maxWidth: '680px', margin: '0 auto' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-                <h2 style={{ 
-                  color: '#F0C040', 
-                  fontSize: '20px', 
-                  fontWeight: 600, 
-                  margin: 0
-                }}>
-                  Reading Settings
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setShowReadingControls(false)}
-                  style={{
-                    background: 'none',
-                    border: 'none',
-                    color: 'rgba(255, 255, 255, 0.6)',
-                    fontSize: '24px',
-                    cursor: 'pointer',
-                    padding: '8px',
-                  }}
-                >
-                  ✕
-                </button>
-              </div>
-
-              <div style={{ marginBottom: '24px' }}>
-                <p style={{ 
-                  color: 'rgba(255, 255, 255, 0.7)', 
-                  fontSize: '13px', 
-                  fontWeight: 600, 
-                  marginBottom: '12px',
-                  letterSpacing: '0.18em',
-                  textTransform: 'uppercase'
-                }}>
-                  Font Size
-                </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-                  <button
-                    type="button"
-                    onClick={() => setFontSize(Math.max(BIBLE_FONT_MIN, fontSize - BIBLE_FONT_STEP))}
-                    disabled={fontSize <= BIBLE_FONT_MIN}
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid #D4A843',
-                      borderRadius: '16px',
-                      color: '#D4A843',
-                      fontSize: '20px',
-                      cursor: fontSize <= BIBLE_FONT_MIN ? 'not-allowed' : 'pointer',
-                      padding: '12px 16px',
-                      opacity: fontSize <= BIBLE_FONT_MIN ? 0.3 : 1,
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    −
-                  </button>
-                  <div style={{
-                    background: 'rgba(240, 192, 64, 0.1)',
-                    border: '1px solid rgba(240, 192, 64, 0.3)',
-                    borderRadius: '12px',
-                    padding: '12px 24px',
-                    minWidth: '80px',
-                    textAlign: 'center',
-                    color: '#F0C040',
-                    fontSize: '16px',
-                    fontWeight: 600,
-                  }}>
-                    {fontSize}px
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setFontSize(Math.min(BIBLE_FONT_MAX, fontSize + BIBLE_FONT_STEP))}
-                    disabled={fontSize >= BIBLE_FONT_MAX}
-                    style={{
-                      background: 'transparent',
-                      border: '1px solid #D4A843',
-                      borderRadius: '16px',
-                      color: '#D4A843',
-                      fontSize: '20px',
-                      cursor: fontSize >= BIBLE_FONT_MAX ? 'not-allowed' : 'pointer',
-                      padding: '12px 16px',
-                      opacity: fontSize >= BIBLE_FONT_MAX ? 0.3 : 1,
-                      transition: 'all 0.2s ease',
-                    }}
-                  >
-                    +
-                  </button>
-                </div>
-              </div>
-
-              <div style={{ display: 'flex', gap: '12px' }}>
-                <button
-                  type="button"
-                  onClick={() => setFontSize(BIBLE_FONT_MIN)}
-                  style={{
-                    flex: 1,
-                    background: 'rgba(240, 192, 64, 0.1)',
-                    border: '1px solid rgba(240, 192, 64, 0.3)',
-                    borderRadius: '12px',
-                    color: 'rgba(255, 255, 255, 0.7)',
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    padding: '12px',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  Small
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFontSize(BIBLE_FONT_DEFAULT)}
-                  style={{
-                    flex: 1,
-                    background: 'rgba(240, 192, 64, 0.15)',
-                    border: '1px solid rgba(240, 192, 64, 0.4)',
-                    borderRadius: '12px',
-                    color: '#F0C040',
-                    fontSize: '14px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                    padding: '12px',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  Default
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setFontSize(BIBLE_FONT_MAX)}
-                  style={{
-                    flex: 1,
-                    background: 'rgba(240, 192, 64, 0.1)',
-                    border: '1px solid rgba(240, 192, 64, 0.3)',
-                    borderRadius: '12px',
-                    color: 'rgba(255, 255, 255, 0.7)',
-                    fontSize: '14px',
-                    fontWeight: 500,
-                    cursor: 'pointer',
-                    padding: '12px',
-                    transition: 'all 0.2s ease',
-                  }}
-                >
-                  Large
-                </button>
-              </div>
-            </div>
+          <p className="sanctuary-reader-help">{t('bible.publicDomainNote')}</p>
+          <div className="sanctuary-reader-choice-list">
+            {filteredTranslationOptions.map((option) => (
+              <button
+                key={option.id}
+                type="button"
+                aria-pressed={option.id === activeTranslationId}
+                onClick={() => { setActiveTranslationId(option.id); setShowTranslationPicker(false) }}
+              >
+                <strong>{option.label}</strong>
+                <small>{option.subtitle}</small>
+              </button>
+            ))}
           </div>
-        </>,
-        document.body,
-      ) : null}
+        </ReaderSheet>
+      )}
+
+      {showLanguagePicker && (
+        <ReaderSheet title={t('settings.uiLanguage')} theme={readingTheme} closeLabel={t('common.close')} onClose={() => setShowLanguagePicker(false)}>
+          <p className="sanctuary-reader-help">{t('settings.uiLanguageNote')}</p>
+          <div className="sanctuary-reader-book-grid">
+            {SUPPORTED_LANGS.map((code) => (
+              <button
+                key={code}
+                lang={code}
+                type="button"
+                aria-pressed={code === uiLang}
+                onClick={() => {
+                  setShowLanguagePicker(false)
+                  const willChangeCanon = code !== uiLang && (bibleCategory !== 'protestant' ||
+                    (code === 'en' && ['dra', 'cpdv', 'lxxe'].includes(activeTranslationId)))
+                  if (willChangeCanon) {
+                    setBookIndex(0)
+                    setChapter(1)
+                  }
+                  void i18n.changeLanguage(code)
+                }}
+              >
+                {LANGUAGE_NAMES[code]}
+              </button>
+            ))}
+          </div>
+        </ReaderSheet>
+      )}
+
+      {showReadingControls && (
+        <ReaderSheet title={t('bible.readerSettings')} theme={readingTheme} closeLabel={t('common.close')} onClose={() => setShowReadingControls(false)}>
+          <section className="sanctuary-reader-picker-section">
+            <h3>{t('settings.themePreference')}</h3>
+            <div className="sanctuary-reader-segments">
+              {READING_APPEARANCES.map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={mode === appearance}
+                  onClick={() => {
+                    setAppearance(mode)
+                    try { localStorage.setItem(appearanceKey, mode) } catch { /* Keep the current session preference. */ }
+                  }}
+                >
+                  {t('bible.readerAppearance_' + mode)}
+                </button>
+              ))}
+            </div>
+          </section>
+          <section className="sanctuary-reader-picker-section">
+            <h3>{t('settings.fontSize')}</h3>
+            <div className="sanctuary-reader-size">
+              <button type="button" aria-label={t('bible.readerSmaller')} disabled={fontSize <= BIBLE_FONT_MIN} onClick={() => changeFontSize(-BIBLE_FONT_STEP)}>−</button>
+              <output aria-live="polite">{fontSize} px</output>
+              <button type="button" aria-label={t('bible.readerLarger')} disabled={fontSize >= BIBLE_FONT_MAX} onClick={() => changeFontSize(BIBLE_FONT_STEP)}>+</button>
+            </div>
+            <div className="sanctuary-reader-segments">
+              {[[BIBLE_FONT_MIN, 'Small'], [BIBLE_FONT_DEFAULT, 'Default'], [BIBLE_FONT_MAX, 'Large']].map(([size, label]) => (
+                <button key={size} type="button" aria-pressed={size === fontSize} onClick={() => setFontSize(size)}>
+                  {t('bible.readerSize' + label)}
+                </button>
+              ))}
+            </div>
+          </section>
+          <button className="sanctuary-reader-select" type="button" onClick={() => { setShowReadingControls(false); setImmersiveMode(true) }}>
+            <Maximize2 size={17} aria-hidden="true" />{t('bible.readerFocus')}
+          </button>
+        </ReaderSheet>
+      )}
 
       {showHindiApiBiblePicker ? (
         <BibleTranslationSelector
@@ -3302,6 +2033,6 @@ export default function BibleReader({ open, onModeChange }) {
           }}
         />
       ) : null}
-    </div>
+    </main>
   )
 }

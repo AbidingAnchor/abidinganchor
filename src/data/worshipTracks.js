@@ -1,11 +1,31 @@
-/** Shared playlist for Worship Mode page and floating WorshipPlayer */
-export const WORSHIP_TRACKS = [
-  { name: 'Harmony of Heaven', file: '/music/harmony-of-heaven.mp3' },
-  { name: 'Hymns Instrumental', file: '/music/hyms-instrumental.mp3' },
-  { name: 'Nature & Worship', file: '/music/nature-worship.mp3' },
-  { name: 'Peaceful Worship', file: '/music/peaceful-worship.mp3' },
-  { name: 'Soaking Worship', file: '/music/soaking-worship.mp3' },
-  { name: 'Sleep Ambient 1', file: '/music/sleep-ambient-1.mp3' },
-  { name: 'Sleep Ambient 2', file: '/music/sleep-ambient-2.mp3' },
-  { name: 'Sleep Ambient 3', file: '/music/sleep-ambient-3.mp3' },
+import manifest from '../../licensing/worship-manifest.json'
+
+/**
+ * Playable worship catalog. The licensing record for every row is
+ * licensing/worship-manifest.json. The retired hymn and Kevin MacLeod
+ * list is licensing/retired-worship-catalog-2026-12-18.json and is not
+ * imported here. These files ship with the app. No license fee.
+ */
+
+export const MUSIC_LICENSE_VERIFIED = manifest.verified
+
+export const WORSHIP_CATEGORIES = [
+  { id: 'all', label: 'All' },
 ]
+
+export const WORSHIP_TRACKS = manifest.tracks.map((track) => ({
+  name: track.title,
+  artist: track.artist,
+  album: track.album,
+  category: track.category,
+  composer: track.artist,
+  sourceUrl: track.sourceUrl,
+  license: track.license,
+  licenseUrl: track.licenseUrl,
+  attribution: track.attribution,
+  verified: track.verified,
+  streamVerified: true,
+  file: track.file,
+}))
+
+export const INITIAL_WORSHIP_FILE = WORSHIP_TRACKS[0].file

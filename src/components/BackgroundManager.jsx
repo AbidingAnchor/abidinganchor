@@ -13,8 +13,14 @@ import {
 } from "../utils/themePreferenceStorage";
 
 const FADE_DURATION_MS = 800;
-/** Solid base behind canvases — must never rely on “transparent” stacking (negative z-index can show OS/desktop). */
-export const BACKGROUND_FALLBACK_NAVY = "#0a1a3e";
+/** Solid base behind the sky — must never rely on transparent stacking. */
+export const BACKGROUND_FALLBACK_NAVY = "#121014";
+
+const SKY_FALLBACK = {
+  day: "#f6efe3",
+  sunset: "#3a3028",
+  night: "#17131c",
+};
 
 const BODY_SKY_CLASSES = [
   "theme-day",
@@ -57,11 +63,11 @@ function syncBodySkyClasses(theme, reason = "unknown") {
 async function updateThemeColorMeta(theme) {
   let themeColor;
   if (theme === "day") {
-    themeColor = "#F5E6C8"; // Day theme cream
+    themeColor = "#f6efe3";
   } else if (theme === "sunset") {
-    themeColor = "#1a0533"; // Evening theme deep purple
+    themeColor = "#3a3028";
   } else {
-    themeColor = "#0a0a1a"; // Night theme dark navy
+    themeColor = "#17131c";
   }
   
   // Update meta tag for web browsers
@@ -195,10 +201,12 @@ export default function BackgroundManager() {
 
     updateBackground();
     updateThemeColorMeta(currentBgRef.current);
+    document.documentElement.classList.toggle("sky-paused", document.hidden);
     // Use applyThemePreference on interval — it correctly respects manual selection
     const interval = setInterval(applyThemePreference, 30 * 1000);
 
     const handleVisibilityChange = () => {
+      document.documentElement.classList.toggle("sky-paused", document.hidden);
       if (!document.hidden) {
         // Check for manual theme preference FIRST - before ANY other code runs
         const manualPref = readManualThemePreference();
@@ -238,13 +246,12 @@ export default function BackgroundManager() {
 
   return (
     <div
-      className="fixed inset-0 z-0 pointer-events-none overflow-hidden min-h-[100dvh] h-[100dvh] w-full"
-      style={{ backgroundColor: BACKGROUND_FALLBACK_NAVY }}
+      className="sanctuary-sky fixed inset-0 z-0 pointer-events-none overflow-hidden w-full"
+      style={{ backgroundColor: SKY_FALLBACK[currentBg] || BACKGROUND_FALLBACK_NAVY }}
     >
-      {/* Always-on paint layer so canvas/WebGL never exposes transparency during mount or cross-fade */}
       <div
         className="absolute inset-0"
-        style={{ backgroundColor: BACKGROUND_FALLBACK_NAVY, zIndex: 0 }}
+        style={{ backgroundColor: SKY_FALLBACK[currentBg] || BACKGROUND_FALLBACK_NAVY, zIndex: 0 }}
         aria-hidden
       />
       {previousBg && <BackgroundLayer type={previousBg} isVisible={false} />}

@@ -1,0 +1,610 @@
+.content-scroll.sanctuary-fellowship {
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  padding-bottom: 96px !important;
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+  font-family: var(--sx-sans);
+}
+
+.sanctuary-fellowship-landing {
+  display: grid;
+  gap: 12px;
+  width: min(100%, 680px);
+  margin: 0 auto;
+  padding: 28px max(18px, env(safe-area-inset-right)) 24px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-fellowship-landing h1,
+.sanctuary-fellowship-dialog h2 {
+  margin: 0;
+  color: var(--sx-ivory);
+  font: 400 clamp(2.4rem, 6vw, 3.4rem)/1.05 var(--sx-serif);
+  letter-spacing: -0.03em;
+}
+
+.sanctuary-fellowship-dialog h2 {
+  font-size: 1.7rem;
+}
+
+.sanctuary-fellowship-lede,
+.sanctuary-fellowship-dialog > p {
+  max-width: 36rem;
+  margin: 12px 0 22px;
+  color: var(--sx-muted);
+  font: italic 400 1.05rem/1.55 var(--sx-serif);
+}
+
+.sanctuary-fellowship-groups {
+  display: grid;
+  gap: 12px;
+  margin-top: 16px;
+  margin-bottom: 8px;
+  text-align: start;
+}
+
+.sanctuary-fellowship-groups h2 {
+  margin: 0 0 2px;
+  color: var(--sx-gold);
+  font: 700 0.72rem/1.2 var(--sx-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sanctuary-fellowship-primary,
+.sanctuary-fellowship-dialog .sanctuary-button-gold {
+  width: 100%;
+  min-height: 52px;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #f3ddb4 0%, var(--sx-champagne) 46%, #c9a36a 100%);
+  color: #281a16;
+  font-family: var(--sx-serif);
+  font-size: 1.08rem;
+  cursor: pointer;
+  box-shadow: none;
+}
+
+.sanctuary-fellowship-secondary,
+.sanctuary-fellowship-dialog button[data-quiet] {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--sx-champagne);
+  font-family: var(--sx-serif);
+  font-size: 1.02rem;
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-verse {
+  margin: 16px 0 0;
+  padding-top: 20px;
+  border-top: 1px solid var(--sx-line);
+  color: var(--sx-ivory);
+  font: italic 400 1.05rem/1.6 var(--sx-serif);
+}
+
+.sanctuary-fellowship-verse cite {
+  display: block;
+  margin-top: 10px;
+  color: var(--sx-gold);
+  font-style: normal;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+}
+
+.sanctuary-fellowship-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 10040;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px));
+  background: rgb(8 6 12 / 72%);
+}
+
+.sanctuary-fellowship-dialog {
+  width: min(100%, 440px);
+  max-height: min(78dvh, 720px);
+  overflow: auto;
+  padding: 22px 18px;
+  border: 1px solid var(--sx-line);
+  border-radius: 18px;
+  background: var(--sx-surface-2) !important;
+  color: var(--sx-ivory);
+  box-shadow: none !important;
+}
+
+.sanctuary-fellowship-dialog :is(input, textarea, select) {
+  width: 100%;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--sx-line) !important;
+  border-radius: 12px;
+  background: var(--sx-bg) !important;
+  color: var(--sx-ivory) !important;
+  font: 400 1rem/1.45 var(--sx-sans);
+  outline: none;
+  box-shadow: none !important;
+}
+
+.sanctuary-fellowship-dialog select option {
+  background: var(--sx-surface);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-dialog label {
+  display: block;
+  margin-bottom: 12px;
+  color: var(--sx-muted);
+  font-size: 0.85rem;
+}
+
+.sanctuary-fellowship-dialog .sanctuary-fellowship-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.sanctuary-fellowship-dialog .sanctuary-fellowship-actions button {
+  width: auto;
+  min-height: 42px;
+  padding: 0 16px;
+}
+
+.sanctuary-fellowship-room {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-room > header,
+.sanctuary-fellowship-tabs {
+  background: var(--sx-bg) !important;
+  color: var(--sx-ivory) !important;
+  border-color: var(--sx-line) !important;
+}
+
+.sanctuary-fellowship-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--sx-line);
+}
+
+.sanctuary-fellowship-tabs button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--sx-muted);
+  font-family: var(--sx-serif);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-tabs button[aria-selected='true'] {
+  border-bottom-color: var(--sx-champagne);
+  color: var(--sx-champagne);
+}
+
+[data-theme='day'] .sanctuary-fellowship :is(h1, h2, p, span, button, cite, strong):not(.sanctuary-fellowship-hero-copy, .sanctuary-fellowship-hero-copy *),
+[data-theme='day'] .sanctuary-fellowship-dialog :is(h2, p, label, button[data-quiet]) {
+  color: var(--sx-ivory) !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship :is(.sanctuary-hero-kicker, .sanctuary-fellowship-groups h2, .sanctuary-fellowship-verse cite, .sanctuary-nav-card-mark, .sanctuary-nav-card-chevron),
+[data-theme='day'] .sanctuary-fellowship-tabs button[aria-selected='true'] {
+  color: var(--sx-champagne) !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship :is(.sanctuary-fellowship-lede, .sanctuary-nav-card-copy small),
+[data-theme='day'] .sanctuary-fellowship-dialog > p {
+  color: var(--sx-muted) !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship-primary,
+[data-theme='day'] .sanctuary-fellowship-dialog .sanctuary-button-gold {
+  color: #281a16 !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship-dialog :is(input, textarea, select) {
+  background: var(--sx-bg) !important;
+  color: var(--sx-ivory) !important;
+}
+
+.sanctuary-fellowship-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(250px, 34vw, 390px);
+  overflow: hidden;
+  background: #1c1622;
+}
+
+.sanctuary-fellowship-hero-image,
+.sanctuary-fellowship-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sanctuary-fellowship-hero-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 46%;
+  filter: brightness(1.2) saturate(1.06);
+}
+
+.sanctuary-fellowship-hero::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--sx-bg) 0%, rgb(23 20 25 / 78%) 18%, transparent 62%),
+    linear-gradient(90deg, rgb(23 20 25 / 72%), transparent 70%);
+}
+
+.sanctuary-fellowship-hero-copy {
+  width: min(100%, 680px);
+  margin-inline: auto;
+  padding: 84px max(18px, env(safe-area-inset-right)) 22px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-fellowship-hero h1 {
+  margin: 0;
+  color: var(--sx-ivory);
+  font: 400 clamp(2.5rem, 6vw, 3.8rem)/1 var(--sx-serif);
+}
+
+.sanctuary-fellowship-room {
+  min-height: calc(100dvh - 56px - 68px - env(safe-area-inset-bottom, 0px));
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-room-bar,
+.sanctuary-fellowship-panel,
+.sanctuary-fellowship-composer,
+.sanctuary-fellowship-search {
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-room-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 12px 14px 8px;
+}
+
+.sanctuary-fellowship-room-bar h1 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font: 400 1.35rem/1.2 var(--sx-serif);
+}
+
+.sanctuary-fellowship-quiet {
+  width: auto;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 0;
+  background: transparent;
+  color: var(--sx-champagne);
+  font-family: var(--sx-serif);
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-danger {
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid #8a4d55;
+  border-radius: 12px;
+  background: transparent;
+  color: #f0c4c8;
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sx-champagne);
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-menu {
+  position: absolute;
+  top: 44px;
+  right: 0;
+  z-index: 5;
+  display: grid;
+  min-width: 180px;
+  padding: 6px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-surface-2);
+}
+
+.sanctuary-fellowship-menu button {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--sx-ivory);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-menu button[data-danger],
+.sanctuary-fellowship-danger {
+  color: #f0c4c8;
+}
+
+.sanctuary-fellowship-panel {
+  padding: 8px 16px 0;
+}
+
+.sanctuary-fellowship-members {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 14px;
+}
+
+.sanctuary-fellowship-member,
+.sanctuary-fellowship-post,
+.sanctuary-fellowship-verse-card {
+  border: 1px solid var(--sx-line);
+  background: linear-gradient(160deg, var(--sx-surface), var(--sx-surface-2) 72%);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-member {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px 4px 4px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--sx-gold) 18%, var(--sx-surface));
+  color: var(--sx-gold);
+  font-size: 0.75rem;
+}
+
+.sanctuary-fellowship-admin {
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgb(201 166 107 / 18%);
+  color: var(--sx-champagne);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.sanctuary-fellowship-verse-card,
+.sanctuary-fellowship-post {
+  margin-bottom: 12px;
+  padding: 16px 18px;
+  border-radius: 16px;
+}
+
+.sanctuary-fellowship-verse-card p,
+.sanctuary-fellowship-post p {
+  margin: 0;
+}
+
+.sanctuary-fellowship-verse-card p {
+  color: var(--sx-ivory);
+  font: italic 400 1rem/1.55 var(--sx-serif);
+}
+
+.sanctuary-fellowship-share {
+  width: 100%;
+  margin: 4px 0 12px;
+}
+
+.sanctuary-fellowship-feed,
+.sanctuary-fellowship-thread {
+  padding: 0 16px 16px;
+}
+
+.sanctuary-fellowship-post-top,
+.sanctuary-fellowship-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sanctuary-fellowship-post-actions {
+  justify-content: space-between;
+  margin-top: 12px;
+  color: var(--sx-muted);
+  font-size: 0.8rem;
+}
+
+.sanctuary-fellowship-react {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-react[data-active] {
+  background: rgb(232 199 141 / 16%);
+  color: var(--sx-champagne);
+}
+
+.sanctuary-fellowship-empty {
+  margin: 28px 0;
+  color: var(--sx-muted);
+  font: italic 400 1rem/1.5 var(--sx-serif);
+  text-align: center;
+}
+
+.sanctuary-fellowship-search,
+.sanctuary-fellowship-composer {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--sx-line);
+}
+
+.sanctuary-fellowship-search input,
+.sanctuary-fellowship-composer textarea {
+  flex: 1;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+  font: 400 0.95rem/1.4 var(--sx-sans);
+  outline: none;
+  resize: none;
+}
+
+.sanctuary-fellowship-bubble {
+  max-width: min(75%, 420px);
+  padding: 10px 14px;
+  border: 1px solid var(--sx-line);
+  border-radius: 16px 16px 16px 6px;
+  background: var(--sx-surface);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-bubble[data-own] {
+  border-radius: 16px 16px 6px 16px;
+  background: linear-gradient(180deg, #f3ddb4, var(--sx-champagne) 55%, #c9a36a);
+  color: #281a16;
+  box-shadow: none;
+}
+
+.sanctuary-fellowship-bubble small {
+  display: block;
+  margin-top: 4px;
+  opacity: 0.7;
+  font-size: 0.68rem;
+}
+
+.sanctuary-fellowship-send {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--sx-surface);
+  color: var(--sx-muted);
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-send:not(:disabled) {
+  background: linear-gradient(180deg, #f3ddb4, var(--sx-champagne));
+  color: #281a16;
+}
+
+.sanctuary-fellowship-picker,
+.sanctuary-fellowship-pop {
+  border: 1px solid var(--sx-line);
+  background: var(--sx-surface-2);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-fellowship-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--sx-ivory);
+  cursor: pointer;
+}
+
+.sanctuary-fellowship-type[aria-pressed='true'] {
+  border-color: transparent;
+  background: linear-gradient(180deg, #f3ddb4, var(--sx-champagne));
+  color: #281a16;
+}
+
+.sanctuary-fellowship-code {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 12px;
+  background: var(--sx-bg);
+}
+
+.sanctuary-fellowship-code code {
+  flex: 1;
+  color: var(--sx-champagne);
+  font-size: 1.05rem;
+}
+
+@media (max-width: 470px) {
+  .sanctuary-fellowship-hero {
+    min-height: clamp(220px, 62vw, 280px);
+  }
+
+  .sanctuary-fellowship-hero h1 {
+    font-size: clamp(2.2rem, 11vw, 2.8rem);
+  }
+
+  .sanctuary-fellowship-post-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+[data-theme='day'] .sanctuary-fellowship-room :is(h1, h2, h3, p, span, button),
+[data-theme='day'] .sanctuary-fellowship-menu button {
+  color: var(--sx-ivory) !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship :is(.sanctuary-fellowship-send:not(:disabled), .sanctuary-fellowship-bubble[data-own], .sanctuary-fellowship-type[aria-pressed='true'], .sanctuary-fellowship-primary) {
+  color: #281a16 !important;
+}
+
+[data-theme='day'] .sanctuary-fellowship-menu button[data-danger],
+[data-theme='day'] .sanctuary-fellowship-danger {
+  color: #f0c4c8 !important;
+}

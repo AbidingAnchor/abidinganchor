@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { ArrowUpRight, Bookmark, BookOpen, CalendarDays, ChevronRight, Clock3, Film, Library, Music2, ScrollText, Sparkles } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link, useNavigate } from 'react-router-dom'
 import { getDailyEncounter } from '../utils/dailyEncounter'
-import { fetchVerse } from '../utils/bibleTranslation'
+import { fetchVerse, isScriptureText } from '../utils/bibleTranslation'
 import { getLocalCalendarDateKey } from '../utils/localCalendarDate'
 import {
   alignPresenceLocalWithProfile,
@@ -12,6 +13,7 @@ import {
   isCompletedToday,
 } from '../lib/presenceStreak'
 import { applyDailyStreakOnAppOpen } from '../lib/dailyAppStreak'
+import { readOwnProfile } from '../lib/ownProfile'
 import { useStreakTracker, syncWeeklyActiveDays, WEEK_DAY_SHORT } from '../hooks/useStreakTracker'
 import DailyEncounterCard from '../components/DailyEncounterCard'
 import DailyStreakCard from '../components/DailyStreakCard'
@@ -25,6 +27,7 @@ import { supabase } from '../lib/supabase'
 import Footer from '../components/Footer'
 import WeeklyRecap, { weekKeyForDate } from '../components/WeeklyRecap'
 import GuestPreviewBanner from '../components/GuestPreviewBanner'
+import HeartPrompt from '../components/HeartPrompt'
 import { useIsGuestSession } from '../hooks/useIsGuestSession'
 import { useGuestSignupModal } from '../context/GuestSignupModalContext'
 
@@ -105,6 +108,28 @@ function localizeReference(reference, t) {
   return `${localizedBook} ${chapter}:${verseNum}`
 }
 
+const READING_BOOKS = {
+  GEN: 'Genesis', EXO: 'Exodus', LEV: 'Leviticus', NUM: 'Numbers', DEU: 'Deuteronomy',
+  JOS: 'Joshua', JDG: 'Judges', RUT: 'Ruth', '1SA': '1 Samuel', '2SA': '2 Samuel',
+  '1KI': '1 Kings', '2KI': '2 Kings', '1CH': '1 Chronicles', '2CH': '2 Chronicles',
+  EZR: 'Ezra', NEH: 'Nehemiah', EST: 'Esther', JOB: 'Job', PSA: 'Psalms', PRO: 'Proverbs',
+  ECC: 'Ecclesiastes', SNG: 'Song of Solomon', ISA: 'Isaiah', JER: 'Jeremiah', LAM: 'Lamentations',
+  EZK: 'Ezekiel', DAN: 'Daniel', HOS: 'Hosea', JOL: 'Joel', AMO: 'Amos', OBA: 'Obadiah',
+  JON: 'Jonah', MIC: 'Micah', NAM: 'Nahum', HAB: 'Habakkuk', ZEP: 'Zephaniah', HAG: 'Haggai',
+  ZEC: 'Zechariah', MAL: 'Malachi', MAT: 'Matthew', MRK: 'Mark', LUK: 'Luke', JHN: 'John',
+  ACT: 'Acts', ROM: 'Romans', '1CO': '1 Corinthians', '2CO': '2 Corinthians', GAL: 'Galatians',
+  EPH: 'Ephesians', PHP: 'Philippians', COL: 'Colossians', '1TH': '1 Thessalonians',
+  '2TH': '2 Thessalonians', '1TI': '1 Timothy', '2TI': '2 Timothy', TIT: 'Titus', PHM: 'Philemon',
+  HEB: 'Hebrews', JAS: 'James', '1PE': '1 Peter', '2PE': '2 Peter', '1JN': '1 John',
+  '2JN': '2 John', '3JN': '3 John', JUD: 'Jude', REV: 'Revelation',
+}
+
+function formatReadingPlace(value, t) {
+  const [book, chapter] = String(value || '').split('.')
+  if (!READING_BOOKS[book] || !chapter) return t('home.openBible')
+  return `${READING_BOOKS[book]} ${chapter}`
+}
+
 function Home() {
   const { t, i18n } = useTranslation()
   const navigate = useNavigate()
@@ -113,7 +138,7 @@ function Home() {
   const { openGuestSignupModal } = useGuestSignupModal()
   const skyPeriod = useThemeBackgroundType()
   const { activeDays: profileWeekActiveDays } = useStreakTracker(user?.id)
-  const nameStyle = useNameStyle(profile?.supporter_tier, profile?.name_color)
+  const nameStyle = useNameStyle(profile?.supporter_tier, profile?.name_color, { onDark: true, legacyCosmetics: profile?.legacy_cosmetics === true })
   const [journalWeekActiveDays, setJournalWeekActiveDays] = useState([])
   const [dailyEncounter, setDailyEncounter] = useState(() => getDailyEncounter())
   const [dailyVerseText, setDailyVerseText] = useState('')
@@ -211,7 +236,7 @@ function Home() {
           userId: uid,
         })
         const { data: row, error: selectError } = await withAsyncTimeout(
-          supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+          readOwnProfile(uid),
           STREAK_SYNC_TIMEOUT_MS,
           'profiles.select merge read',
         )
@@ -444,17 +469,18 @@ function Home() {
       const [book, chapter, verseNum] = parseVerseReference(verse)
       const cacheKey = `verse-cache-${lang}-${book}-${chapter}-${verseNum}`
       const cached = localStorage.getItem(cacheKey)
-      if (cached) {
+      if (cached && isScriptureText(cached)) {
         console.log('[Home] using cached daily verse')
         setDailyVerseText(cached)
         setDailyVerseLoading(false)
         return
       }
+      if (cached) localStorage.removeItem(cacheKey)
       try {
         const text = await fetchVerse(book, chapter, verseNum, lang)
         console.log('[Home] daily verse result:', text)
-        localStorage.setItem(cacheKey, text)
-        setDailyVerseText(text)
+        if (isScriptureText(text)) localStorage.setItem(cacheKey, text)
+        setDailyVerseText(isScriptureText(text) ? text : '')
       } catch (err) {
         console.error('[Home] daily verse fetch failed:', err)
         setDailyVerseText('')
@@ -488,17 +514,18 @@ function Home() {
       console.log('[Home] fetching verse for lang:', lang)
       const cacheKey = `verse-cache-${lang}-19-23-1`
       const cached = localStorage.getItem(cacheKey)
-      if (cached) {
+      if (cached && isScriptureText(cached)) {
         console.log('[Home] using cached verse')
         setVerseOfWeekText(cached)
         setVerseOfWeekLoading(false)
         return
       }
+      if (cached) localStorage.removeItem(cacheKey)
       try {
         const text = await fetchVerse(19, 23, 1, lang)
         console.log('[Home] verse result:', text)
-        localStorage.setItem(cacheKey, text)
-        setVerseOfWeekText(text)
+        if (isScriptureText(text)) localStorage.setItem(cacheKey, text)
+        setVerseOfWeekText(isScriptureText(text) ? text : t('home.verseWeekText'))
       } catch (err) {
         console.error('[Home] verse fetch failed:', err)
         setVerseOfWeekText(t('home.verseWeekText'))
@@ -685,19 +712,14 @@ function Home() {
   // Theme windows: day 06:00–17:59 | evening/sunset 18:00–19:59 | night 20:00–05:59
   const hour = new Date().getHours()
   let timeGreeting = ''
-  let timeEmoji = ''
   if (skyPeriod === 'night') {
     timeGreeting = t('home.greetNight')
-    timeEmoji = '🌙'
   } else if (skyPeriod === 'sunset') {
     timeGreeting = t('home.greetEvening')
-    timeEmoji = '🌇'
   } else if (hour < 12) {
     timeGreeting = t('home.greetMorning')
-    timeEmoji = '🌅'
   } else {
     timeGreeting = t('home.greetAfternoon')
-    timeEmoji = '☀️'
   }
 
   const friendFallback = t('home.friendFallback')
@@ -707,269 +729,193 @@ function Home() {
       || profile?.full_name?.split(' ')[0]
       || friendFallback)
 
+  const chapterLabel = formatReadingPlace(profile?.last_chapter, t)
   const toolCards = [
     {
+      to: '/sermons',
+      Icon: Library,
+      artwork: 'sermons',
+      featured: true,
+      prominent: true,
+      title: t('home.toolSermons'),
+      subtitle: t('home.toolSermonsSub'),
+    },
+    {
       to: '/bible-videos',
-      icon: '🎬',
+      Icon: Film,
+      artwork: 'bible-videos',
+      featured: true,
       title: t('home.toolBibleVideos'),
       subtitle: t('home.toolBibleVideosSub'),
-      gradient: 'linear-gradient(135deg, #0f2a5f 0%, #1d4ed8 100%)',
     },
     {
       to: '/worship',
-      icon: '🎵',
+      Icon: Music2,
+      artwork: 'worship',
+      featured: true,
       title: t('home.worshipMode'),
       subtitle: t('home.worshipSubtitle'),
-      gradient: 'linear-gradient(135deg, #4c1d95 0%, #8b5cf6 100%)',
     },
     {
       to: '/reading-plans',
-      icon: '📅',
+      Icon: CalendarDays,
+      artwork: 'reading-plans',
       title: t('home.toolReadingPlans'),
       subtitle: t('home.toolReadingPlansSub'),
-      gradient: 'linear-gradient(135deg, #0f766e 0%, #2dd4bf 100%)',
     },
     {
       to: '/fasting',
-      icon: '🕐',
+      Icon: Clock3,
+      artwork: 'fasting',
       title: t('home.toolFasting'),
       subtitle: t('home.toolFastingSub'),
-      gradient: 'linear-gradient(135deg, #9a3412 0%, #f97316 100%)',
     },
     {
-      to: '/supporter-upgrade',
-      icon: '👑',
-      title: 'Become a Supporter',
-      subtitle: 'Help keep this ministry free',
-      gradient: 'linear-gradient(135deg, #b45309 0%, #facc15 100%)',
+      to: '/memorize',
+      Icon: BookOpen,
+      artwork: 'reading-plans',
+      title: t('home.toolMemorize'),
+      subtitle: t('home.toolMemorizeSub'),
     },
     {
-      to: '/testimony-wall',
-      icon: '📜',
+      to: '/community',
+      Icon: ScrollText,
+      artwork: 'community',
       title: t('home.toolCommunity'),
       subtitle: t('home.toolCommunitySub'),
-      gradient: 'linear-gradient(135deg, #9f1239 0%, #fb7185 100%)',
     },
   ]
 
   return (
     <>
       <style>{SHIMMER_KEYFRAMES}</style>
-      <div
-        className="content-scroll home-page home-page-premium-enter"
-        style={{
-          position: 'relative',
-          display: 'flex',
-          flexDirection: 'column',
-          minHeight: 'calc(100dvh - 56px - 80px)',
-          padding: '60px 16px 0',
-          maxWidth: '680px',
-          margin: '0 auto',
-          width: '100%',
-        boxSizing: 'border-box',
-        background: 'transparent',
-      }}
-    >
-        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-          <GuestPreviewBanner />
-          <section style={{ marginBottom: 0 }}>
-            <div style={{ marginBottom: '22px', position: 'relative', paddingTop: '8px' }}>
-              <div
-                aria-hidden="true"
-                style={{
-                  position: 'absolute',
-                  top: '-40px',
-                  left: '50%',
-                  width: '280px',
-                  height: '150px',
-                  transform: 'translateX(-50%)',
-                  background: 'radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, rgba(245, 158, 11, 0.08) 34%, transparent 72%)',
-                  filter: 'blur(8px)',
-                  pointerEvents: 'none',
-                  zIndex: -1,
-                }}
-              />
-              <p style={{
-                color: '#ffffff',
-                fontSize: '30px',
-                fontWeight: 700,
-                marginBottom: '4px',
-                lineHeight: 1.18,
-                textShadow: '0 8px 32px rgba(0, 0, 0, 0.28)',
-              }}>
-                {timeGreeting}, <span style={nameStyle}>{firstName}</span> {timeEmoji}
-              </p>
-              <p style={{
-                color: 'rgba(251, 191, 36, 0.7)',
-                fontSize: '13px',
-                fontWeight: 400,
-                marginBottom: '28px',
-                lineHeight: 1.5,
-                fontStyle: 'italic',
-              }}>
-                {t('home.enc2')}
-              </p>
-            </div>
-            <DailyEncounterCard
-              encounter={{
-                ...dailyEncounter,
-                text: dailyVerseText,
-                reference: localizeReference(dailyEncounter.reference, t),
-                reflection: t(dailyEncounter.reflectionKey),
-                prompt: t(dailyEncounter.promptKey),
-              }}
-              onWrite={handleEncounterWrite}
-              onPray={handleEncounterPray}
-              onAskAi={handleEncounterAskAi}
-              onShareImage={handleShareDailyVerse}
-              onQuickSave={handleSaveDailyVerse}
-              presence={{
-                completedToday: presenceVm.completedToday,
-                currentStreak: presenceVm.currentStreak,
-                justCompleted: presenceJustCompleted,
-                ctaSyncing: presenceCtaSyncing,
-                saveError: presenceSaveError,
-              }}
-              onPresenceComplete={handlePresenceComplete}
-            />
-
-            <div style={{ marginBottom: '16px' }}>
-              <DailyStreakCard
-                activeDays={mergedWeekActiveDays}
-                consecutiveStreak={dailyStreakCount}
-              />
-            </div>
-
-            {user?.id && (mergedWeekActiveDays.length > 0 || journalCount > 0 || dailyStreakCount > 0) ? (
-              <WeeklyRecap
-                userId={user.id}
-                profile={profile}
-                weekStorageKey={weekKeyForDate()}
-                autoGenerate={false}
-              />
-            ) : null}
-
-            <div style={{ marginBottom: '24px', animation: 'fadeInUp 0.6s ease forwards', animationDelay: '0.3s' }}>
-              <h2 style={{ color: 'rgba(251, 191, 36, 0.86)', fontSize: '12px', letterSpacing: '0.18em', fontWeight: 700, textTransform: 'uppercase', margin: '0 0 12px', marginTop: '24px' }}>{t('home.toolsHeading')}</h2>
-              <div className="home-tools-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '12px' }}>
-                {toolCards.map((tool) => (
-                  <Link
-                    key={tool.to}
-                    to={tool.to}
-                    style={{
-                      backgroundColor: 'rgba(255, 255, 255, 0.05)',
-                      backdropFilter: 'blur(12px)',
-                      WebkitBackdropFilter: 'blur(12px)',
-                      border: '1px solid rgba(255, 255, 255, 0.08)',
-                      borderRadius: '24px',
-                      boxShadow: 'none',
-                      padding: '16px',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'flex-start',
-                      textDecoration: 'none',
-                      transition: 'transform 0.2s ease, border-color 0.2s ease, background 0.2s ease',
-                      minHeight: '136px',
-                    }}
-                    onMouseEnter={(e) => {
-                      e.currentTarget.style.transform = 'translateY(-3px)'
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.transform = 'translateY(0)'
-                    }}
-                  >
-                    <div style={{
-                      width: '46px',
-                      height: '46px',
-                      borderRadius: '12px',
-                      background: tool.gradient,
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontSize: '23px',
-                      marginBottom: '12px',
-                      boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16), 0 12px 24px rgba(0,0,0,0.18)',
-                    }}>{tool.icon}</div>
-                    <p style={{ fontSize: '14px', fontWeight: 800, color: '#ffffff', margin: 0, lineHeight: 1.25 }}>{tool.title}</p>
-                    <p style={{ fontSize: '12px', color: 'rgba(209, 213, 219, 0.72)', margin: '5px 0 0 0', lineHeight: 1.35 }}>{tool.subtitle}</p>
-                  </Link>
-                ))}
-              </div>
-            </div>
-
-          <div
-            className="verse-of-week-card rounded-3xl p-6"
-            style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.05)',
-              backdropFilter: 'blur(12px)',
-              WebkitBackdropFilter: 'blur(12px)',
-              border: '1px solid rgba(255, 255, 255, 0.08)',
-              borderRadius: '24px',
-              boxShadow: 'none',
-              marginBottom: '24px',
-              animation: 'fadeInUp 0.6s ease forwards',
-              animationDelay: '0.4s'
-            }}
-          >
-            <div className="relative" style={{ paddingLeft: '16px' }}>
-              <span style={{ 
-                position: 'absolute', 
-                top: '-20px', 
-                left: 0, 
-                fontSize: '60px', 
-                lineHeight: 1, 
-                color: 'rgba(251, 191, 36, 0.35)',
-                fontFamily: 'Georgia, serif'
-              }}>"</span>
-              <p className="verse-of-week-label" style={{ 
-                fontSize: '12px', 
-                fontWeight: 700, 
-                letterSpacing: '0.18em',
-                color: 'rgba(251, 191, 36, 0.86)',
-                textTransform: 'uppercase',
-                marginBottom: '16px'
-              }}>{t('home.verseOfWeek')}</p>
-              <p className="verse-of-week-verse" style={{ 
-                marginTop: '16px', 
-                fontSize: '18px', 
-                lineHeight: 1.7,
-                color: '#ffffff',
-                fontStyle: 'italic',
-                fontFamily: 'Georgia, serif',
-              }}>
-                "{verseOfWeekLoading ? t('home.verseWeekText') : verseOfWeekText}"
-              </p>
-            </div>
-            <p className="verse-of-week-ref" style={{ 
-              marginTop: '10px', 
-              fontSize: '13px', 
-              fontWeight: 700, 
-              letterSpacing: '0.1em',
-              color: 'rgba(251, 191, 36, 0.78)'
-            }}>{verseOfWeekLoading ? t('home.verseWeekRef') : `${t('bible.books.psalms')} 23:1`}</p>
-            <div className="mt-4 flex justify-end">
-              <button
-                type="button"
-                onClick={handleSaveVerseOfWeek}
-                style={{
-                  background: 'var(--btn-primary-bg)',
-                  color: 'var(--btn-primary-text)',
-                  border: 'none',
-                  borderRadius: '50px',
-                  padding: '8px 14px',
-                  fontWeight: 600,
-                  fontSize: '13px',
-                  whiteSpace: 'nowrap',
-                  cursor: 'pointer',
-                  transition: 'all 0.3s ease',
-                  boxShadow: '0 4px 15px rgba(212,168,67,0.3)'
-                }}
-              >
-                {t('home.saveToJournal')}
-              </button>
-            </div>
+      <main className="content-scroll home-page sanctuary-home">
+        <section className="sanctuary-hero" aria-labelledby="sanctuary-greeting">
+          <img
+            className="sanctuary-hero-image"
+            src={`${import.meta.env.BASE_URL}images/${skyPeriod === 'day' ? 'sanctuary-lighthouse-day.jpg' : skyPeriod === 'night' ? 'sanctuary-lighthouse-night.jpg' : 'sanctuary-lighthouse.webp'}`}
+            alt=""
+            fetchPriority="high"
+            width="1536"
+            height="1024"
+          />
+          <div className="sanctuary-hero-copy">
+            <p className="sanctuary-hero-kicker">{t('home.sanctuaryTitle')}</p>
+            <h1 id="sanctuary-greeting" className="sanctuary-greeting">
+              {timeGreeting}, <span style={nameStyle}>{firstName}</span>
+            </h1>
+            <p className="sanctuary-hero-message">{t('home.enc2')}</p>
           </div>
         </section>
+
+        <div className="sanctuary-home-body">
+          <GuestPreviewBanner compact />
+          <DailyEncounterCard
+            encounter={{
+              ...dailyEncounter,
+              text: dailyVerseText,
+              reference: localizeReference(dailyEncounter.reference, t),
+              reflection: t(dailyEncounter.reflectionKey),
+              prompt: t(dailyEncounter.promptKey),
+            }}
+            verseLoading={dailyVerseLoading}
+            onWrite={handleEncounterWrite}
+            onPray={handleEncounterPray}
+            onAskAi={handleEncounterAskAi}
+            onShareImage={handleShareDailyVerse}
+            onQuickSave={handleSaveDailyVerse}
+            presence={{
+              completedToday: presenceVm.completedToday,
+              currentStreak: presenceVm.currentStreak,
+              justCompleted: presenceJustCompleted,
+              ctaSyncing: presenceCtaSyncing,
+              saveError: presenceSaveError,
+            }}
+            onPresenceComplete={handlePresenceComplete}
+          />
+
+          <HeartPrompt />
+
+          <section className="sanctuary-feature-pair" aria-label={`${t('nav.bibleCompanion')} ${t('nav.studyStudio')}`}>
+            <Link to="/ai-companion" className="sanctuary-feature-link">
+              <span className="sanctuary-feature-icon"><Sparkles size={18} aria-hidden="true" /></span>
+              <strong>{t('nav.bibleCompanion')}</strong>
+              <span className="sanctuary-feature-desc">{t('home.companionDesc')}</span>
+              <ChevronRight className="sanctuary-feature-chevron" size={18} aria-hidden="true" />
+            </Link>
+            <Link to="/study-studio" className="sanctuary-feature-link">
+              <span className="sanctuary-feature-icon"><ScrollText size={18} aria-hidden="true" /></span>
+              <strong>{t('nav.studyStudio')}</strong>
+              <span className="sanctuary-feature-desc">{t('home.studyStudioDesc')}</span>
+              <ChevronRight className="sanctuary-feature-chevron" size={18} aria-hidden="true" />
+            </Link>
+          </section>
+
+          <section className="sanctuary-continue" aria-labelledby="continue-reading-title">
+            <h2 id="continue-reading-title" className="sanctuary-section-title">{t('devotional.continueReading')}</h2>
+            <Link to="/read">
+              <strong>{chapterLabel}</strong>
+              <span>{t('home.openBible')}</span>
+              <ChevronRight className="sanctuary-feature-chevron" size={18} aria-hidden="true" />
+            </Link>
+          </section>
+
+          <DailyStreakCard
+            activeDays={mergedWeekActiveDays}
+            consecutiveStreak={dailyStreakCount}
+          />
+
+          {user?.id && (mergedWeekActiveDays.length > 0 || journalCount > 0 || dailyStreakCount > 0) ? (
+            <WeeklyRecap
+              userId={user.id}
+              profile={profile}
+              weekStorageKey={weekKeyForDate()}
+              autoGenerate={false}
+            />
+          ) : null}
+
+          <section className="sanctuary-tools" aria-labelledby="sanctuary-tools-title">
+            <h2 id="sanctuary-tools-title" className="sanctuary-section-title">{t('home.toolsHeading')}</h2>
+            <div className="sanctuary-tools-grid">
+              {toolCards.map((tool) => {
+                const { to, Icon, title, subtitle, artwork, featured, prominent } = tool
+                return (
+                  <Link key={to} to={to} className="sanctuary-tool" data-featured={featured || undefined} data-prominent={prominent || undefined}>
+                    <div className="sanctuary-tool-art">
+                      <img
+                        src={`${import.meta.env.BASE_URL}images/sanctuary-tools/${artwork}.webp`}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        width="768"
+                        height="512"
+                      />
+                      <span className="sanctuary-tool-icon"><Icon size={17} aria-hidden="true" /></span>
+                    </div>
+                    <div className="sanctuary-tool-copy">
+                      <h3>{title}</h3>
+                      <p>{subtitle}</p>
+                      <ArrowUpRight className="sanctuary-tool-arrow" size={17} aria-hidden="true" />
+                    </div>
+                  </Link>
+                )
+              })}
+            </div>
+          </section>
+
+          <section className="sanctuary-weekly-verse" aria-labelledby="sanctuary-weekly-verse-title">
+            <h2 id="sanctuary-weekly-verse-title" className="sanctuary-kicker">{t('home.verseOfWeek')}</h2>
+            <blockquote className="sanctuary-scripture-quote">
+              {verseOfWeekLoading ? t('home.verseWeekText') : verseOfWeekText}
+            </blockquote>
+            <p className="sanctuary-scripture-reference">
+              {verseOfWeekLoading ? t('home.verseWeekRef') : `${t('bible.books.psalms')} 23:1`}
+            </p>
+            <button className="sanctuary-button" type="button" onClick={handleSaveVerseOfWeek}>
+              <Bookmark size={16} aria-hidden="true" />
+              {t('home.saveToJournal')}
+            </button>
+          </section>
         </div>
         <Footer compact />
         <SaveToast trigger={toastTrigger} />
@@ -977,7 +923,7 @@ function Home() {
           open={showFirstJournalCelebration}
           onClose={() => setShowFirstJournalCelebration(false)}
         />
-      </div>
+      </main>
     </>
   )
 }

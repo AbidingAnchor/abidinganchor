@@ -16,6 +16,7 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
+import { readOwnProfile } from '../lib/ownProfile'
 import { getLocalDateKey, profileLastActiveDateKey } from '../lib/presenceStreak'
 
 const STREAK_MOUNT_DELAY_MS = 650
@@ -119,11 +120,10 @@ export function parseWeeklyActiveDaysRow(row) {
 export async function syncWeeklyActiveDays(userId) {
   if (!userId) return { ok: false }
 
-  const { data: row, error: fetchError } = await supabase
-    .from('profiles')
-    .select('last_active_date, weekly_active_days')
-    .eq('id', userId)
-    .maybeSingle()
+  const { data: row, error: fetchError } = await readOwnProfile(userId, [
+    'last_active_date',
+    'weekly_active_days',
+  ])
 
   if (fetchError) {
     console.warn('syncWeeklyActiveDays fetch:', fetchError)
@@ -217,11 +217,10 @@ export function useStreakTracker(userId) {
       // sync has had a chance to run.
       await syncWeeklyActiveDays(userId)
 
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('weekly_active_days, last_active_date')
-        .eq('id', userId)
-        .maybeSingle()
+      const { data, error } = await readOwnProfile(userId, [
+        'weekly_active_days',
+        'last_active_date',
+      ])
 
       if (cancelled) return
       if (error) {

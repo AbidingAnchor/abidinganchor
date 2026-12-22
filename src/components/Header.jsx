@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react'
 import { useNavigate, useLocation } from 'react-router-dom'
+import { UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
 import { supabase } from '../lib/supabase'
@@ -15,8 +16,11 @@ const HEADER_PATH_TO_KEY = {
   '/faith-journey': 'journey',
   '/prayer': 'prayer',
   '/community-prayer': 'community',
+  '/community': 'community',
   '/testimony-wall': 'testimonyWall',
   '/journal': 'journal',
+  '/fellowship': 'fellowship',
+  '/sermons': 'sermons',
   '/share-card': 'shareCard',
   '/memorize': 'memorize',
   '/devotional': 'devotional',
@@ -24,7 +28,12 @@ const HEADER_PATH_TO_KEY = {
   '/bible-videos': 'bibleVideos',
   '/reading-plans': 'readingPlans',
   '/fasting': 'fasting',
+  '/worship': 'worship',
+  '/hall-of-faith': 'hall',
+  '/anchored-together': 'hall',
+  '/fellowship-proposal': 'fellowship',
   '/ai-companion': 'aiCompanion',
+  '/study-studio': 'studyStudio',
   '/friends': 'friends',
   '/support': 'support',
   '/settings': 'settings',
@@ -44,8 +53,11 @@ export default function Header() {
   const { openGuestSignupModal } = useGuestSignupModal()
   const [localAvatarUrl, setLocalAvatarUrl] = useState(null)
 
-  const headerKey = HEADER_PATH_TO_KEY[location.pathname] ?? 'brand'
-  const currentTitle = t(`header.${headerKey}`)
+  const headerPath = location.pathname.startsWith('/settings') ? '/settings' : location.pathname
+  const headerKey = HEADER_PATH_TO_KEY[headerPath] ?? 'brand'
+  const quietTitle = ['read', 'prayer', 'journal', 'fellowship', 'journey', 'sermons', 'aiCompanion', 'studyStudio', 'search', 'testimonyWall', 'bibleVideos', 'worship', 'readingPlans', 'fasting', 'scriptureArt', 'shareCard', 'hall', 'settings'].includes(headerKey)
+  const quietKey = headerKey === 'aiCompanion' ? 'companion' : headerKey === 'studyStudio' ? 'studyStudio' : headerKey === 'testimonyWall' ? 'community' : headerKey === 'bibleVideos' ? 'videos' : headerKey === 'readingPlans' ? 'plans' : headerKey === 'scriptureArt' ? 'art' : headerKey === 'shareCard' ? 'share' : headerKey === 'worship' ? 'worship' : headerKey === 'fasting' ? 'fasting' : headerKey === 'hall' ? 'hall' : headerKey
+  const currentTitle = t(quietTitle ? `nav.${quietKey}` : `header.${headerKey}`)
 
   useEffect(() => {
     if (!user?.id) return
@@ -76,104 +88,49 @@ export default function Header() {
       user?.user_metadata?.picture,
     [localAvatarUrl, profile?.avatar_url, user?.user_metadata?.avatar_url, user?.user_metadata?.picture]
   )
-  const avatarBorderStyle = getAvatarBorderStyle(profile?.supporter_tier, profile?.profile_border)
+  const avatarBorderStyle = getAvatarBorderStyle(profile?.supporter_tier, profile?.profile_border, profile?.legacy_cosmetics === true)
+
+  const isHome = location.pathname === '/'
+  const sanctuaryChrome = isHome || ['/prayer', '/journal', '/fellowship', '/fellowship-proposal', '/faith-journey', '/read', '/memorize', '/devotional', '/community-prayer', '/friends', '/delete-account', '/sermons', '/ai-companion', '/study-studio', '/search', '/testimony-wall', '/bible-videos', '/worship', '/reading-plans', '/fasting', '/scripture-art', '/share-card', '/hall-of-faith', '/anchored-together', '/settings', '/notifications-settings', '/edit-profile', '/support', '/supporter-upgrade', '/about', '/legal', '/privacy', '/privacy-policy', '/terms', '/terms-of-service'].includes(location.pathname) || location.pathname.startsWith('/profile/') || location.pathname.startsWith('/settings')
+  const profileAction = t(user ? 'header.settings' : 'auth.signIn')
 
   return (
-    <div
-      className="glass-nav-bar"
-      style={{
-        position: 'fixed',
-        top: 'calc(env(safe-area-inset-top, 0px))',
-        left: 0,
-        right: 0,
-        height: '56px',
-        zIndex: 9998,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        padding: '0 16px',
-        borderBottom: '1px solid var(--header-border, var(--glass-border))',
-        background: 'var(--header-bg, var(--nav-bg))',
-      }}
-    >
+    <header className="sanctuary-header" data-sanctuary-home={sanctuaryChrome || undefined}>
       <style>{SUPPORTER_BORDER_KEYFRAMES}</style>
-      {/* Profile avatar (settings trigger) */}
-      <button
+      <div className="sanctuary-header-inner">
+        <div className="sanctuary-header-brand">
+          <span className="sanctuary-brand-icon"><img src={`${import.meta.env.BASE_URL}Logo.png`} alt="" /></span>
+          {isHome ? <span>{currentTitle}</span> : <h1>{currentTitle}</h1>}
+        </div>
+        <button
           type="button"
+          className="sanctuary-profile"
           onClick={() => {
             if (user) navigate('/settings')
             else if (getGuestBrowse()) openGuestSignupModal()
             else navigate('/auth')
           }}
-          aria-label={user ? t('header.settings') : t('auth.signIn')}
-          title={user ? t('header.settings') : t('auth.signIn')}
-          key={localAvatarUrl || 'no-avatar'}
-          style={{
-            width: '36px',
-            height: '36px',
-            borderRadius: '50%',
-            background: '#D4A843',
-            position: 'relative',
-            overflow: 'hidden',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            boxShadow: '0 2px 8px rgba(212, 168, 67, 0.3)',
-            border: '2px solid #D4A843',
-            cursor: 'pointer',
-            padding: 0,
-            ...avatarBorderStyle,
-          }}
+          aria-label={profileAction}
+          title={profileAction}
+          key={rawAvatarUrl || 'no-avatar'}
+          style={avatarBorderStyle}
         >
-          <span
-            style={{
-              position: 'absolute',
-              inset: 0,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              color: '#fff',
-              fontSize: '14px',
-              fontWeight: 600,
-              zIndex: 0,
-            }}
-          >
-            {(displayName || '?').charAt(0).toUpperCase()}
-          </span>
+          {displayName ? (
+            <span aria-hidden="true">{displayName.charAt(0).toUpperCase()}</span>
+          ) : (
+            <UserRound size={20} aria-hidden="true" />
+          )}
           {rawAvatarUrl ? (
             <img
-              src={localAvatarUrl || profile?.avatar_url}
-              alt={t('common.profile')}
-              onError={(e) => {
-                e.target.style.display = 'none'
-              }}
-              style={{
-                position: 'absolute',
-                inset: 0,
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                borderRadius: '50%',
-                zIndex: 1,
+              src={rawAvatarUrl}
+              alt=""
+              onError={(event) => {
+                event.currentTarget.hidden = true
               }}
             />
           ) : null}
         </button>
-
-      {/* Title */}
-      <h1
-        style={{
-          fontSize: '16px',
-          letterSpacing: '0.15em',
-          color: 'var(--header-text, var(--text-primary))',
-          fontWeight: 600,
-          margin: 0,
-        }}
-      >
-        {currentTitle}
-      </h1>
-
-      <div style={{ width: '36px', height: '36px' }} aria-hidden />
-    </div>
+      </div>
+    </header>
   )
 }

@@ -8,109 +8,41 @@ export default function JoinFellowship() {
   const navigate = useNavigate()
   const { user, loading: authLoading } = useAuth()
   
-  const [loading, setLoading] = useState(true)
-  const [inviteData, setInviteData] = useState(null)
-  const [fellowship, setFellowship] = useState(null)
   const [error, setError] = useState('')
   const [joining, setJoining] = useState(false)
-  const [alreadyMember, setAlreadyMember] = useState(false)
-  
+  const code = String(invite_code || '').trim().toUpperCase()
+
   useEffect(() => {
-    fetchInviteData()
-  }, [invite_code])
-  
-  useEffect(() => {
-    if (!authLoading && user && inviteData) {
-      checkMembership()
-    }
-  }, [authLoading, user, inviteData])
-  
-  const fetchInviteData = async () => {
-    if (!invite_code) {
-      setError('Invalid invite link')
-      setLoading(false)
+    if (!code) setError('Invalid invite link')
+  }, [code])
+
+  const handleJoin = async () => {
+    if (!user?.id) {
+      handleSignUp()
       return
     }
-    
-    try {
-      setLoading(true)
-      setError('')
-      
-      const { data: inviteResult, error: inviteError } = await supabase
-        .from('fellowship_invites')
-        .select('fellowship_id, created_by')
-        .eq('invite_code', invite_code.toUpperCase())
-        .maybeSingle()
-      
-      if (inviteError) throw inviteError
-      
-      if (!inviteResult) {
-        setError('This invite link is invalid or expired')
-        setLoading(false)
-        return
-      }
-      
-      setInviteData(inviteResult)
-      
-      // Fetch fellowship details
-      const { data: fellowshipResult, error: fellowshipError } = await supabase
-        .from('fellowships')
-        .select('*')
-        .eq('id', inviteResult.fellowship_id)
-        .single()
-      
-      if (fellowshipError) throw fellowshipError
-      
-      setFellowship(fellowshipResult)
-      
-    } catch (err) {
-      console.error('Error fetching invite:', err)
-      setError('Failed to load invite. Please try again.')
-    } finally {
-      setLoading(false)
+    if (!code) {
+      setError('Invalid invite link')
+      return
     }
-  }
-  
-  const checkMembership = async () => {
-    if (!user?.id || !inviteData?.fellowship_id) return
-    
-    try {
-      const { data: existingMember } = await supabase
-        .from('fellowship_members')
-        .select('id')
-        .eq('fellowship_id', inviteData.fellowship_id)
-        .eq('user_id', user.id)
-        .maybeSingle()
-      
-      if (existingMember) {
-        setAlreadyMember(true)
-        // Redirect to fellowship after a short delay
-        setTimeout(() => navigate('/fellowship', { replace: true }), 1500)
-      }
-    } catch (err) {
-      console.error('Error checking membership:', err)
-    }
-  }
-  
-  const handleJoin = async () => {
-    if (!user?.id || !inviteData?.fellowship_id) return
-    
+
     try {
       setJoining(true)
       setError('')
-      
-      const { error: memberError } = await supabase
-        .from('fellowship_members')
-        .insert({
-          fellowship_id: inviteData.fellowship_id,
-          user_id: user.id,
-          role: 'member',
-        })
-      
-      if (memberError) throw memberError
-      
+
+      const { error: memberError } = await supabase.rpc('join_fellowship_with_invite', {
+        p_invite_code: code,
+      })
+
+      if (memberError) {
+        if (/invalid or expired/i.test(memberError.message || '')) {
+          setError('This invite link is invalid or expired')
+          return
+        }
+        throw memberError
+      }
+
       navigate('/fellowship', { replace: true })
-      
     } catch (err) {
       console.error('Error joining fellowship:', err)
       setError('Failed to join fellowship. Please try again.')
@@ -125,11 +57,11 @@ export default function JoinFellowship() {
     navigate('/auth', { state: { from: `/join/${invite_code}` } })
   }
   
-  if (loading) {
+  if (authLoading) {
     return (
       <div style={{
         minHeight: '100vh',
-        background: 'linear-gradient(180deg, #081229 0%, #0b1738 55%, #091021 100%)',
+        background: '#171419',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -144,7 +76,7 @@ export default function JoinFellowship() {
     return (
       <div style={{
         minHeight: '100vh',
-        background: 'linear-gradient(180deg, #081229 0%, #0b1738 55%, #091021 100%)',
+        background: '#171419',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -155,7 +87,7 @@ export default function JoinFellowship() {
             width: 'min(90vw, 400px)',
             borderRadius: '20px',
             border: '1px solid rgba(212, 168, 67, 0.25)',
-            background: 'rgba(10, 15, 40, 0.95)',
+            background: '#211b20',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
             padding: '32px 24px',
@@ -186,7 +118,7 @@ export default function JoinFellowship() {
               borderRadius: '12px',
               border: 'none',
               background: 'linear-gradient(135deg, #D4A843 0%, #B8922F 100%)',
-              color: '#0a0f28',
+              color: '#281a16',
               fontSize: '16px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -204,7 +136,7 @@ export default function JoinFellowship() {
     return (
       <div style={{
         minHeight: '100vh',
-        background: 'linear-gradient(180deg, #081229 0%, #0b1738 55%, #091021 100%)',
+        background: '#171419',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -215,7 +147,7 @@ export default function JoinFellowship() {
             width: 'min(90vw, 400px)',
             borderRadius: '20px',
             border: '1px solid rgba(212, 168, 67, 0.25)',
-            background: 'rgba(10, 15, 40, 0.95)',
+            background: '#211b20',
             backdropFilter: 'blur(16px)',
             WebkitBackdropFilter: 'blur(16px)',
             padding: '40px 32px',
@@ -275,7 +207,7 @@ export default function JoinFellowship() {
               borderRadius: '12px',
               border: 'none',
               background: 'linear-gradient(135deg, #D4A843 0%, #B8922F 100%)',
-              color: '#0a0f28',
+              color: '#281a16',
               fontSize: '16px',
               fontWeight: 600,
               cursor: 'pointer',
@@ -307,56 +239,11 @@ export default function JoinFellowship() {
     )
   }
   
-  // Already a member - redirecting
-  if (alreadyMember) {
-    return (
-      <div style={{
-        minHeight: '100vh',
-        background: 'linear-gradient(180deg, #081229 0%, #0b1738 55%, #091021 100%)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '24px',
-      }}>
-        <div
-          style={{
-            width: 'min(90vw, 400px)',
-            borderRadius: '20px',
-            border: '1px solid rgba(212, 168, 67, 0.25)',
-            background: 'rgba(10, 15, 40, 0.95)',
-            backdropFilter: 'blur(16px)',
-            WebkitBackdropFilter: 'blur(16px)',
-            padding: '32px 24px',
-            textAlign: 'center',
-          }}
-        >
-          <p style={{ fontSize: '48px', marginBottom: '16px' }}>✅</p>
-          <h1 style={{
-            color: '#D4A843',
-            fontSize: '24px',
-            fontWeight: 700,
-            marginBottom: '12px',
-          }}>
-            Already a Member
-          </h1>
-          <p style={{
-            color: 'rgba(255, 255, 255, 0.7)',
-            fontSize: '15px',
-            marginBottom: '24px',
-            lineHeight: 1.6,
-          }}>
-            You're already a member of this fellowship. Redirecting…
-          </p>
-        </div>
-      </div>
-    )
-  }
-  
-  // User logged in, valid invite, not a member - show join confirmation
+  // Signed-in visitors join through the invite function. The invite table is not readable.
   return (
     <div style={{
       minHeight: '100vh',
-      background: 'linear-gradient(180deg, #081229 0%, #0b1738 55%, #091021 100%)',
+      background: '#171419',
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
@@ -367,7 +254,7 @@ export default function JoinFellowship() {
           width: 'min(90vw, 400px)',
           borderRadius: '20px',
           border: '1px solid rgba(212, 168, 67, 0.25)',
-          background: 'rgba(10, 15, 40, 0.95)',
+          background: '#211b20',
           backdropFilter: 'blur(16px)',
           WebkitBackdropFilter: 'blur(16px)',
           padding: '40px 32px',
@@ -405,18 +292,16 @@ export default function JoinFellowship() {
             fontWeight: 700,
             margin: 0,
           }}>
-            {fellowship?.name || 'Fellowship'}
+            Fellowship
           </p>
-          {fellowship?.description && (
-            <p style={{
-              color: 'rgba(255, 255, 255, 0.7)',
-              fontSize: '14px',
-              marginTop: '8px',
-              marginBottom: 0,
-            }}>
-              {fellowship.description}
-            </p>
-          )}
+          <p style={{
+            color: 'rgba(255, 255, 255, 0.7)',
+            fontSize: '14px',
+            marginTop: '8px',
+            marginBottom: 0,
+          }}>
+            The group name appears after you join.
+          </p>
         </div>
         
         {error && (
@@ -436,7 +321,7 @@ export default function JoinFellowship() {
             background: joining
               ? 'rgba(212, 168, 67, 0.3)'
               : 'linear-gradient(135deg, #D4A843 0%, #B8922F 100%)',
-            color: '#0a0f28',
+            color: '#281a16',
             fontSize: '16px',
             fontWeight: 600,
             cursor: joining ? 'not-allowed' : 'pointer',

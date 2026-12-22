@@ -1,0 +1,163 @@
+/* Hero type is separate from card type.
+   Photographs keep ivory and light gold in every theme.
+   Cards use the theme ink, which is dark by day and light at evening and night. */
+
+html {
+  --hero-ink: #f8efe2;
+  --hero-gold: #e7c48d;
+}
+
+html[data-theme] :is(
+  .sanctuary-hero-copy,
+  .sanctuary-prayer-hero-copy,
+  .sanctuary-journal-hero-copy,
+  .sanctuary-fellowship-hero-copy,
+  .sanctuary-journey-hero-copy,
+  .sanctuary-sermons-hero-copy,
+  .sanctuary-companion-hero-copy,
+  .sanctuary-testimony-hero-copy,
+  .sanctuary-tool-hero-copy
+) :is(h1, h2, h3, p, span, a, button, .sanctuary-greeting, .sanctuary-hero-message) {
+  color: var(--hero-ink) !important;
+  text-shadow: none;
+}
+
+html[data-theme] :is(
+  .sanctuary-hero-copy,
+  .sanctuary-prayer-hero-copy,
+  .sanctuary-journal-hero-copy,
+  .sanctuary-fellowship-hero-copy,
+  .sanctuary-journey-hero-copy,
+  .sanctuary-sermons-hero-copy,
+  .sanctuary-companion-hero-copy,
+  .sanctuary-testimony-hero-copy,
+  .sanctuary-tool-hero-copy
+) :is(.sanctuary-hero-kicker, .sanctuary-tool-kicker, .sanctuary-kicker) {
+  color: var(--hero-gold) !important;
+}
+
+html[data-theme="day"] ::placeholder {
+  color: #5c4e58;
+  opacity: 1;
+}
+
+html[data-theme="sunset"] ::placeholder,
+html[data-theme="night"] ::placeholder,
+html[data-theme="celestial"] ::placeholder {
+  color: #f0e2d4;
+  opacity: 1;
+}
+
+html[data-theme="day"] :is(button, input, select, textarea):disabled {
+  color: #5a4c56;
+  opacity: 1;
+}
+
+html[data-theme="sunset"] :is(input, select, textarea):disabled,
+html[data-theme="night"] :is(input, select, textarea):disabled,
+html[data-theme="celestial"] :is(input, select, textarea):disabled {
+  color: #f0e2d4;
+  opacity: 1;
+}
+
+/* Disabled controls keep their own surface. Contrast comes from muted type, not a new fill. */
+html[data-theme] button:disabled {
+  opacity: 0.5 !important;
+  cursor: default !important;
+}
+
+html[data-theme="day"] button:disabled {
+  color: #5a4c56 !important;
+}
+
+html[data-theme="sunset"] button:disabled,
+html[data-theme="night"] button:disabled,
+html[data-theme="celestial"] button:disabled {
+  color: var(--sx-muted) !important;
+}
+
+html[data-theme="day"] :is(
+  .sanctuary-button-gold,
+  .sx-btn-primary,
+  .sanctuary-study-primary,
+  .sanctuary-heart-submit,
+  .sanctuary-fellowship-primary
+) {
+  background: #e4c48a !important;
+  color: #2a1c16 !important;
+  border-color: #8a6840 !important;
+}
+
+html[data-theme="day"] .sanctuary-prayer-title em,
+html[data-theme="day"] .sanctuary-journal-quote {
+  color: var(--hero-gold) !important;
+}
+
+/* Daytime cards are ivory. White utility text becomes dark ink.
+   Hero copy is excluded so photographs keep ivory type. */
+html[data-theme="day"] .glass-panel {
+  background: #fffaf3 !important;
+  color: #281e2e !important;
+}
+
+html[data-theme="day"] .glass-panel :is(h1, h2, h3, h4, p, li, span, a, strong, em, label, small) {
+  color: #281e2e !important;
+}
+
+html[data-theme="day"] :is(button[aria-pressed="true"], button[aria-selected="true"], [role="tab"][aria-selected="true"]) {
+  background: #e4c48a !important;
+  color: #2a1c16 !important;
+}
+
+html[data-theme] .sanctuary-profile {
+  background: #3a2c38 !important;
+  color: #f8efe2 !important;
+}
+
+html[data-theme] .sanctuary-header .sanctuary-profile span {
+  color: #f8efe2 !important;
+}
+
+html[data-theme="day"] .anchored-avatar {
+  background: #e4c48a !important;
+  color: #2a1c16 !important;
+}
+
+html[data-theme="day"] {
+  --sx-champagne: #5c4124;
+  --sx-gold: #5e4326;
+  --sanctuary-gold: #5e4326;
+}
+
+html[data-theme="day"] :is(.sanctuary-tool-primary, .sanctuary-tool button[data-primary="true"]) {
+  background: #e4c48a !important;
+  color: #2a1c16 !important;
+}
+
+html[data-theme] .sx-identity-avatar {
+  background: #3a2c38 !important;
+  color: #f8efe2 !important;
+}
+
+html[data-theme="day"] .sx-identity-copy strong {
+  color: #281e2e !important;
+}
+
+html[data-theme="day"] .sx-identity-copy small {
+  color: #55465a !important;
+}
+
+html[data-theme="day"] .sanctuary-tool-card :is(p, span, label, button, a, h2, h3, li, small) {
+  color: #281e2e !important;
+}
+
+html[data-theme="day"] .sanctuary-tool-card :is(button[data-primary="true"], .sanctuary-tool-primary) {
+  background: #e4c48a !important;
+  color: #2a1c16 !important;
+}
+
+html[data-theme="day"] .sanctuary-testimony-person button {
+  color: #281e2e !important;
+  -webkit-text-fill-color: #281e2e !important;
+  background-image: none !important;
+}

@@ -9,6 +9,7 @@ import FaithCard from '../components/FaithCard'
 import { useAuth } from '../context/AuthContext'
 import { userStorageKey } from '../utils/userStorage'
 import SaveToast from '../components/SaveToast'
+import '../styles/sanctuary-tools.css'
 
 export default function ShareCard() {
   const { t } = useTranslation()
@@ -241,7 +242,7 @@ export default function ShareCard() {
   }
 
   const sectionLabel = {
-    color: '#D4A843',
+    color: 'var(--sx-gold)',
     fontSize: '11px',
     fontWeight: 700,
     letterSpacing: '0.14em',
@@ -256,17 +257,15 @@ export default function ShareCard() {
     fontSize: '15px',
     outline: 'none',
     border: '1.5px solid rgba(212,168,67,0.3)',
-    background: 'rgba(255,255,255,0.05)',
-    backdropFilter: 'blur(12px)',
-    WebkitBackdropFilter: 'blur(12px)',
-    color: '#ffffff',
+    background: 'var(--sx-surface)',
+    color: 'var(--sx-ivory)',
     resize: 'none',
     transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
     boxSizing: 'border-box',
   }
 
   return (
-    <div className="content-scroll" style={{ width: '100%', maxWidth: '100%', overflowX: 'hidden', boxSizing: 'border-box', padding: '20px 16px 80px' }}>
+    <div className="content-scroll sanctuary-tool">
       <style>{`
         .sc-input:focus { border-color: rgba(251,191,36,0.5) !important; box-shadow: 0 0 12px rgba(251,191,36,0.2) !important; }
         .sc-style-card { transition: transform 0.15s ease, box-shadow 0.15s ease; }
@@ -286,10 +285,10 @@ export default function ShareCard() {
           background: 'radial-gradient(ellipse, rgba(212,168,67,0.1) 0%, transparent 70%)',
           pointerEvents: 'none',
         }} />
-        <h1 style={{ color: '#ffffff', fontSize: '30px', fontWeight: 800, margin: '0 0 5px 0', letterSpacing: '-0.4px' }}>
+        <h1 style={{ color: 'var(--sx-ivory)', fontSize: '30px', fontWeight: 800, margin: '0 0 5px 0', letterSpacing: '-0.4px' }}>
           {t('shareCard.title')}
         </h1>
-        <p style={{ color: 'rgba(251,191,36,0.7)', fontSize: '14px', fontStyle: 'italic', margin: 0 }}>
+        <p style={{ color: 'var(--sx-muted)', fontSize: '14px', fontStyle: 'italic', margin: 0 }}>
           {t('shareCard.subtitle')}
         </p>
       </div>
@@ -331,15 +330,16 @@ export default function ShareCard() {
             key={p.id}
             type="button"
             className="sc-preset-btn"
+            aria-pressed={sizePreset === p.id}
             onClick={() => setSizePreset(p.id)}
             style={{
               borderRadius: '50px',
               padding: '7px 18px',
               fontSize: '12px',
               fontWeight: 600,
-              background: sizePreset === p.id ? 'linear-gradient(135deg,#D4A843,#F0C040)' : 'rgba(255,255,255,0.06)',
-              border: sizePreset === p.id ? 'none' : '1px solid rgba(255,255,255,0.12)',
-              color: sizePreset === p.id ? '#1A1200' : 'rgba(255,255,255,0.7)',
+              background: sizePreset === p.id ? '#e4c48a' : 'var(--sx-surface)',
+              border: sizePreset === p.id ? 'none' : '1px solid var(--sx-line)',
+              color: sizePreset === p.id ? '#2a1c16' : 'var(--sx-ivory)',
               cursor: 'pointer',
             }}
           >
@@ -350,7 +350,7 @@ export default function ShareCard() {
 
       {/* ── Generating spinner ── */}
       {generating && (
-        <div className="home-gold-glass" style={{ borderRadius: '16px', padding: '16px', textAlign: 'center', marginBottom: '20px' }}>
+        <div className="sanctuary-tool-card">
           <p style={{ color: '#D4A843', fontWeight: 600, marginBottom: '10px' }}>{t('shareCard.preparing')}</p>
           <div style={{ width: '36px', height: '36px', margin: '0 auto', borderRadius: '50%', border: '3px solid rgba(212,168,67,0.25)', borderTopColor: '#D4A843', animation: 'spin 0.8s linear infinite' }} />
         </div>
@@ -398,7 +398,7 @@ export default function ShareCard() {
                   background: 'rgba(255,255,255,0.04)',
                   backdropFilter: 'blur(8px)',
                 }}>
-                  <p style={{ color: '#ffffff', fontSize: '11px', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <p style={{ color: 'var(--sx-ivory)', fontSize: '11px', fontWeight: 600, margin: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {style.name}
                   </p>
                 </div>
@@ -418,7 +418,7 @@ export default function ShareCard() {
               <button
                 key={f.id}
                 type="button"
-                className="sc-font-card home-gold-glass"
+                className="sc-font-card sanctuary-tool-card"
                 onClick={() => setContentFont(f.id)}
                 style={{
                   flexShrink: 0,
@@ -436,13 +436,13 @@ export default function ShareCard() {
                 <p style={{
                   fontFamily: fontFamilyMap[f.id],
                   fontSize: '17px',
-                  color: selected ? '#D4A843' : '#ffffff',
+                  color: selected ? 'var(--sx-gold)' : 'var(--sx-ivory)',
                   margin: '0 0 2px 0',
                   fontWeight: 600,
                 }}>
                   {f.name}
                 </p>
-                <p style={{ color: 'rgba(255,255,255,0.45)', fontSize: '10px', margin: 0 }}>{f.description}</p>
+                <p style={{ color: 'var(--sx-muted)', fontSize: '10px', margin: 0 }}>{f.description}</p>
               </button>
             )
           })}
@@ -485,7 +485,7 @@ export default function ShareCard() {
                   boxShadow: selected ? '0 0 0 3px rgba(212,168,67,0.3)' : 'none',
                   transition: 'all 0.15s ease',
                 }} />
-                <span style={{ color: 'rgba(255,255,255,0.6)', fontSize: '10px', whiteSpace: 'nowrap' }}>{c.label}</span>
+                <span style={{ color: 'var(--sx-muted)', fontSize: '10px', whiteSpace: 'nowrap' }}>{c.label}</span>
               </button>
             )
           })}
@@ -497,7 +497,7 @@ export default function ShareCard() {
         <p style={sectionLabel}>{t('shareCard.customize')}</p>
 
         <div style={{ marginBottom: '12px' }}>
-          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
+          <label style={{ color: 'var(--sx-muted)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
             {t('shareCard.verseReference')}
           </label>
           <input
@@ -511,7 +511,7 @@ export default function ShareCard() {
         </div>
 
         <div style={{ marginBottom: '12px' }}>
-          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
+          <label style={{ color: 'var(--sx-muted)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
             {t('shareCard.verseText')}
           </label>
           <textarea
@@ -525,7 +525,7 @@ export default function ShareCard() {
         </div>
 
         <div style={{ marginBottom: '20px' }}>
-          <label style={{ color: 'rgba(255,255,255,0.6)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
+          <label style={{ color: 'var(--sx-muted)', fontSize: '12px', fontWeight: 600, display: 'block', marginBottom: '6px', letterSpacing: '0.05em' }}>
             {t('shareCard.personalReflection')}
           </label>
           <textarea
@@ -576,9 +576,9 @@ export default function ShareCard() {
             padding: '15px',
             fontSize: '15px',
             fontWeight: 700,
-            background: 'rgba(255,255,255,0.06)',
-            border: '1.5px solid rgba(212,168,67,0.4)',
-            color: '#D4A843',
+            background: 'var(--sx-surface)',
+            border: '1.5px solid var(--sx-gold)',
+            color: 'var(--sx-gold)',
             cursor: generating ? 'not-allowed' : 'pointer',
             opacity: generating ? 0.6 : 1,
             display: 'flex',

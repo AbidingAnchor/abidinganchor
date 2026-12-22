@@ -243,7 +243,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
 
   return (
     <div
-      className={`home-gold-glass ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
+      className={`sanctuary-journey-panel ${fillVertical ? 'flex min-h-0 flex-1 flex-col' : ''}`}
       style={{ borderRadius: '20px', padding: '16px', ...(fillVertical ? { minHeight: '100%' } : {}) }}
     >
       <style>
@@ -320,7 +320,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
         </button>
       </div>
 
-      <div className="home-gold-glass" style={{
+      <div className="sanctuary-journey-panel" style={{
         borderRadius: '12px', padding: '10px 14px', marginBottom: '10px', flexShrink: 0,
         borderLeft: '4px solid rgba(212,175,55,0.6)',
         borderTop: '1px solid rgba(212,175,55,0.12)',
@@ -329,7 +329,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
       }}>
         <p style={{ color: '#cbd5e1', fontSize: '12px', margin: '0 0 6px 0', lineHeight: 1.6 }}>{t('journeyMap.ui.unlocksHelp')}</p>
         <p style={{ margin: 0, display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
-          <span style={{ color: '#fbbf24', fontSize: '13px', fontWeight: 700 }}>Unlocked:</span>
+          <span style={{ color: '#e8c78d', fontSize: '13px', fontWeight: 600 }}>{t('journeyMap.ui.unlockedLabel', { defaultValue: 'Places reached' })}</span>
           <span style={{ background: 'rgba(245,158,11,0.2)', border: '1px solid rgba(245,158,11,0.4)', borderRadius: '50px', padding: '1px 10px', color: '#fcd34d', fontSize: '13px', fontWeight: 700 }}>
             {unlockedCount}/{stops.length}
           </span>
@@ -341,13 +341,13 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
         style={{
           border: '2px solid rgba(212,175,55,0.4)',
           borderRadius: '16px',
-          boxShadow: '0 0 30px rgba(212,175,55,0.15), 0 8px 40px rgba(0,0,0,0.5)',
+          boxShadow: '0 8px 24px rgba(0,0,0,0.35)',
         }}
       >
         {/* Layer 0 — deep space base */}
         <div aria-hidden="true" style={{
           position: 'absolute', inset: 0, borderRadius: '14px', pointerEvents: 'none',
-          background: 'radial-gradient(ellipse at 40% 30%, rgba(10,18,50,1) 0%, rgba(5,8,28,1) 55%, rgba(2,4,15,1) 100%)',
+          background: 'radial-gradient(ellipse at 40% 30%, #28212f 0%, #211b20 55%, #171419 100%)',
         }} />
         {/* Layer 1 — grain/noise */}
         <div aria-hidden="true" style={{
@@ -358,7 +358,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
         {/* Layer 3 — vignette */}
         <div aria-hidden="true" style={{
           position: 'absolute', inset: 0, borderRadius: '14px', pointerEvents: 'none', zIndex: 5,
-          background: 'radial-gradient(ellipse at center, transparent 40%, rgba(4,8,20,0.8) 100%)',
+          background: 'radial-gradient(ellipse at center, transparent 46%, rgba(23,20,25,0.72) 100%)',
         }} />
         <svg
           width="100%"
@@ -539,7 +539,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
                     x={la.x - (la.textAnchor === 'middle' ? 18 : la.textAnchor === 'end' ? 36 : 2)}
                     y={stop.y + 4 - 9}
                     width={36} height={13} rx={3}
-                    fill="rgba(2,4,15,0.8)"
+                    fill="#171419"
                   />
                 )}
                 <text
@@ -569,7 +569,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
 
       {showJourneyCompletionModal ? (
         <div
-          className="fixed inset-0 z-[110] flex items-center justify-center p-4"
+          className="sanctuary-journey-dialog fixed inset-0 z-[110] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="journey-completion-title"
@@ -581,37 +581,22 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
           <div
             className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#D4A843] px-6 pb-8 pt-10 text-center shadow-2xl"
             style={{
-              background: 'linear-gradient(165deg, #0f1729 0%, #0a0f1c 45%, #0d1528 100%)',
+              background: 'linear-gradient(165deg, #28212f 0%, #211b20 45%, #171419 100%)',
               boxShadow:
                 '0 0 0 1px rgba(212, 168, 67, 0.15), 0 25px 50px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(212, 168, 67, 0.12)',
             }}
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative mx-auto mb-8 flex h-[150px] w-full items-center justify-center">
-              <div
-                className="pointer-events-none absolute left-1/2 top-1/2 h-40 w-40 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#D4A843]/25 blur-3xl"
-                style={{ animation: 'journey-completion-halo 4s ease-in-out infinite' }}
-                aria-hidden
-              />
-              <div
-                className="pointer-events-none absolute left-1/2 top-1/2 h-28 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#c9a227]/30 blur-2xl"
-                style={{ animation: 'journey-completion-halo 5s ease-in-out infinite reverse' }}
-                aria-hidden
-              />
               <img
                 src="/jesus-victorious.png"
                 alt=""
                 className="relative z-10 h-[150px] w-auto max-w-full object-contain"
-                style={{
-                  filter:
-                    'drop-shadow(0 0 24px rgba(212, 168, 67, 0.5)) drop-shadow(0 0 48px rgba(212, 168, 67, 0.25))',
-                }}
               />
             </div>
             <h2
               id="journey-completion-title"
               className="font-serif text-2xl font-light leading-snug tracking-wide text-[#e8c86a] sm:text-[1.65rem]"
-              style={{ textShadow: '0 0 40px rgba(212, 168, 67, 0.35)' }}
             >
               {t('journeyMap.ui.completionTitle')}
             </h2>
@@ -623,7 +608,6 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
               type="button"
               onClick={dismissJourneyCompletionModal}
               className="mt-10 inline-flex min-w-[140px] items-center justify-center rounded-xl border-2 border-[#D4A843] bg-[#D4A843]/10 px-8 py-3 text-base font-semibold text-[#f0d78c] transition hover:bg-[#D4A843]/20"
-              style={{ animation: 'journey-completion-button-glow 2.8s ease-in-out infinite' }}
             >
               {t('journeyMap.ui.close')}
             </button>
@@ -633,7 +617,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
 
       {activeStop ? (
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+          className="sanctuary-journey-dialog fixed inset-0 z-[100] flex items-center justify-center p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="journey-map-modal-title"
@@ -645,7 +629,7 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
             onClick={() => setActiveStop(null)}
           />
           <div
-            className="relative z-10 w-full max-w-lg rounded-2xl border border-[#D4A843]/35 bg-[#1e1b3a] p-5 shadow-2xl"
+            className="relative z-10 w-full max-w-lg rounded-2xl border border-[#c9a66b]/45 bg-[#211b20] p-5 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -667,11 +651,11 @@ export default function JourneyMap({ onExit, fillVertical = false }) {
               />
               <div className="relative min-w-0 flex-1">
                 <div
-                  className="absolute left-0 top-5 z-0 h-0 w-0 border-y-[7px] border-l-0 border-r-[9px] border-y-transparent border-r-[#2a2648]"
+                  className="absolute left-0 top-5 z-0 h-0 w-0 border-y-[7px] border-l-0 border-r-[9px] border-y-transparent border-r-[#28212f]"
                   aria-hidden
                 />
                 <div
-                  className="relative z-[1] rounded-xl border border-amber-500/25 bg-[#252244] px-3.5 py-3 text-sm leading-relaxed text-white/90 shadow-inner"
+                  className="relative z-[1] rounded-xl border border-[#c9a66b]/30 bg-[#28212f] px-3.5 py-3 text-sm leading-relaxed text-[#f5ede0]"
                   style={{ marginLeft: '1px' }}
                 >
                   <p className="m-0">{activeStop.jesusVoice}</p>

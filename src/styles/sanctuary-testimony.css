@@ -1,0 +1,371 @@
+.content-scroll.sanctuary-testimony {
+  padding: 0 0 28px !important;
+  background: var(--sx-bg);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-testimony-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: clamp(250px, 36vw, 400px);
+  overflow: hidden;
+  background: #1c1622;
+}
+
+.sanctuary-testimony-hero img,
+.sanctuary-testimony-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sanctuary-testimony-hero img {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+
+.sanctuary-testimony-hero::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--sx-bg) 0%, rgb(23 20 25 / 55%) 32%, transparent 70%),
+    linear-gradient(90deg, rgb(23 20 25 / 35%), transparent 60%);
+}
+
+.sanctuary-testimony-hero-copy,
+.sanctuary-testimony-body {
+  width: min(100%, 820px);
+  margin-inline: auto;
+}
+
+.sanctuary-testimony-hero-copy {
+  padding: 86px max(18px, env(safe-area-inset-right)) 20px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-testimony-kicker {
+  margin: 0 0 6px;
+  color: var(--sx-champagne);
+  font: 600 0.74rem/1.2 var(--sx-sans);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.sanctuary-testimony-hero h1 {
+  margin: 0;
+  color: var(--sx-ivory);
+  font: 400 clamp(2.3rem, 5.4vw, 3.6rem)/1.02 var(--sx-serif);
+}
+
+.sanctuary-testimony-lede,
+.sanctuary-testimony-ref {
+  margin: 10px 0 0;
+  color: #efe4d4;
+  font: italic 400 1.05rem/1.5 var(--sx-serif);
+}
+
+.sanctuary-testimony-ref {
+  color: var(--sx-champagne);
+  font-style: normal;
+  font-size: 0.86rem;
+}
+
+.sanctuary-testimony-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px max(18px, env(safe-area-inset-right)) 12px max(18px, env(safe-area-inset-left));
+}
+
+.sanctuary-testimony-composer,
+.sanctuary-testimony-card,
+.sanctuary-testimony-empty,
+.sanctuary-testimony-menu,
+.sanctuary-testimony-dialog {
+  border: 1px solid var(--sx-line);
+  border-radius: 18px;
+  background: var(--sx-surface-2);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-testimony-composer,
+.sanctuary-testimony-card,
+.sanctuary-testimony-empty {
+  padding: 16px;
+}
+
+.sanctuary-testimony-composer p,
+.sanctuary-testimony-empty p,
+.sanctuary-testimony-status {
+  margin: 0;
+  color: var(--sx-muted);
+  font: 400 0.92rem/1.45 var(--sx-sans);
+}
+
+.sanctuary-testimony-composer textarea,
+.sanctuary-testimony-edit textarea {
+  width: 100%;
+  margin-top: 10px;
+  padding: 12px;
+  border: 1px solid var(--sx-line);
+  border-radius: 14px;
+  background: var(--sx-surface);
+  color: var(--sx-ivory);
+  font: 400 1rem/1.5 var(--sx-sans);
+  resize: vertical;
+}
+
+.sanctuary-testimony-composer textarea::placeholder,
+.sanctuary-testimony-edit textarea::placeholder {
+  color: var(--sx-muted);
+}
+
+.sanctuary-testimony-anon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  color: var(--sx-ivory);
+  font-size: 0.92rem;
+}
+
+.sanctuary-testimony-switch {
+  width: 48px;
+  height: 28px;
+  padding: 3px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: var(--sx-surface);
+  cursor: pointer;
+}
+
+.sanctuary-testimony-switch span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--sx-muted);
+}
+
+.sanctuary-testimony-switch[aria-checked='true'] {
+  background: var(--sx-gold);
+}
+
+.sanctuary-testimony-switch[aria-checked='true'] span {
+  margin-left: 20px;
+  background: #261d23;
+}
+
+.sanctuary-testimony-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sanctuary-testimony-post,
+.sanctuary-testimony-edit button[data-primary='true'] {
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sx-gold);
+  color: #261d23;
+  font: 700 0.9rem/1 var(--sx-sans);
+  cursor: pointer;
+}
+
+.sanctuary-testimony-post:disabled,
+.sanctuary-testimony-edit button:disabled {
+  cursor: default;
+}
+
+.sanctuary-testimony-filters {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.sanctuary-testimony-filters button,
+.sanctuary-testimony-react,
+.sanctuary-testimony-menu button,
+.sanctuary-testimony-dialog button,
+.sanctuary-testimony-more {
+  min-height: 40px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+  background: var(--sx-surface);
+  color: var(--sx-champagne);
+  cursor: pointer;
+  font: 600 0.8rem/1 var(--sx-sans);
+}
+
+.sanctuary-testimony-filters button {
+  flex: none;
+  padding: 0 14px;
+}
+
+.sanctuary-testimony-filters button[aria-pressed='true'] {
+  background: var(--sx-gold);
+  border-color: var(--sx-gold);
+  color: #261d23;
+}
+
+.sanctuary-testimony-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sanctuary-testimony-card {
+  position: relative;
+}
+
+.sanctuary-testimony-more {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: grid;
+  width: 44px;
+  place-items: center;
+  background: transparent;
+}
+
+.sanctuary-testimony-person {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding-right: 36px;
+}
+
+.sanctuary-testimony-avatar,
+.sanctuary-testimony-person img {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.sanctuary-testimony-avatar {
+  display: grid;
+  place-items: center;
+  background: var(--sx-surface);
+  color: var(--sx-champagne);
+  font: 600 1rem/1 var(--sx-serif);
+}
+
+.sanctuary-testimony-person button,
+.sanctuary-testimony-person strong {
+  border: 0;
+  background: none;
+  color: var(--sx-ivory);
+  font: 600 1rem/1.3 var(--sx-serif);
+  text-align: start;
+  cursor: pointer;
+}
+
+.sanctuary-testimony-time,
+.sanctuary-testimony-tag {
+  color: var(--sx-muted);
+  font-size: 0.75rem;
+}
+
+.sanctuary-testimony-body-text {
+  margin: 8px 0 0;
+  color: var(--sx-ivory);
+  font: 400 1rem/1.6 var(--sx-sans);
+  white-space: pre-wrap;
+}
+
+.sanctuary-testimony-reacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.sanctuary-testimony-react {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  padding: 0 10px;
+}
+
+.sanctuary-testimony-react[aria-pressed='true'] {
+  border-color: var(--sx-gold);
+  color: var(--sx-ivory);
+}
+
+.sanctuary-testimony-tag {
+  margin-left: auto;
+  padding: 4px 10px;
+  border: 1px solid var(--sx-line);
+  border-radius: 999px;
+}
+
+.sanctuary-testimony-menu,
+.sanctuary-testimony-dialog {
+  position: absolute;
+  z-index: 5;
+  top: 52px;
+  right: 10px;
+  width: min(220px, calc(100% - 20px));
+  padding: 8px;
+}
+
+.sanctuary-testimony-menu button,
+.sanctuary-testimony-dialog button {
+  width: 100%;
+  padding: 0 10px;
+  border-radius: 12px;
+  background: transparent;
+  text-align: start;
+}
+
+.sanctuary-testimony-menu button[data-danger='true'],
+.sanctuary-testimony-dialog button[data-danger='true'] {
+  color: #f0c7c2;
+}
+
+.sanctuary-testimony-report {
+  position: static;
+  top: auto;
+  margin: 16px 18px 0;
+  padding: 16px;
+}
+
+.sanctuary-testimony-status[data-kind='error'] {
+  color: #f0c7c2;
+}
+
+.sanctuary-testimony-toast {
+  position: fixed;
+  z-index: 1000;
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: var(--sx-gold);
+  color: #261d23;
+  font-weight: 700;
+}
+
+.sanctuary-testimony-empty {
+  text-align: center;
+}
+
+.sanctuary-testimony-empty strong {
+  display: block;
+  margin-bottom: 6px;
+  color: var(--sx-ivory);
+  font: 400 1.3rem/1.3 var(--sx-serif);
+}

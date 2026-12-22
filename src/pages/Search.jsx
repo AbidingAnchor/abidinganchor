@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import { Search as SearchIcon, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import '../styles/sanctuary-search.css'
 import BibleReader from '../components/BibleReader'
 import { saveToJournal } from '../utils/journal'
 import SaveToast from '../components/SaveToast'
@@ -13,6 +15,8 @@ import { searchBrowseBooks } from '../data/searchBrowseBooks'
 import { useAuth } from '../context/AuthContext'
 import { userStorageKey } from '../utils/userStorage'
 import { BIBLE_LANG_MAP } from '../utils/bibleTranslation'
+import { apiFetch } from '../utils/apiFetch'
+import { readApiJson } from '../utils/apiJson'
 
 const quickSuggestionsRow1 = ['faith', 'love', 'peace', 'strength', 'hope']
 const quickSuggestionsRow2 = ['fear', 'greed', 'healing', 'forgiveness', 'anger']
@@ -100,124 +104,124 @@ function isVerseReferenceQuery(query) {
 
 const keywordVerses = {
   faith: [
-    { ref: 'Hebrews 11:1', text: 'Now faith is assurance of things hoped for, proof of things not seen.' },
-    { ref: 'Romans 10:17', text: 'So faith comes by hearing, and hearing by the word of God.' },
-    { ref: 'James 2:17', text: 'Even so faith, if it has no works, is dead in itself.' },
-    { ref: 'Mark 11:24', text: 'Whatever things you ask in prayer, believe that you receive them, and you shall have them.' },
-    { ref: '2 Corinthians 5:7', text: 'For we walk by faith, not by sight.' },
-    { ref: 'Ephesians 2:8', text: 'For by grace you have been saved through faith. It is the gift of God.' },
-    { ref: 'Galatians 2:20', text: 'I have been crucified with Christ, and it is no longer I who live, but Christ lives in me.' },
-    { ref: 'Romans 1:17', text: 'The righteous shall live by faith.' },
-    { ref: 'Luke 17:5', text: 'The apostles said to the Lord, Increase our faith.' },
-    { ref: '1 Peter 1:8', text: 'Though now you do not see him, yet believing, you rejoice with joy that is full of glory.' },
+    { ref: 'Hebrews 11:1', text: 'Now faith is the substance of things hoped for, the evidence of things not seen.' },
+    { ref: 'Romans 10:17', text: 'So then faith cometh by hearing, and hearing by the word of God.' },
+    { ref: 'James 2:17', text: 'Even so faith, if it hath not works, is dead, being alone.' },
+    { ref: 'Mark 11:24', text: 'Therefore I say unto you, What things soever ye desire, when ye pray, believe that ye receive them, and ye shall have them.' },
+    { ref: '2 Corinthians 5:7', text: '(For we walk by faith, not by sight:)' },
+    { ref: 'Ephesians 2:8', text: 'For by grace are ye saved through faith; and that not of yourselves: it is the gift of God:' },
+    { ref: 'Galatians 2:20', text: 'I am crucified with Christ: nevertheless I live; yet not I, but Christ liveth in me: and the life which I now live in the flesh I live by the faith of the Son of God, who loved me, and gave himself for me.' },
+    { ref: 'Romans 1:17', text: 'For therein is the righteousness of God revealed from faith to faith: as it is written, The just shall live by faith.' },
+    { ref: 'Luke 17:5', text: 'And the apostles said unto the Lord, Increase our faith.' },
+    { ref: '1 Peter 1:8', text: 'Whom having not seen, ye love; in whom, though now ye see him not, yet believing, ye rejoice with joy unspeakable and full of glory:' },
   ],
   love: [
-    { ref: 'John 3:16', text: 'For God so loved the world, that he gave his one and only Son, that whoever believes in him should not perish, but have eternal life.' },
-    { ref: '1 Corinthians 13:4', text: 'Love is patient and is kind. Love does not envy. Love does not brag, is not proud.' },
-    { ref: '1 Corinthians 13:7', text: 'Love bears all things, believes all things, hopes all things, and endures all things.' },
-    { ref: '1 Corinthians 13:8', text: 'Love never fails.' },
-    { ref: '1 John 4:8', text: 'He who does not love does not know God, for God is love.' },
+    { ref: 'John 3:16', text: 'For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.' },
+    { ref: '1 Corinthians 13:4', text: 'Charity suffereth long, and is kind; charity envieth not; charity vaunteth not itself, is not puffed up,' },
+    { ref: '1 Corinthians 13:7', text: 'Beareth all things, believeth all things, hopeth all things, endureth all things.' },
+    { ref: '1 Corinthians 13:8', text: 'Charity never faileth: but whether there be prophecies, they shall fail; whether there be tongues, they shall cease; whether there be knowledge, it shall vanish away.' },
+    { ref: '1 John 4:8', text: 'He that loveth not knoweth not God; for God is love.' },
     { ref: '1 John 4:19', text: 'We love him, because he first loved us.' },
-    { ref: 'Romans 8:38', text: 'Neither death, nor life, nor angels, nor principalities can separate us from the love of God.' },
-    { ref: 'John 15:12', text: 'This is my commandment, that you love one another, even as I have loved you.' },
-    { ref: 'Colossians 3:14', text: 'Above all these things, walk in love, which is the bond of perfection.' },
-    { ref: 'Romans 12:10', text: 'In love of the brothers be tenderly affectionate to one another.' },
+    { ref: 'Romans 8:38', text: 'For I am persuaded, that neither death, nor life, nor angels, nor principalities, nor powers, nor things present, nor things to come,' },
+    { ref: 'John 15:12', text: 'This is my commandment, That ye love one another, as I have loved you.' },
+    { ref: 'Colossians 3:14', text: 'And above all these things put on charity, which is the bond of perfectness.' },
+    { ref: 'Romans 12:10', text: 'Be kindly affectioned one to another with brotherly love; in honour preferring one another;' },
   ],
   peace: [
-    { ref: 'Philippians 4:7', text: 'The peace of God, which surpasses all understanding, will guard your hearts and your thoughts in Christ Jesus.' },
-    { ref: 'John 14:27', text: 'Peace I leave with you. My peace I give to you. I do not give to you as the world gives.' },
-    { ref: 'Isaiah 26:3', text: 'You will keep whoever is steadfast in perfect peace, because they trust in you.' },
-    { ref: 'Colossians 3:15', text: 'Let the peace of God rule in your hearts.' },
-    { ref: 'Romans 15:13', text: 'Now may the God of hope fill you with all joy and peace in believing.' },
-    { ref: 'Psalm 29:11', text: 'The Lord will bless his people with peace.' },
-    { ref: '2 Thessalonians 3:16', text: 'Now may the Lord of peace himself give you peace at all times in all ways.' },
-    { ref: 'Romans 12:18', text: 'As much as it is up to you, be at peace with all men.' },
-    { ref: 'Matthew 5:9', text: 'Blessed are the peacemakers, for they shall be called children of God.' },
-    { ref: 'Psalm 4:8', text: 'In peace I will both lay myself down and sleep.' },
+    { ref: 'Philippians 4:7', text: 'And the peace of God, which passeth all understanding, shall keep your hearts and minds through Christ Jesus.' },
+    { ref: 'John 14:27', text: 'Peace I leave with you, my peace I give unto you: not as the world giveth, give I unto you. Let not your heart be troubled, neither let it be afraid.' },
+    { ref: 'Isaiah 26:3', text: 'Thou wilt keep him in perfect peace, whose mind is stayed on thee: because he trusteth in thee.' },
+    { ref: 'Colossians 3:15', text: 'And let the peace of God rule in your hearts, to the which also ye are called in one body; and be ye thankful.' },
+    { ref: 'Romans 15:13', text: 'Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.' },
+    { ref: 'Psalm 29:11', text: 'The LORD will give strength unto his people; the LORD will bless his people with peace.' },
+    { ref: '2 Thessalonians 3:16', text: 'Now the Lord of peace himself give you peace always by all means. The Lord be with you all.' },
+    { ref: 'Romans 12:18', text: 'If it be possible, as much as lieth in you, live peaceably with all men.' },
+    { ref: 'Matthew 5:9', text: 'Blessed are the peacemakers: for they shall be called the children of God.' },
+    { ref: 'Psalm 4:8', text: 'I will both lay me down in peace, and sleep: for thou, LORD, only makest me dwell in safety.' },
   ],
   strength: [
-    { ref: 'Philippians 4:13', text: 'I can do all things through Christ, who strengthens me.' },
-    { ref: 'Isaiah 40:31', text: 'Those who wait for the Lord will renew their strength.' },
+    { ref: 'Philippians 4:13', text: 'I can do all things through Christ which strengtheneth me.' },
+    { ref: 'Isaiah 40:31', text: 'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.' },
     { ref: 'Psalm 46:1', text: 'God is our refuge and strength, a very present help in trouble.' },
-    { ref: 'Nehemiah 8:10', text: 'The joy of the Lord is your strength.' },
-    { ref: 'Ephesians 6:10', text: 'Be strong in the Lord, and in the strength of his might.' },
-    { ref: 'Psalm 28:7', text: 'The Lord is my strength and my shield.' },
-    { ref: 'Isaiah 41:10', text: 'Do not be afraid. I will strengthen you. I will help you.' },
-    { ref: '2 Corinthians 12:9', text: 'My grace is sufficient for you, for my power is made perfect in weakness.' },
-    { ref: 'Psalm 73:26', text: 'God is the strength of my heart and my portion forever.' },
-    { ref: 'Exodus 15:2', text: 'The Lord is my strength and song, and he has become my salvation.' },
+    { ref: 'Nehemiah 8:10', text: 'Then he said unto them, Go your way, eat the fat, and drink the sweet, and send portions unto them for whom nothing is prepared: for this day is holy unto our Lord: neither be ye sorry; for the joy of the LORD is your strength.' },
+    { ref: 'Ephesians 6:10', text: 'Finally, my brethren, be strong in the Lord, and in the power of his might.' },
+    { ref: 'Psalm 28:7', text: 'The LORD is my strength and my shield; my heart trusted in him, and I am helped: therefore my heart greatly rejoiceth; and with my song will I praise him.' },
+    { ref: 'Isaiah 41:10', text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.' },
+    { ref: '2 Corinthians 12:9', text: 'And he said unto me, My grace is sufficient for thee: for my strength is made perfect in weakness. Most gladly therefore will I rather glory in my infirmities, that the power of Christ may rest upon me.' },
+    { ref: 'Psalm 73:26', text: 'My flesh and my heart faileth: but God is the strength of my heart, and my portion for ever.' },
+    { ref: 'Exodus 15:2', text: 'The LORD is my strength and song, and he is become my salvation: he is my God, and I will prepare him an habitation; my father’s God, and I will exalt him.' },
   ],
   hope: [
-    { ref: 'Jeremiah 29:11', text: 'For I know the thoughts that I think toward you, says the Lord, to give you hope and a future.' },
-    { ref: 'Romans 15:13', text: 'Now may the God of hope fill you with all joy and peace in believing.' },
-    { ref: 'Hebrews 6:19', text: 'This hope we have as an anchor of the soul, sure and steadfast.' },
-    { ref: 'Psalm 42:11', text: 'Why are you in despair, my soul? Hope in God.' },
-    { ref: 'Lamentations 3:24', text: 'The Lord is my portion. Therefore I will hope in him.' },
-    { ref: 'Romans 5:5', text: 'Hope does not disappoint us.' },
-    { ref: 'Psalm 62:5', text: 'My soul, wait in silence for God alone, for my expectation is from him.' },
-    { ref: '1 Peter 1:3', text: 'He caused us to be born again to a living hope.' },
-    { ref: 'Isaiah 40:31', text: 'Those who wait for the Lord will renew their strength.' },
-    { ref: 'Psalm 39:7', text: 'Now, Lord, what do I wait for? My hope is in you.' },
+    { ref: 'Jeremiah 29:11', text: 'For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.' },
+    { ref: 'Romans 15:13', text: 'Now the God of hope fill you with all joy and peace in believing, that ye may abound in hope, through the power of the Holy Ghost.' },
+    { ref: 'Hebrews 6:19', text: 'Which hope we have as an anchor of the soul, both sure and stedfast, and which entereth into that within the veil;' },
+    { ref: 'Psalm 42:11', text: 'Why art thou cast down, O my soul? and why art thou disquieted within me? hope thou in God: for I shall yet praise him, who is the health of my countenance, and my God.' },
+    { ref: 'Lamentations 3:24', text: 'The LORD is my portion, saith my soul; therefore will I hope in him.' },
+    { ref: 'Romans 5:5', text: 'And hope maketh not ashamed; because the love of God is shed abroad in our hearts by the Holy Ghost which is given unto us.' },
+    { ref: 'Psalm 62:5', text: 'My soul, wait thou only upon God; for my expectation is from him.' },
+    { ref: '1 Peter 1:3', text: 'Blessed be the God and Father of our Lord Jesus Christ, which according to his abundant mercy hath begotten us again unto a lively hope by the resurrection of Jesus Christ from the dead,' },
+    { ref: 'Isaiah 40:31', text: 'But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.' },
+    { ref: 'Psalm 39:7', text: 'And now, Lord, what wait I for? my hope is in thee.' },
   ],
   fear: [
-    { ref: 'Isaiah 41:10', text: 'Do not be afraid, for I am with you. Do not be dismayed, for I am your God.' },
-    { ref: '2 Timothy 1:7', text: 'God did not give us a spirit of fear, but of power, love, and self-control.' },
-    { ref: 'Psalm 23:4', text: 'Even though I walk through the valley of the shadow of death, I will fear no evil.' },
-    { ref: 'Psalm 27:1', text: 'The Lord is my light and my salvation. Whom shall I fear?' },
-    { ref: 'Joshua 1:9', text: 'Be strong and courageous. Do not be afraid.' },
-    { ref: 'Isaiah 43:1', text: 'Do not be afraid, for I have redeemed you.' },
-    { ref: 'Psalm 34:4', text: 'I sought the Lord, and he delivered me from all my fears.' },
-    { ref: '1 John 4:18', text: 'Perfect love casts out fear.' },
-    { ref: 'Deuteronomy 31:6', text: 'Be strong and courageous. He will not fail you nor forsake you.' },
-    { ref: 'Psalm 56:3', text: 'When I am afraid, I will put my trust in you.' },
+    { ref: 'Isaiah 41:10', text: 'Fear thou not; for I am with thee: be not dismayed; for I am thy God: I will strengthen thee; yea, I will help thee; yea, I will uphold thee with the right hand of my righteousness.' },
+    { ref: '2 Timothy 1:7', text: 'For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.' },
+    { ref: 'Psalm 23:4', text: 'Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.' },
+    { ref: 'Psalm 27:1', text: 'The LORD is my light and my salvation; whom shall I fear? the LORD is the strength of my life; of whom shall I be afraid?' },
+    { ref: 'Joshua 1:9', text: 'Have not I commanded thee? Be strong and of a good courage; be not afraid, neither be thou dismayed: for the LORD thy God is with thee whithersoever thou goest.' },
+    { ref: 'Isaiah 43:1', text: 'But now thus saith the LORD that created thee, O Jacob, and he that formed thee, O Israel, Fear not: for I have redeemed thee, I have called thee by thy name; thou art mine.' },
+    { ref: 'Psalm 34:4', text: 'I sought the LORD, and he heard me, and delivered me from all my fears.' },
+    { ref: '1 John 4:18', text: 'There is no fear in love; but perfect love casteth out fear: because fear hath torment. He that feareth is not made perfect in love.' },
+    { ref: 'Deuteronomy 31:6', text: 'Be strong and of a good courage, fear not, nor be afraid of them: for the LORD thy God, he it is that doth go with thee; he will not fail thee, nor forsake thee.' },
+    { ref: 'Psalm 56:3', text: 'What time I am afraid, I will trust in thee.' },
   ],
   greed: [
-    { ref: '1 Timothy 6:10', text: 'The love of money is a root of all kinds of evil.' },
-    { ref: 'Luke 12:15', text: 'Beware of covetousness, for a life does not consist in abundance of possessions.' },
-    { ref: 'Proverbs 28:25', text: 'A greedy man stirs up strife, but one who trusts in the Lord will prosper.' },
-    { ref: 'Hebrews 13:5', text: 'Be free from the love of money, content with such things as you have.' },
-    { ref: 'Ecclesiastes 5:10', text: 'He who loves silver shall not be satisfied with silver.' },
-    { ref: 'Colossians 3:5', text: 'Put to death covetousness, which is idolatry.' },
-    { ref: 'Proverbs 15:27', text: 'He who is greedy for gain troubles his own house.' },
-    { ref: 'Luke 16:13', text: 'You cannot serve both God and Mammon.' },
-    { ref: 'Mark 8:36', text: 'What does it profit a man, to gain the whole world, and forfeit his life?' },
-    { ref: 'Proverbs 11:24', text: 'One gives freely and gains even more; another withholds and gains poverty.' },
+    { ref: '1 Timothy 6:10', text: 'For the love of money is the root of all evil: which while some coveted after, they have erred from the faith, and pierced themselves through with many sorrows.' },
+    { ref: 'Luke 12:15', text: 'And he said unto them, Take heed, and beware of covetousness: for a man’s life consisteth not in the abundance of the things which he possesseth.' },
+    { ref: 'Proverbs 28:25', text: 'He that is of a proud heart stirreth up strife: but he that putteth his trust in the LORD shall be made fat.' },
+    { ref: 'Hebrews 13:5', text: 'Let your conversation be without covetousness; and be content with such things as ye have: for he hath said, I will never leave thee, nor forsake thee.' },
+    { ref: 'Ecclesiastes 5:10', text: 'He that loveth silver shall not be satisfied with silver; nor he that loveth abundance with increase: this is also vanity.' },
+    { ref: 'Colossians 3:5', text: 'Mortify therefore your members which are upon the earth; fornication, uncleanness, inordinate affection, evil concupiscence, and covetousness, which is idolatry:' },
+    { ref: 'Proverbs 15:27', text: 'He that is greedy of gain troubleth his own house; but he that hateth gifts shall live.' },
+    { ref: 'Luke 16:13', text: 'No servant can serve two masters: for either he will hate the one, and love the other; or else he will hold to the one, and despise the other. Ye cannot serve God and mammon.' },
+    { ref: 'Mark 8:36', text: 'For what shall it profit a man, if he shall gain the whole world, and lose his own soul?' },
+    { ref: 'Proverbs 11:24', text: 'There is that scattereth, and yet increaseth; and there is that withholdeth more than is meet, but it tendeth to poverty.' },
   ],
   healing: [
-    { ref: 'Jeremiah 17:14', text: 'Heal me, O Lord, and I will be healed. Save me, and I will be saved.' },
-    { ref: 'James 5:15', text: 'The prayer of faith will heal the one who is sick, and the Lord will raise him up.' },
-    { ref: 'Isaiah 53:5', text: 'By his wounds we are healed.' },
-    { ref: 'Psalm 103:2-3', text: 'Bless the Lord, who forgives all your sins, who heals all your diseases.' },
-    { ref: 'Exodus 15:26', text: 'I am the Lord who heals you.' },
-    { ref: 'Psalm 147:3', text: 'He heals the broken in heart, and binds up their wounds.' },
-    { ref: '3 John 1:2', text: 'Beloved, I pray that you may prosper in all things and be healthy.' },
-    { ref: 'Matthew 8:17', text: 'He took our infirmities and bore our diseases.' },
-    { ref: 'Mark 5:34', text: 'Daughter, your faith has made you well. Go in peace.' },
-    { ref: 'Psalm 30:2', text: 'Lord my God, I cried to you, and you have healed me.' },
+    { ref: 'Jeremiah 17:14', text: 'Heal me, O LORD, and I shall be healed; save me, and I shall be saved: for thou art my praise.' },
+    { ref: 'James 5:15', text: 'And the prayer of faith shall save the sick, and the Lord shall raise him up; and if he have committed sins, they shall be forgiven him.' },
+    { ref: 'Isaiah 53:5', text: 'But he was wounded for our transgressions, he was bruised for our iniquities: the chastisement of our peace was upon him; and with his stripes we are healed.' },
+    { ref: 'Psalm 103:2-3', text: 'Bless the LORD, O my soul, and forget not all his benefits: Who forgiveth all thine iniquities; who healeth all thy diseases;' },
+    { ref: 'Exodus 15:26', text: 'And said, If thou wilt diligently hearken to the voice of the LORD thy God, and wilt do that which is right in his sight, and wilt give ear to his commandments, and keep all his statutes, I will put none of these diseases upon thee, which I have brought upon the Egyptians: for I am the LORD that healeth thee.' },
+    { ref: 'Psalm 147:3', text: 'He healeth the broken in heart, and bindeth up their wounds.' },
+    { ref: '3 John 1:2', text: 'Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth.' },
+    { ref: 'Matthew 8:17', text: 'That it might be fulfilled which was spoken by Esaias the prophet, saying, Himself took our infirmities, and bare our sicknesses.' },
+    { ref: 'Mark 5:34', text: 'And he said unto her, Daughter, thy faith hath made thee whole; go in peace, and be whole of thy plague.' },
+    { ref: 'Psalm 30:2', text: 'O LORD my God, I cried unto thee, and thou hast healed me.' },
   ],
   forgiveness: [
-    { ref: 'Colossians 3:13', text: 'Forgiving each other, even as Christ forgave you.' },
-    { ref: 'Matthew 6:14', text: 'If you forgive men their trespasses, your heavenly Father will also forgive you.' },
-    { ref: 'Ephesians 4:32', text: 'Be kind and forgiving each other, just as God in Christ forgave you.' },
-    { ref: '1 John 1:9', text: 'If we confess our sins, he is faithful and righteous to forgive us.' },
-    { ref: 'Psalm 103:12', text: 'As far as the east is from the west, so far has he removed our transgressions.' },
-    { ref: 'Micah 7:18', text: 'Who is a God like you, who pardons iniquity and passes over disobedience?' },
-    { ref: 'Luke 6:37', text: 'Forgive, and you will be forgiven.' },
-    { ref: 'Mark 11:25', text: 'When you stand praying, forgive, if you have anything against anyone.' },
-    { ref: 'Isaiah 1:18', text: 'Though your sins are as scarlet, they shall be as white as snow.' },
-    { ref: 'Psalm 86:5', text: 'For you, Lord, are good, and ready to forgive.' },
+    { ref: 'Colossians 3:13', text: 'Forbearing one another, and forgiving one another, if any man have a quarrel against any: even as Christ forgave you, so also do ye.' },
+    { ref: 'Matthew 6:14', text: 'For if ye forgive men their trespasses, your heavenly Father will also forgive you:' },
+    { ref: 'Ephesians 4:32', text: 'And be ye kind one to another, tenderhearted, forgiving one another, even as God for Christ’s sake hath forgiven you.' },
+    { ref: '1 John 1:9', text: 'If we confess our sins, he is faithful and just to forgive us our sins, and to cleanse us from all unrighteousness.' },
+    { ref: 'Psalm 103:12', text: 'As far as the east is from the west, so far hath he removed our transgressions from us.' },
+    { ref: 'Micah 7:18', text: 'Who is a God like unto thee, that pardoneth iniquity, and passeth by the transgression of the remnant of his heritage? he retaineth not his anger for ever, because he delighteth in mercy.' },
+    { ref: 'Luke 6:37', text: 'Judge not, and ye shall not be judged: condemn not, and ye shall not be condemned: forgive, and ye shall be forgiven:' },
+    { ref: 'Mark 11:25', text: 'And when ye stand praying, forgive, if ye have ought against any: that your Father also which is in heaven may forgive you your trespasses.' },
+    { ref: 'Isaiah 1:18', text: 'Come now, and let us reason together, saith the LORD: though your sins be as scarlet, they shall be as white as snow; though they be red like crimson, they shall be as wool.' },
+    { ref: 'Psalm 86:5', text: 'For thou, Lord, art good, and ready to forgive; and plenteous in mercy unto all them that call upon thee.' },
   ],
   anger: [
-    { ref: 'Ephesians 4:26', text: 'Be angry, and do not sin. Do not let the sun go down on your wrath.' },
-    { ref: 'Proverbs 15:1', text: 'A gentle answer turns away wrath, but a harsh word stirs up anger.' },
-    { ref: 'James 1:19', text: 'Let every man be swift to hear, slow to speak, and slow to anger.' },
-    { ref: 'Proverbs 16:32', text: 'One who is slow to anger is better than the mighty.' },
-    { ref: 'Ecclesiastes 7:9', text: 'Do not be hasty in your spirit to be angry.' },
-    { ref: 'Psalm 37:8', text: 'Cease from anger and forsake wrath.' },
-    { ref: 'Colossians 3:8', text: 'Put away anger, wrath, malice, slander, and shameful speaking.' },
-    { ref: 'Proverbs 14:29', text: 'He who is slow to anger has great understanding.' },
-    { ref: 'Romans 12:19', text: 'Do not seek revenge yourselves. Leave room for Gods wrath.' },
-    { ref: 'Proverbs 29:11', text: 'A fool vents all his anger, but a wise man keeps himself under control.' },
+    { ref: 'Ephesians 4:26', text: 'Be ye angry, and sin not: let not the sun go down upon your wrath:' },
+    { ref: 'Proverbs 15:1', text: 'A soft answer turneth away wrath: but grievous words stir up anger.' },
+    { ref: 'James 1:19', text: 'Wherefore, my beloved brethren, let every man be swift to hear, slow to speak, slow to wrath:' },
+    { ref: 'Proverbs 16:32', text: 'He that is slow to anger is better than the mighty; and he that ruleth his spirit than he that taketh a city.' },
+    { ref: 'Ecclesiastes 7:9', text: 'Be not hasty in thy spirit to be angry: for anger resteth in the bosom of fools.' },
+    { ref: 'Psalm 37:8', text: 'Cease from anger, and forsake wrath: fret not thyself in any wise to do evil.' },
+    { ref: 'Colossians 3:8', text: 'But now ye also put off all these; anger, wrath, malice, blasphemy, filthy communication out of your mouth.' },
+    { ref: 'Proverbs 14:29', text: 'He that is slow to wrath is of great understanding: but he that is hasty of spirit exalteth folly.' },
+    { ref: 'Romans 12:19', text: 'Dearly beloved, avenge not yourselves, but rather give place unto wrath: for it is written, Vengeance is mine; I will repay, saith the Lord.' },
+    { ref: 'Proverbs 29:11', text: 'A fool uttereth all his mind: but a wise man keepeth it in till afterwards.' },
   ],
 }
 
@@ -235,6 +239,19 @@ function mapBibleApiToResults(data) {
   }
 
   return []
+}
+
+async function fetchLocalScripture(query) {
+  const response = await apiFetch(`/api/scripture-search?q=${encodeURIComponent(query.trim())}`)
+  if (!response.ok) throw new Error('local')
+  const data = await readApiJson(response)
+  if (!Array.isArray(data.results) || data.results.length === 0) throw new Error('empty')
+  return data.results.map((verse) => ({
+    id: verse.id || verse.osis || verse.reference,
+    reference: verse.reference,
+    text: verse.text,
+    osis: verse.osis,
+  }))
 }
 
 async function fetchKeywordSearch(query, uiLang = 'en', t) {
@@ -258,13 +275,13 @@ async function fetchKeywordSearch(query, uiLang = 'en', t) {
 }
 
 function Search({ onOpenWorship }) {
+  const [params] = useSearchParams()
   const { user } = useAuth()
   const { t, i18n } = useTranslation()
   const uiLang = (i18n.resolvedLanguage || i18n.language || 'en').toLowerCase().split(/[-_]/)[0]
   const [searchMode, setSearchMode] = useState('keyword')
-  const [searchTerm, setSearchTerm] = useState('')
-  const [aiQuestion, setAiQuestion] = useState('')
-  const [isFocused, setIsFocused] = useState(false)
+  const [searchTerm, setSearchTerm] = useState(() => params.get('q') || '')
+  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
   const [selectedTopic, setSelectedTopic] = useState('')
   const [testament, setTestament] = useState('new')
   const [results, setResults] = useState([])
@@ -281,6 +298,17 @@ function Search({ onOpenWorship }) {
   const [showFirstJournalCelebration, setShowFirstJournalCelebration] = useState(false)
   const [shareVerse, setShareVerse] = useState(null)
   const [overviewBook, setOverviewBook] = useState(null)
+
+  useEffect(() => {
+    const goOnline = () => setOnline(true)
+    const goOffline = () => setOnline(false)
+    window.addEventListener('online', goOnline)
+    window.addEventListener('offline', goOffline)
+    return () => {
+      window.removeEventListener('online', goOnline)
+      window.removeEventListener('offline', goOffline)
+    }
+  }, [])
 
   const visibleBooks = testament === 'new' ? searchBrowseBooks.new : searchBrowseBooks.old
   const trimmedSearch = searchTerm.trim()
@@ -303,6 +331,7 @@ function Search({ onOpenWorship }) {
 
     if (!isVerseReference) {
       setResults([])
+      setIsLoading(false)
       setKeywordHint(curatedResults.length > 0 ? '' : t('search.noCuratedTopic'))
       setShowFullBibleResults(false)
       setFullBibleResults([])
@@ -311,11 +340,17 @@ function Search({ onOpenWorship }) {
       return
     }
 
+    setIsLoading(true)
+    setKeywordHint('')
     const controller = new AbortController()
     const timeoutId = setTimeout(async () => {
-      setIsLoading(true)
-      setKeywordHint('')
       try {
+        const local = await fetchLocalScripture(trimmedSearch).catch(() => null)
+        if (local) {
+          setResults(local)
+          setKeywordHint('')
+          return
+        }
         const response = await fetch(`https://bible-api.com/${encodeURIComponent(trimmedSearch)}?translation=web`, { signal: controller.signal })
         const data = await response.json()
         if (!response.ok || data.error) {
@@ -327,7 +362,7 @@ function Search({ onOpenWorship }) {
       } catch {
         if (!controller.signal.aborted) {
           setResults([])
-          setKeywordHint(t('search.unableToSearch'))
+          setKeywordHint(typeof navigator !== 'undefined' && !navigator.onLine ? t('search.offline') : t('search.unableToSearch'))
         }
       } finally {
         if (!controller.signal.aborted) setIsLoading(false)
@@ -357,11 +392,16 @@ function Search({ onOpenWorship }) {
     setFullBibleError('')
     setFullBiblePage(1)
     try {
-      const parsedResults = await fetchKeywordSearch(trimmedSearch, uiLang, t)
+      const local = await fetchLocalScripture(trimmedSearch).catch(() => null)
+      const parsedResults = local || await fetchKeywordSearch(trimmedSearch, uiLang, t)
       setFullBibleResults(parsedResults)
     } catch (error) {
       setFullBibleResults([])
-      setFullBibleError(error instanceof Error ? error.message : t('search.unableToSearch'))
+      setFullBibleError(
+        typeof navigator !== 'undefined' && !navigator.onLine
+          ? t('search.offline')
+          : (error instanceof Error ? error.message : t('search.unableToSearch')),
+      )
     } finally {
       setIsFullBibleLoading(false)
     }
@@ -390,232 +430,103 @@ function Search({ onOpenWorship }) {
     }
   }
 
-  const pillActive = {
-    background: 'linear-gradient(135deg, #D4A843 0%, #F0C040 100%)',
-    border: 'none',
-    color: '#1A1200',
-    fontWeight: 700,
-    cursor: 'pointer',
-  }
-  const pillInactive = {
-    background: 'rgba(255,255,255,0.06)',
-    border: '1px solid rgba(255,255,255,0.12)',
-    color: 'rgba(255,255,255,0.7)',
-    fontWeight: 500,
-    cursor: 'pointer',
-  }
-  const pillBase = {
-    borderRadius: '50px',
-    height: '40px',
-    padding: '0 20px',
-    fontSize: '14px',
-    transition: 'all 0.2s ease',
-  }
-
-  const resultCardStyle = {
-    background: 'rgba(255,255,255,0.04)',
-    backdropFilter: 'blur(12px)',
-    WebkitBackdropFilter: 'blur(12px)',
-    border: '1px solid rgba(212,168,67,0.2)',
-    borderRadius: '16px',
-    padding: '16px',
-    animation: 'searchFadeIn 0.3s ease both',
-  }
-
   const highlightKeyword = (text, kw) => {
     if (!kw || kw.length < 2) return text
     const regex = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi')
     const parts = text.split(regex)
     return parts.map((part, i) =>
       regex.test(part)
-        ? <mark key={i} style={{ background: 'rgba(251,191,36,0.25)', color: '#F0C040', borderRadius: '3px', padding: '0 2px' }}>{part}</mark>
+        ? <mark key={i}>{part}</mark>
         : part
     )
   }
 
-  return (
-    <div style={{ position: 'relative' }}>
-      <style>{`
-        @keyframes searchFadeIn {
-          from { opacity: 0; transform: translateY(8px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-        .search-book-card-dark:hover {
-          transform: translateY(-2px);
-          border-color: rgba(212,168,67,0.45) !important;
-          background: rgba(212,168,67,0.08) !important;
-        }
-        .search-input-dark:focus-within {
-          border-color: rgba(251,191,36,0.5) !important;
-          box-shadow: 0 0 12px rgba(251,191,36,0.2) !important;
-        }
-      `}</style>
-      <div
-        className="content-scroll search-page"
-        style={{ padding: '16px 16px 0', maxWidth: '680px', margin: '0 auto', width: '100%', boxSizing: 'border-box' }}
-      >
-        {selectedBook ? (
-          <BibleReader
-            open
-            onClose={() => {
-              setSelectedBook(null)
-              setSelectedChapter(1)
-            }}
-            bookDisplayName={selectedBook.name}
-            apiBookName={selectedBook.apiName}
-            chapterNumber={selectedChapter}
-            onChapterChange={setSelectedChapter}
-            totalChapters={selectedBook.chapters}
-            journalTags={['Search Result']}
-            showChapterPicker
-            onOpenWorship={onOpenWorship}
-          />
-        ) : (
-          <div className="flex flex-col" style={{ gap: '20px' }}>
+  const verseActions = (reference, text) => (
+    <>
+      <button type="button" onClick={() => handleSaveToJournal({ reference, text })}>{t('search.saveToJournal')}</button>
+      <button type="button" onClick={() => setShareVerse({ text, reference })}>{t('search.shareAsImage')}</button>
+    </>
+  )
 
-            {/* ── Header ── */}
-            <header style={{ position: 'relative', marginBottom: '4px' }}>
-              <div style={{
-                position: 'absolute', top: '-20px', left: '50%', transform: 'translateX(-50%)',
-                width: '260px', height: '100px',
-                background: 'radial-gradient(ellipse at center, rgba(212,168,67,0.12) 0%, transparent 70%)',
-                pointerEvents: 'none',
-              }} />
-              <h1 style={{
-                color: '#ffffff',
-                fontSize: '32px',
-                fontWeight: 800,
-                margin: '0 0 6px 0',
-                letterSpacing: '-0.5px',
-              }}>
-                {t('search.title')}
-              </h1>
-              <p style={{
-                color: 'rgba(251,191,36,0.7)',
-                fontSize: '14px',
-                fontStyle: 'italic',
-                margin: 0,
-              }}>
-                {t('search.subtitle')}
-              </p>
+  return (
+    <>
+      {selectedBook ? (
+        <BibleReader
+          open
+          onClose={() => {
+            setSelectedBook(null)
+            setSelectedChapter(1)
+          }}
+          bookDisplayName={selectedBook.name}
+          apiBookName={selectedBook.apiName}
+          chapterNumber={selectedChapter}
+          onChapterChange={setSelectedChapter}
+          totalChapters={selectedBook.chapters}
+          journalTags={['Search Result']}
+          showChapterPicker
+          onOpenWorship={onOpenWorship}
+        />
+      ) : (
+        <div className="content-scroll sanctuary-search">
+          <div className="sanctuary-search-wrap">
+            <header>
+              <p className="sanctuary-search-kicker">{t('search.byKeyword')}</p>
+              <h1>{t('search.title')}</h1>
+              <p className="sanctuary-search-lede">{t('search.subtitle')}</p>
             </header>
 
-            {/* ── Mode Tabs ── */}
-            <div style={{ display: 'inline-flex', gap: '8px' }}>
-              <button type="button" onClick={() => setSearchMode('keyword')}
-                style={{ ...pillBase, ...(searchMode === 'keyword' ? pillActive : pillInactive) }}>
+            {!online ? <p className="sanctuary-search-status" role="status">{t('search.offline')}</p> : null}
+
+            <div className="sanctuary-search-modes" role="tablist" aria-label={t('search.title')}>
+              <button type="button" role="tab" aria-selected={searchMode === 'keyword'} aria-pressed={searchMode === 'keyword'} onClick={() => setSearchMode('keyword')}>
                 {t('search.byKeyword')}
               </button>
-              <button type="button" onClick={() => setSearchMode('topic')}
-                style={{ ...pillBase, ...(searchMode === 'topic' ? pillActive : pillInactive) }}>
+              <button type="button" role="tab" aria-selected={searchMode === 'topic'} aria-pressed={searchMode === 'topic'} onClick={() => setSearchMode('topic')}>
                 {t('search.byTopic')}
               </button>
             </div>
 
-            {/* ── Search Input (keyword mode only) ── */}
-            {searchMode === 'keyword' && (
-              <label htmlFor="scripture-search" className="search-input-dark" style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                borderRadius: '16px',
-                padding: '14px 18px',
-                border: '1.5px solid rgba(212,168,67,0.3)',
-                background: 'rgba(255,255,255,0.05)',
-                backdropFilter: 'blur(12px)',
-                WebkitBackdropFilter: 'blur(12px)',
-                transition: 'border-color 0.2s ease, box-shadow 0.2s ease',
-              }}>
-                <span style={{ fontSize: 18, color: 'rgba(212,168,67,0.7)', lineHeight: 1, flexShrink: 0 }}>🔍</span>
+            {searchMode === 'keyword' ? (
+              <label className="sanctuary-search-field" htmlFor="scripture-search">
+                <SearchIcon size={18} aria-hidden="true" />
                 <input
                   id="scripture-search"
-                  className="search-scripture-input"
-                  type="text"
+                  type="search"
                   value={searchTerm}
                   onChange={(event) => setSearchTerm(event.target.value)}
-                  onFocus={() => setIsFocused(true)}
-                  onBlur={() => setIsFocused(false)}
                   placeholder={t('search.placeholder')}
-                  style={{
-                    width: '100%',
-                    background: 'transparent',
-                    color: '#ffffff',
-                    fontSize: 15,
-                    outline: 'none',
-                    border: 'none',
-                  }}
                 />
-                {searchTerm && (
-                  <button type="button" onClick={() => setSearchTerm('')} style={{
-                    background: 'none', border: 'none', cursor: 'pointer',
-                    color: 'rgba(255,255,255,0.4)', fontSize: '16px', flexShrink: 0, lineHeight: 1, padding: 0,
-                  }}>✕</button>
-                )}
+                {searchTerm ? (
+                  <button type="button" className="sanctuary-search-clear" onClick={() => setSearchTerm('')} aria-label={t('common.clear', { defaultValue: 'Clear' })}>
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                ) : null}
               </label>
-            )}
+            ) : null}
 
-            {/* ── Keyword suggestion pills / Topic grid ── */}
-            <div className="home-gold-glass" style={{ borderRadius: '16px', padding: '16px', background: undefined }}>
+            <div className="sanctuary-search-panel">
               {searchMode === 'keyword' ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                  <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
-                    {quickSuggestionsRow1.map((s) => (
-                      <button key={s} type="button" onClick={() => setSearchTerm(s)} style={{
-                        background: searchTerm === s ? 'linear-gradient(135deg,#D4A843,#F0C040)' : 'rgba(255,255,255,0.05)',
-                        border: `1px solid ${searchTerm === s ? 'transparent' : 'rgba(255,255,255,0.1)'}`,
-                        borderRadius: '50px',
-                        color: searchTerm === s ? '#1A1200' : 'rgba(255,255,255,0.7)',
-                        fontWeight: 600,
-                        padding: '7px 16px',
-                        fontSize: '13px',
-                        flexShrink: 0,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                      }}>
-                        {t(`search.topics.${s}`)}
-                      </button>
-                    ))}
-                  </div>
-                  <div style={{ display: 'flex', gap: '8px', overflowX: 'auto', paddingBottom: '2px' }}>
-                    {quickSuggestionsRow2.map((s) => (
-                      <button key={s} type="button" onClick={() => setSearchTerm(s)} style={{
-                        background: searchTerm === s ? 'linear-gradient(135deg,#D4A843,#F0C040)' : 'rgba(255,255,255,0.05)',
-                        border: `1px solid ${searchTerm === s ? 'transparent' : 'rgba(255,255,255,0.1)'}`,
-                        borderRadius: '50px',
-                        color: searchTerm === s ? '#1A1200' : 'rgba(255,255,255,0.7)',
-                        fontWeight: 600,
-                        padding: '7px 16px',
-                        fontSize: '13px',
-                        flexShrink: 0,
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                      }}>
-                        {t(`search.topics.${s}`)}
-                      </button>
-                    ))}
-                  </div>
+                <div className="sanctuary-search-chips">
+                  {[...quickSuggestionsRow1, ...quickSuggestionsRow2].map((suggestion) => (
+                    <button
+                      key={suggestion}
+                      type="button"
+                      aria-pressed={searchTerm.toLowerCase() === suggestion}
+                      onClick={() => setSearchTerm(suggestion)}
+                    >
+                      {t(`search.topics.${suggestion}`)}
+                    </button>
+                  ))}
                 </div>
               ) : (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '8px' }}>
+                <div className="sanctuary-search-topics">
                   {topics.map((topic) => (
                     <button
                       key={topic}
                       type="button"
+                      className="sanctuary-search-topic"
+                      aria-pressed={selectedTopic === topic}
                       onClick={() => setSelectedTopic(topic)}
-                      style={{
-                        borderRadius: '50px',
-                        padding: '8px 12px',
-                        fontSize: '13px',
-                        fontWeight: selectedTopic === topic ? 700 : 500,
-                        background: selectedTopic === topic
-                          ? 'linear-gradient(135deg,#D4A843,#F0C040)'
-                          : 'rgba(255,255,255,0.05)',
-                        border: `1px solid ${selectedTopic === topic ? 'transparent' : 'rgba(255,255,255,0.1)'}`,
-                        color: selectedTopic === topic ? '#1A1200' : 'rgba(255,255,255,0.7)',
-                        cursor: 'pointer',
-                        transition: 'all 0.2s ease',
-                        boxShadow: selectedTopic === topic ? '0 0 10px rgba(212,168,67,0.3)' : 'none',
-                      }}
                     >
                       {topic}
                     </button>
@@ -624,242 +535,115 @@ function Search({ onOpenWorship }) {
               )}
             </div>
 
-            {/* ── TOPIC MODE RESULTS ── */}
             {searchMode === 'topic' ? (
-              <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <p style={{ color: 'rgba(212,168,67,0.8)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                  {t('search.results')}
-                </p>
+              <section className="sanctuary-search-wrap" aria-live="polite">
+                <p className="sanctuary-search-label">{t('search.results')}</p>
                 {selectedTopic ? (
                   <>
-                    <p style={{ color: 'rgba(212,168,67,0.7)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                      {t('search.curatedVerses', { keyword: selectedTopic })}
-                    </p>
+                    <p className="sanctuary-search-label">{t('search.curatedVerses', { keyword: selectedTopic })}</p>
                     {(TOPIC_VERSES[selectedTopic.toLowerCase()] || []).map((result) => (
-                      <article key={result.ref} style={resultCardStyle}>
-                        <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>{result.ref}</p>
-                        <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '15px', fontFamily: "'Lora', serif", fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 12px 0' }}>{result.text}</p>
-                        <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                          <button type="button" onClick={() => handleSaveToJournal({ reference: result.ref, text: result.text })} style={{
-                            borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                            fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                          }}>
-                            {t('search.saveToJournal')}
-                          </button>
-                          <button type="button" onClick={() => setShareVerse({ text: result.text, reference: result.ref })} style={{
-                            borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                            fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                          }}>
-                            {t('search.shareAsImage')}
-                          </button>
-                        </div>
+                      <article key={result.ref} className="sanctuary-search-card">
+                        <p className="sanctuary-search-ref">{result.ref}</p>
+                        <p className="sanctuary-search-verse">{result.text}</p>
+                        <div className="sanctuary-search-actions">{verseActions(result.ref, result.text)}</div>
                       </article>
                     ))}
                   </>
                 ) : (
-                  <div style={{ ...resultCardStyle, textAlign: 'center', padding: '32px 16px' }}>
-                    <p style={{ fontSize: '36px', marginBottom: '12px' }}>✦</p>
-                    <p style={{ color: 'rgba(255,255,255,0.7)', fontSize: '15px', margin: '0 0 4px 0' }}>{t('search.pickTopic')}</p>
-                    <p style={{ color: 'rgba(212,168,67,0.6)', fontSize: '13px', margin: 0 }}>Select a topic above to explore verses</p>
+                  <div className="sanctuary-search-status">
+                    <p>{t('search.pickTopic')}</p>
                   </div>
                 )}
               </section>
-
             ) : trimmedSearch ? (
-              /* ── KEYWORD SEARCH RESULTS ── */
-              <section style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <p style={{ color: 'rgba(212,168,67,0.8)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                  {t('search.resultsFor', { query: trimmedSearch })}
-                </p>
+              <section className="sanctuary-search-wrap" aria-live="polite">
+                <p className="sanctuary-search-label">{t('search.resultsFor', { query: trimmedSearch })}</p>
+                {isLoading ? <p className="sanctuary-search-status" role="status">{t('search.searching')}</p> : null}
+                {!isLoading && keywordHint ? <p className="sanctuary-search-status" role="status">{keywordHint}</p> : null}
 
-                {isLoading && (
-                  <div style={{ ...resultCardStyle, color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>{t('search.searching')}</div>
-                )}
-                {!isLoading && keywordHint && (
-                  <div style={{ ...resultCardStyle, color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>{keywordHint}</div>
-                )}
-
-                {isVerseReference && results.length > 0 && results.map((result) => (
-                  <article key={result.id} style={resultCardStyle}>
-                    <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>{result.reference}</p>
-                    <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '15px', fontFamily: "'Lora', serif", fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 12px 0' }}>
-                      {highlightKeyword(result.text, trimmedSearch)}
-                    </p>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                      <button type="button" onClick={() => handleSaveToJournal(result)} style={{
-                        borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                        fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                      }}>{t('search.saveToJournal')}</button>
-                      <button type="button" onClick={() => setShareVerse({ text: result.text, reference: result.reference })} style={{
-                        borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                        fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                      }}>{t('search.shareAsImage')}</button>
-                    </div>
+                {isVerseReference && results.map((result) => (
+                  <article key={result.id} className="sanctuary-search-card">
+                    <p className="sanctuary-search-ref">{result.reference}</p>
+                    <p className="sanctuary-search-verse">{highlightKeyword(result.text, trimmedSearch)}</p>
+                    <div className="sanctuary-search-actions">{verseActions(result.reference, result.text)}</div>
                   </article>
                 ))}
 
-                {!isVerseReference && (
+                {!isVerseReference ? (
                   <>
-                    {curatedResults.length > 0 && (
+                    {curatedResults.length > 0 ? (
                       <>
-                        <p style={{ color: 'rgba(212,168,67,0.7)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                          {t('search.curatedVerses', { keyword })}
-                        </p>
+                        <p className="sanctuary-search-label">{t('search.curatedVerses', { keyword })}</p>
                         {curatedResults.map((result) => (
-                          <article key={result.ref} style={resultCardStyle}>
-                            <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>{result.ref}</p>
-                            <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '15px', fontFamily: "'Lora', serif", fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 12px 0' }}>
-                              {highlightKeyword(result.text, keyword)}
-                            </p>
-                            <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                              <button type="button" onClick={() => handleSaveToJournal({ reference: result.ref, text: result.text })} style={{
-                                borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                                fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                              }}>{t('search.saveToJournal')}</button>
-                              <button type="button" onClick={() => setShareVerse({ text: result.text, reference: result.ref })} style={{
-                                borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                                fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                              }}>{t('search.shareAsImage')}</button>
-                            </div>
+                          <article key={result.ref} className="sanctuary-search-card">
+                            <p className="sanctuary-search-ref">{result.ref}</p>
+                            <p className="sanctuary-search-verse">{highlightKeyword(result.text, keyword)}</p>
+                            <div className="sanctuary-search-actions">{verseActions(result.ref, result.text)}</div>
                           </article>
                         ))}
                       </>
-                    )}
-
-                    <button type="button" onClick={handleSearchFullBible} style={{
-                      width: '100%', borderRadius: '12px', padding: '13px',
-                      background: 'linear-gradient(135deg,#D4A843,#F0C040)',
-                      border: 'none', color: '#1A1200', fontWeight: 700, fontSize: '14px', cursor: 'pointer',
-                    }}>
+                    ) : null}
+                    <button type="button" className="sanctuary-search-primary" onClick={handleSearchFullBible}>
                       {t('search.searchFullBible')}
                     </button>
                   </>
-                )}
+                ) : null}
 
-                {!isVerseReference && showFullBibleResults && (
+                {!isVerseReference && showFullBibleResults ? (
                   <>
-                    <p style={{ color: 'rgba(212,168,67,0.7)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                      {t('search.moreFromFullBible')}
-                    </p>
+                    <p className="sanctuary-search-label">{t('search.moreFromFullBible')}</p>
                     {isFullBibleLoading ? (
-                      <div style={{ ...resultCardStyle, color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>{t('search.searchingFullBible')}</div>
+                      <p className="sanctuary-search-status" role="status">{t('search.searchingFullBible')}</p>
                     ) : fullBibleResults.length > 0 ? (
                       pagedFullBibleResults.map((result, index) => (
-                        <article key={`${result.reference}-${index}`} style={resultCardStyle}>
-                          <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: '0 0 8px 0' }}>{result.reference}</p>
-                          <p style={{ color: 'rgba(255,255,255,0.9)', fontSize: '15px', fontFamily: "'Lora', serif", fontStyle: 'italic', lineHeight: 1.7, margin: '0 0 12px 0' }}>
-                            {highlightKeyword(result.text, keyword)}
-                          </p>
-                          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '8px' }}>
-                            <button type="button" onClick={() => handleSaveToJournal(result)} style={{
-                              borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                              fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                            }}>{t('search.saveToJournal')}</button>
-                            <button type="button" onClick={() => setShareVerse({ text: result.text, reference: result.reference })} style={{
-                              borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '6px 14px',
-                              fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer',
-                            }}>{t('search.shareAsImage')}</button>
-                          </div>
+                        <article key={`${result.reference}-${index}`} className="sanctuary-search-card">
+                          <p className="sanctuary-search-ref">{result.reference}</p>
+                          <p className="sanctuary-search-verse">{highlightKeyword(result.text, keyword)}</p>
+                          <div className="sanctuary-search-actions">{verseActions(result.reference, result.text)}</div>
                         </article>
                       ))
                     ) : (
-                      <div style={{ ...resultCardStyle, textAlign: 'center', padding: '32px 16px' }}>
-                        <p style={{ fontSize: '40px', marginBottom: '12px' }}>🔍</p>
-                        <p style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px 0' }}>No verses found</p>
-                        <p style={{ color: 'rgba(212,168,67,0.6)', fontSize: '13px', margin: 0 }}>
-                          {fullBibleError || t('search.noVersesFoundSearch')}
-                        </p>
+                      <div className="sanctuary-search-status">
+                        <p className="sanctuary-search-ref">{t('search.emptyHeading')}</p>
+                        <p>{fullBibleError || t('search.noVersesFoundSearch')}</p>
                       </div>
                     )}
-                    {fullBibleResults.length > FULL_BIBLE_PAGE_SIZE && (
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px' }}>
-                        <button type="button" onClick={() => setFullBiblePage((prev) => Math.max(1, prev - 1))} disabled={fullBiblePage === 1} style={{
-                          borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '7px 16px',
-                          fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer', opacity: fullBiblePage === 1 ? 0.4 : 1,
-                        }}>{t('common.back')}</button>
-                        <p style={{ color: 'rgba(212,168,67,0.7)', fontSize: '12px', fontWeight: 700, margin: 0 }}>
-                          {fullBiblePage}/{totalFullBiblePages}
-                        </p>
-                        <button type="button" onClick={() => setFullBiblePage((prev) => Math.min(totalFullBiblePages, prev + 1))} disabled={fullBiblePage === totalFullBiblePages} style={{
-                          borderRadius: '8px', border: '1px solid rgba(212,168,67,0.4)', padding: '7px 16px',
-                          fontSize: '12px', fontWeight: 600, color: '#D4A843', background: 'transparent', cursor: 'pointer', opacity: fullBiblePage === totalFullBiblePages ? 0.4 : 1,
-                        }}>{t('common.next')}</button>
+                    {fullBibleResults.length > FULL_BIBLE_PAGE_SIZE ? (
+                      <div className="sanctuary-search-page">
+                        <button type="button" onClick={() => setFullBiblePage((prev) => Math.max(1, prev - 1))} disabled={fullBiblePage === 1}>{t('common.back')}</button>
+                        <p>{fullBiblePage}/{totalFullBiblePages}</p>
+                        <button type="button" onClick={() => setFullBiblePage((prev) => Math.min(totalFullBiblePages, prev + 1))} disabled={fullBiblePage === totalFullBiblePages}>{t('common.next')}</button>
                       </div>
-                    )}
+                    ) : null}
                   </>
-                )}
+                ) : null}
 
-                {isVerseReference && results.length === 0 && !keywordHint && !isLoading && (
-                  <div style={{ ...resultCardStyle, textAlign: 'center', padding: '32px 16px' }}>
-                    <p style={{ fontSize: '40px', marginBottom: '12px' }}>🔍</p>
-                    <p style={{ color: '#ffffff', fontSize: '16px', fontWeight: 600, margin: '0 0 6px 0' }}>No verses found</p>
-                    <p style={{ color: 'rgba(212,168,67,0.6)', fontSize: '13px', margin: 0 }}>{t('search.noVersesFoundSearch')}</p>
+                {isVerseReference && results.length === 0 && !keywordHint && !isLoading ? (
+                  <div className="sanctuary-search-status">
+                    <p className="sanctuary-search-ref">{t('search.emptyHeading')}</p>
+                    <p>{t('search.noVersesFoundSearch')}</p>
                   </div>
-                )}
+                ) : null}
               </section>
-
             ) : (
-              /* ── DEFAULT STATE (no search active) ── */
               <>
-                {/* Ask AI card */}
-                <section>
-                  <div className="home-gold-glass" style={{ borderRadius: '16px', padding: '20px' }}>
-                    <p style={{ color: '#D4A843', fontSize: '11px', fontWeight: 700, letterSpacing: '0.15em', textTransform: 'uppercase', margin: '0 0 6px 0' }}>
-                      ✦ {t('search.askAI')}
-                    </p>
-                    <p style={{ color: 'rgba(255,255,255,0.65)', fontSize: '14px', margin: '0 0 16px 0' }}>
-                      {t('search.aiSubtitle')}
-                    </p>
-                    <Link
-                      to="/ai-companion"
-                      style={{
-                        display: 'inline-flex', alignItems: 'center', justifyContent: 'center',
-                        borderRadius: '50px', border: 'none',
-                        background: 'linear-gradient(135deg,#D4A843,#F0C040)',
-                        color: '#1A1200', fontWeight: 700, padding: '11px 24px',
-                        fontSize: '14px', textDecoration: 'none',
-                      }}
-                    >
-                      {t('search.openAI')}
-                    </Link>
-                  </div>
+                <section className="sanctuary-search-ai">
+                  <p className="sanctuary-search-kicker">{t('search.askAI')}</p>
+                  <p>{t('search.aiSubtitle')}</p>
+                  <Link to="/ai-companion">{t('search.openAI')}</Link>
                 </section>
-
-                {/* Browse by Book */}
-                <section style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-                  <p style={{ color: 'rgba(212,168,67,0.85)', fontSize: '11px', fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', margin: 0 }}>
-                    {t('search.browseByBook')}
-                  </p>
-
-                  <div style={{ display: 'inline-flex', gap: '8px' }}>
-                    <button type="button" onClick={() => setTestament('old')}
-                      style={{ ...pillBase, ...(testament === 'old' ? pillActive : pillInactive) }}>
-                      {t('search.oldTestament')}
-                    </button>
-                    <button type="button" onClick={() => setTestament('new')}
-                      style={{ ...pillBase, ...(testament === 'new' ? pillActive : pillInactive) }}>
-                      {t('search.newTestament')}
-                    </button>
+                <section>
+                  <p className="sanctuary-search-label">{t('search.browseByBook')}</p>
+                  <div className="sanctuary-search-modes">
+                    <button type="button" aria-pressed={testament === 'old'} onClick={() => setTestament('old')}>{t('search.oldTestament')}</button>
+                    <button type="button" aria-pressed={testament === 'new'} onClick={() => setTestament('new')}>{t('search.newTestament')}</button>
                   </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+                  <div className="sanctuary-search-books">
                     {visibleBooks.map((book) => (
-                      <article key={book.name} className="search-book-card-dark home-gold-glass" style={{ backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
-                        borderRadius: '14px',
-                        padding: '14px 16px',
-                        textAlign: 'left',
-                        transition: 'all 0.2s ease',
-                        cursor: 'pointer',
-                      }}>
-                        <button type="button" onClick={() => handleBookTap(book)} style={{
-                          background: 'none', border: 'none', textAlign: 'left', padding: 0, width: '100%', cursor: 'pointer',
-                        }}>
-                          <p style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', margin: '0 0 4px 0' }}>
-                            {t(`bible.books.${book.apiName}`)}
-                          </p>
-                          <p style={{ fontSize: '12px', color: 'rgba(212,168,67,0.7)', margin: 0 }}>
-                            {book.chapters} {t('search.chapters')}
-                          </p>
+                      <article key={book.name} className="sanctuary-search-book">
+                        <button type="button" onClick={() => handleBookTap(book)}>
+                          <strong>{t(`bible.books.${book.apiName}`)}</strong>
+                          <span>{book.chapters} {t('search.chapters')}</span>
                         </button>
                       </article>
                     ))}
@@ -868,26 +652,26 @@ function Search({ onOpenWorship }) {
               </>
             )}
           </div>
-        )}
-        <SaveToast trigger={toastTrigger} />
-        <FirstJournalEntryCelebration
-          open={showFirstJournalCelebration}
-          onClose={() => setShowFirstJournalCelebration(false)}
-        />
-        {shareVerse ? <ShareVerse text={shareVerse.text} reference={shareVerse.reference} onClose={() => setShareVerse(null)} /> : null}
-        <BookOverviewCard
-          book={overviewBook?.info}
-          onClose={() => setOverviewBook(null)}
-          onStart={() => {
-            if (!overviewBook) return
-            markOverviewSeen(overviewBook.name)
-            setSelectedBook({ name: overviewBook.name, apiName: overviewBook.apiName, chapters: overviewBook.chapters })
-            setSelectedChapter(1)
-            setOverviewBook(null)
-          }}
-        />
-      </div>
-    </div>
+        </div>
+      )}
+      <SaveToast trigger={toastTrigger} />
+      <FirstJournalEntryCelebration
+        open={showFirstJournalCelebration}
+        onClose={() => setShowFirstJournalCelebration(false)}
+      />
+      {shareVerse ? <ShareVerse text={shareVerse.text} reference={shareVerse.reference} onClose={() => setShareVerse(null)} /> : null}
+      <BookOverviewCard
+        book={overviewBook?.info}
+        onClose={() => setOverviewBook(null)}
+        onStart={() => {
+          if (!overviewBook) return
+          markOverviewSeen(overviewBook.name)
+          setSelectedBook({ name: overviewBook.name, apiName: overviewBook.apiName, chapters: overviewBook.chapters })
+          setSelectedChapter(1)
+          setOverviewBook(null)
+        }}
+      />
+    </>
   )
 }
 

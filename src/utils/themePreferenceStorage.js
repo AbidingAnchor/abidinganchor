@@ -1,4 +1,4 @@
-/** Manual theme selection is temporarily disabled; app always uses automatic time-based theme. */
+/** Manual theme selection overrides the time-of-day theme until the member chooses automatic again. */
 export const THEME_PREFERENCE_STORAGE_KEY = 'theme-preference'
 /** Separate key for manual theme selection to prevent auto-theme from overriding */
 export const MANUAL_THEME_PREFERENCE_KEY = 'manualThemePreference'

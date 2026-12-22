@@ -201,9 +201,9 @@ export default function Devotional() {
                 onClick={() => setActiveTopic(topic)}
                 className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold ${activeTopic === topic ? '' : 'glass-panel'}`}
                 style={{
-                  borderColor: activeTopic === topic ? 'var(--gold)' : 'var(--glass-border)',
-                  color: activeTopic === topic ? '#D4A843' : 'rgba(255,255,255,0.85)',
-                  background: activeTopic === topic ? 'rgba(212,168,67,0.13)' : undefined,
+                  borderColor: activeTopic === topic ? 'var(--sx-gold)' : 'var(--sx-line)',
+                  color: activeTopic === topic ? 'var(--sx-gold)' : 'var(--sx-ivory)',
+                  background: activeTopic === topic ? 'var(--sx-surface-2)' : undefined,
                 }}
               >
                 {topic}
@@ -214,7 +214,7 @@ export default function Devotional() {
           <div className="grid gap-3 sm:grid-cols-2">
             {filtered.map((d) => (
               <article key={d.id} className="glass-panel rounded-2xl p-4 text-white">
-                <span className="rounded-full border border-[#D4A843]/60 px-2 py-1 text-[10px] uppercase tracking-[0.1em] text-[#D4A843]">{d.topic}</span>
+                <span className="rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.1em]" style={{ borderColor: 'var(--sx-line)', color: 'var(--sx-gold)' }}>{d.topic}</span>
                 <h2 className="mt-2 text-lg font-semibold">{d.title}</h2>
                 <p className="mt-1 text-xs uppercase tracking-[0.14em] text-white/70">{d.scripture}</p>
                 <button type="button" onClick={() => openReader(d)} className="mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>

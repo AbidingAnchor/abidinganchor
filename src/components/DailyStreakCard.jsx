@@ -1,6 +1,8 @@
+import { Check, Flame } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { WEEK_DAY_SHORT } from '../hooks/useStreakTracker'
-import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
+
+const sundayFirst = [WEEK_DAY_SHORT.at(-1), ...WEEK_DAY_SHORT.slice(0, -1)]
 
 /**
  * @param {object} props
@@ -8,153 +10,58 @@ import { useThemeBackgroundType } from '../hooks/useThemeBackgroundType'
  * @param {number} [props.consecutiveStreak] Consecutive calendar-day streak from profiles.reading_streak.
  */
 export default function DailyStreakCard({ activeDays = [], consecutiveStreak }) {
-  const { t } = useTranslation()
-  const themeType = useThemeBackgroundType()
-  const isDaytime = themeType === 'day' || themeType === 'morning' || themeType === 'afternoon'
-  const dayLabels = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
-
+  const { t, i18n } = useTranslation()
   const today = new Date()
-  const dayOfWeek = today.getDay()
-  const sunday = new Date(today)
-  sunday.setDate(today.getDate() - dayOfWeek)
-  sunday.setHours(0, 0, 0, 0)
-
-  const weekDates = Array.from({ length: 7 }, (_, i) => {
-    const date = new Date(sunday)
-    date.setDate(sunday.getDate() + i)
-    return date
+  const todayIndex = today.getDay()
+  const locale = i18n.resolvedLanguage || i18n.language
+  const shortDay = new Intl.DateTimeFormat(locale, { weekday: 'short' })
+  const fullDay = new Intl.DateTimeFormat(locale, { weekday: 'long' })
+  const activeThisWeek = sundayFirst.map((day, index) => index <= todayIndex && activeDays.includes(day))
+  const days = activeThisWeek.map((active, index) => {
+    const date = new Date(today.getFullYear(), today.getMonth(), today.getDate() - todayIndex + index)
+    return { code: sundayFirst[index], date, active, isToday: index === todayIndex }
   })
 
-  const todayIndex = dayOfWeek
-
-  const isDateActive = (date) => {
-    const dayName = WEEK_DAY_SHORT[date.getDay()]
-    const dateStr = date.toISOString().split('T')[0]
-    const todayStr = today.toISOString().split('T')[0]
-    return activeDays.includes(dayName) && dateStr <= todayStr
-  }
-
-  const calculateConsecutiveStreak = () => {
-    if (dayOfWeek === 0) return 0
-
-    let streak = 0
-    for (let i = todayIndex; i >= 0; i--) {
-      const date = weekDates[i]
-      const dayName = WEEK_DAY_SHORT[date.getDay()]
-      if (activeDays.includes(dayName)) streak++
-      else break
-    }
-    return streak
+  let weekStreak = 0
+  for (let index = todayIndex; index >= 0 && activeThisWeek[index]; index -= 1) {
+    weekStreak += 1
   }
 
   const streakCount = Number.isFinite(Number(consecutiveStreak))
     ? Math.max(0, Number(consecutiveStreak))
-    : calculateConsecutiveStreak()
-  const streakMessage =
-    streakCount === 0
-      ? t('home.streakSubZero')
-      : t('home.streakDay', { n: streakCount })
+    : weekStreak
+  const streakMessage = streakCount === 0
+    ? t('home.streakSubZero')
+    : t('home.streakDay', { n: streakCount })
 
   return (
-    <div
-      className="home-gold-glass"
-      style={{
-        borderRadius: '24px',
-      }}
-    >
-      <div
-        className=""
-        style={{
-          padding: '24px',
-          background: 'transparent',
-          animation: 'fadeInUp 0.6s ease forwards',
-          animationDelay: '0.2s',
-        }}
-      >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <h2
-            style={{
-              color: 'rgba(251, 191, 36, 0.86)',
-              fontSize: '12px',
-              letterSpacing: '0.18em',
-              fontWeight: 700,
-              textTransform: 'uppercase',
-              margin: 0,
-            }}
-          >
-            {t('home.dailyStreak')}
-          </h2>
-          <p
-            className="flex items-center gap-1.5"
-            style={{
-              fontSize: '13px',
-              color: '#fbbf24',
-              fontWeight: 800,
-              margin: 0,
-              border: '1px solid rgba(251, 191, 36, 0.35)',
-              borderRadius: '999px',
-              padding: '6px 10px',
-              background: 'transparent',
-            }}
-          >
-            <span style={{ fontSize: '16px', lineHeight: 1 }} aria-hidden>
-              🔥
-            </span>
-            <span>{t('home.dayStreak', { n: streakCount })}</span>
-          </p>
+    <section className="sanctuary-streak" aria-labelledby="sanctuary-streak-title">
+      <div className="sanctuary-streak-overview">
+        <div className="sanctuary-streak-count">
+          <Flame size={17} aria-hidden="true" />
+          <strong>{new Intl.NumberFormat(locale).format(streakCount)}</strong>
         </div>
-        <p style={{ marginBottom: '18px', fontSize: '13px', color: 'rgba(229, 231, 235, 0.72)', lineHeight: 1.5 }}>
-          {streakMessage}
-        </p>
-        <div className="flex items-center" style={{ justifyContent: 'space-between', flexWrap: 'nowrap', overflowX: 'auto', gap: '8px' }}>
-          {weekDates.map((date, index) => {
-            const isLit = isDateActive(date)
-
-            return (
-              <div
-                key={date.toISOString()}
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '6px',
-                  minWidth: '34px',
-                }}
-              >
-                <span
-                  style={{
-                    color: isLit ? 'rgba(251, 191, 36, 0.8)' : (isDaytime ? 'rgba(0,0,0,0.45)' : 'rgba(255,255,255,0.45)'),
-                    fontSize: '10px',
-                    fontWeight: 600,
-                  }}
-                >
-                  {dayLabels[index]}
-                </span>
-                <div
-                  style={{
-                    width: '30px',
-                    height: '30px',
-                    borderRadius: '50%',
-                    background: isLit ? 'linear-gradient(135deg, #f59e0b 0%, #ca8a04 100%)' : 'transparent',
-                    border: isLit ? '1px solid rgba(251, 191, 36, 0.5)' : (isDaytime ? '1px solid rgba(0,0,0,0.2)' : '1px solid rgba(255, 255, 255, 0.2)'),
-                    boxShadow: isLit ? '0 0 18px rgba(245, 158, 11, 0.35)' : 'none',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  {isLit ? (
-                    <span style={{ fontSize: '12px', lineHeight: 1, color: '#111827', fontWeight: 800 }} aria-hidden>
-                      ✓
-                    </span>
-                  ) : null}
-                </div>
-              </div>
-            )
-          })}
+        <div>
+          <h2 id="sanctuary-streak-title">{t('home.dailyStreak')}</h2>
+          <p>{streakMessage}</p>
         </div>
       </div>
-    </div>
+      <ol className="sanctuary-streak-days" role="list">
+        {days.map(({ code, date, active, isToday }) => (
+          <li
+            key={code}
+            className="sanctuary-streak-day"
+            aria-current={isToday ? 'date' : undefined}
+            aria-label={active ? `${fullDay.format(date)}, ${t('devotional.completed')}` : fullDay.format(date)}
+            data-active={active || undefined}
+          >
+            <span className="sanctuary-streak-marker" aria-hidden="true">
+              {active ? <Check size={15} strokeWidth={2.5} /> : <span />}
+            </span>
+            <span aria-hidden="true">{shortDay.format(date)}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }

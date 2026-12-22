@@ -1,0 +1,1122 @@
+:root {
+  --sx-bg: #171419;
+  --sx-surface: #28212f;
+  --sx-surface-2: #211b20;
+  --sx-gold: #c9a66b;
+  --sx-champagne: #e8c78d;
+  --sx-ivory: #f5ede0;
+  --sx-muted: #cfc1d6;
+  --sx-line: #594653;
+  --sx-serif: 'Lora', Georgia, serif;
+  --sx-sans: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.sanctuary-app-content,
+.sanctuary-header,
+.sanctuary-nav-shell,
+.sanctuary-drawer {
+  --sanctuary-ink: #f8efe2;
+  --sanctuary-muted: #cfc1d6;
+  --sanctuary-gold: #e7c48d;
+  --sanctuary-line: #735d49;
+  --sanctuary-chrome: #19141f;
+  --sanctuary-selected: #352737;
+  --sanctuary-serif: 'Lora', Georgia, serif;
+}
+
+[data-theme="day"] :is(.sanctuary-header, .sanctuary-nav-shell, .sanctuary-drawer):not([data-sanctuary-home]) {
+  --sanctuary-ink: #281e2e;
+  --sanctuary-muted: #55465a;
+  --sanctuary-gold: #765022;
+  --sanctuary-line: #c9ad84;
+  --sanctuary-chrome: #f6efe3;
+  --sanctuary-selected: #ebddcb;
+}
+
+.sanctuary-app-content {
+  --sanctuary-page: #17131c;
+  --sanctuary-nav-clearance: 80px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  color: var(--sanctuary-ink);
+  background: var(--sanctuary-page);
+}
+
+.sanctuary-frame,
+.sanctuary-stage {
+  display: flex;
+  flex: 1 0 auto;
+  flex-direction: column;
+  background: var(--sanctuary-page);
+}
+
+.sanctuary-frame {
+  min-height: 100%;
+}
+
+.sanctuary-stage > * {
+  flex: 1 0 auto;
+}
+
+.sanctuary-auth-shell {
+  min-height: 100%;
+  min-height: 100dvh;
+  background: transparent;
+}
+
+.sanctuary-home {
+  --sanctuary-gutter: clamp(16px, 4vw, 32px);
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+    min-height: clamp(264px, 29vw, 378px);
+  overflow: hidden;
+  background: #2b2034;
+}
+
+.sanctuary-hero-image,
+.sanctuary-hero::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.sanctuary-hero-image {
+  z-index: -2;
+  object-fit: cover;
+  object-position: 66% 47%;
+}
+
+.sanctuary-hero::after {
+  content: '';
+  z-index: -1;
+  background:
+    linear-gradient(0deg, var(--sanctuary-page) 0%, rgb(23 19 28 / 90%) 13%, transparent 58%),
+    linear-gradient(90deg, rgb(19 13 25 / 82%), rgb(25 16 31 / 54%) 38%, transparent 78%);
+}
+
+.sanctuary-hero-copy,
+.sanctuary-home-body,
+.sanctuary-home > footer {
+  width: min(100%, 1136px);
+  margin-inline: auto;
+  padding-inline: max(var(--sanctuary-gutter), env(safe-area-inset-left, 0px)) max(var(--sanctuary-gutter), env(safe-area-inset-right, 0px));
+}
+
+.sanctuary-hero-copy {
+  padding-block: 104px clamp(43px, 6.4vw, 80px);
+}
+
+.sanctuary-hero-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 11px;
+  color: var(--sanctuary-gold);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.19em;
+  text-transform: uppercase;
+}
+
+.sanctuary-hero-kicker::before {
+  content: '';
+  width: 23px;
+  height: 1px;
+  background: currentColor;
+}
+
+.sanctuary-greeting {
+  max-width: 11em;
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: 400 clamp(2.25rem, 6.15vw, 4.8rem)/1.08 var(--sanctuary-serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.sanctuary-hero-message {
+  margin: 11px 0 0;
+  color: var(--sanctuary-muted);
+  font: italic 400 clamp(1rem, 2vw, 1.25rem)/1.5 var(--sanctuary-serif);
+}
+
+.sanctuary-feature-pair,
+.sanctuary-continue {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 18px;
+}
+
+.sanctuary-feature-pair {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+
+.sanctuary-feature-link,
+.sanctuary-continue a {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  height: 100%;
+  padding: 16px 16px 18px;
+  border: 1px solid var(--sanctuary-line, rgb(201 166 107 / 28%));
+  border-radius: 16px;
+  background: var(--sx-surface, rgb(255 250 243 / 92%));
+  color: var(--sanctuary-ink);
+  text-decoration: none;
+}
+
+.sanctuary-feature-link {
+  min-height: 156px;
+  padding-bottom: 36px;
+}
+
+.sanctuary-feature-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid color-mix(in srgb, var(--sanctuary-gold) 42%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--sanctuary-gold) 14%, var(--sx-surface));
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-feature-link strong,
+.sanctuary-continue strong {
+  display: block;
+  max-width: 100%;
+  color: var(--sanctuary-ink);
+  font-family: var(--sanctuary-serif);
+  font-size: 1.05rem;
+  font-weight: 500;
+  line-height: 1.28;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-feature-desc,
+.sanctuary-continue span {
+  display: block;
+  max-width: 100%;
+  color: var(--sanctuary-muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-feature-chevron {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-continue a {
+  min-height: 72px;
+  padding-right: 40px;
+}
+
+.sanctuary-continue .sanctuary-feature-chevron {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.sanctuary-home-body {
+  position: relative;
+  margin-top: -22px;
+  padding-bottom: 32px;
+}
+
+.sanctuary-home > footer :is(span, a) {
+  color: var(--sanctuary-muted) !important;
+}
+
+.sanctuary-weekly-verse {
+  background: linear-gradient(145deg, #30243b, #231b2c 65%, #211922);
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 20px;
+  box-shadow: 0 16px 32px rgb(12 9 16 / 22%);
+}
+
+.sanctuary-encounter {
+  margin-bottom: 16px;
+  padding: clamp(16px, 4vw, 38px);
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 50% 0%, #37283d 0%, #261d2d 57%, #211a26 100%) padding-box,
+    linear-gradient(145deg, #b99362, #634951 36%, #473743 78%, #775b51) border-box;
+  box-shadow: inset 0 1px rgb(255 224 178 / 13%), 0 10px 28px rgb(10 7 12 / 21%);
+}
+
+.sanctuary-scripture {
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  max-width: 43rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.sanctuary-scripture .sanctuary-kicker {
+  justify-content: center;
+  margin-bottom: 15px;
+  font-size: 0.73rem;
+}
+
+.sanctuary-kicker,
+.sanctuary-section-title {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 0 19px;
+  color: var(--sanctuary-gold);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sanctuary-kicker svg,
+.sanctuary-button svg,
+.sanctuary-verse-actions svg,
+.sanctuary-presence-label svg {
+  flex: none;
+}
+
+.sanctuary-scripture-quote {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: italic 400 clamp(1.32rem, 2.6vw, 2.05rem)/1.52 var(--sanctuary-serif);
+  text-wrap: pretty;
+}
+
+.sanctuary-scripture .sanctuary-scripture-quote {
+  font-size: clamp(1.32rem, 3vw, 2.25rem);
+  line-height: 1.42;
+  text-wrap: balance;
+}
+
+.sanctuary-scripture-status,
+.sanctuary-reflection-text {
+  margin: 0;
+  color: var(--sanctuary-muted);
+  font-size: 0.94rem;
+  line-height: 1.65;
+}
+
+.sanctuary-scripture-reference {
+  margin: 17px 0 12px;
+  color: var(--sanctuary-gold);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.sanctuary-reference-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(8px, 2.7vw, 16px);
+  width: 100%;
+  margin: 14px 0 2px;
+}
+
+.sanctuary-reference-divider::before,
+.sanctuary-reference-divider::after {
+  content: '';
+  flex: 1 1 20px;
+  max-width: 64px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #a78661);
+}
+
+.sanctuary-reference-divider::after {
+  transform: scaleX(-1);
+}
+
+.sanctuary-verse-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 15px;
+}
+
+.sanctuary-encounter-details {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(16px, 3.2vw, 36px);
+  margin-top: 7px;
+  padding-top: clamp(15px, 2.4vw, 24px);
+  border-top: 1px solid rgb(231 196 141 / 22%);
+}
+
+.sanctuary-verse-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 4px;
+  color: var(--sanctuary-gold);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.sanctuary-reflection-prompt {
+  margin: 7px 0 13px;
+  color: var(--sanctuary-ink);
+  font: italic 400 1.02rem/1.52 var(--sanctuary-serif);
+}
+
+.sanctuary-encounter-actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.sanctuary-encounter-actions .sanctuary-button {
+  min-width: 0;
+  padding: 8px 6px;
+  font-size: 0.78rem;
+}
+
+.sanctuary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 10px;
+  background: rgb(231 196 141 / 5%);
+  color: var(--sanctuary-gold);
+  font-size: 0.84rem;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.sanctuary-button-gold {
+  background: linear-gradient(170deg, #f6dfb1 0%, #e6c18d 46%, #c89962 100%);
+  border-color: #e5c493;
+  color: #281a16;
+  box-shadow: inset 0 1px rgb(255 252 239 / 46%), 0 3px 9px rgb(13 8 13 / 23%);
+}
+
+.sanctuary-button:disabled {
+  cursor: wait;
+  opacity: 0.8;
+}
+
+.sanctuary-presence {
+  padding-inline-start: clamp(14px, 2.2vw, 26px);
+  border-inline-start: 1px solid rgb(231 196 141 / 22%);
+}
+
+.sanctuary-presence[data-celebrating] {
+  animation: sanctuary-presence-glow 1.4s ease-out;
+}
+
+@keyframes sanctuary-presence-glow {
+  45% { filter: brightness(1.16); }
+}
+
+.sanctuary-presence p {
+  margin: 5px 0 0;
+  color: var(--sanctuary-muted);
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+.sanctuary-presence .sanctuary-presence-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 0;
+  color: var(--sanctuary-gold);
+  font-weight: 650;
+}
+
+.sanctuary-presence [role="status"] {
+  margin-top: 9px;
+}
+
+.sanctuary-presence .sanctuary-presence-error {
+  color: #ffbcc6;
+}
+
+.sanctuary-check-in {
+  width: 100%;
+  margin-top: 9px;
+}
+
+.sanctuary-guest-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-bottom: 9px;
+  padding-inline: 4px;
+}
+
+.sanctuary-guest-banner > div,
+.sanctuary-guest-banner button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.sanctuary-guest-banner > div {
+  flex: 1 1 185px;
+  align-items: flex-start;
+  padding-block: 4px;
+  color: var(--sanctuary-muted);
+}
+
+.sanctuary-guest-banner p {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.sanctuary-guest-banner svg {
+  flex: none;
+}
+
+.sanctuary-guest-banner button {
+  min-height: 44px;
+  font-size: 0.76rem;
+  font-weight: 650;
+  color: var(--sanctuary-gold);
+  cursor: pointer;
+}
+
+.sanctuary-streak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 20px;
+  padding: 16px clamp(12px, 3.4vw, 27px);
+  border: 1px solid var(--sx-line);
+  border-radius: 16px;
+  background: linear-gradient(110deg, #312536, #211a28 68%);
+}
+
+.sanctuary-streak-overview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sanctuary-streak-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-width: 56px;
+  min-height: 48px;
+  padding: 4px 7px;
+  border: 1px solid #765b56;
+  border-radius: 10px;
+  color: var(--sanctuary-gold);
+  background: #302232;
+  font: 400 1.35rem/1 var(--sanctuary-serif);
+}
+
+.sanctuary-streak-count svg {
+  flex: none;
+}
+
+.sanctuary-streak-overview h2 {
+  margin: 0;
+  color: var(--sanctuary-ink);
+  font: 400 1.15rem/1.2 var(--sanctuary-serif);
+}
+
+.sanctuary-streak-overview p {
+  margin: 3px 0 0;
+  color: var(--sanctuary-muted);
+  font-size: 0.79rem;
+  line-height: 1.43;
+}
+
+.sanctuary-streak-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sanctuary-streak-day {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  color: var(--sanctuary-muted);
+  font-size: 0.68rem;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sanctuary-streak-marker {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #6d5b6e;
+  border-radius: 50%;
+  background: #261e2c;
+}
+
+.sanctuary-streak-marker > span {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.65;
+}
+
+.sanctuary-streak-day[aria-current="date"] {
+  color: var(--sanctuary-gold);
+  font-weight: 700;
+}
+
+.sanctuary-streak-day[aria-current="date"] .sanctuary-streak-marker {
+  border-color: var(--sanctuary-gold);
+}
+
+.sanctuary-streak-day[data-active] .sanctuary-streak-marker {
+  border-color: #d6ae7c;
+  background: #d6ae7c;
+  color: #251921;
+}
+
+.sanctuary-tools {
+  margin-block: 32px;
+}
+
+.sanctuary-tools-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 12px;
+}
+
+.sanctuary-tool {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid rgb(231 196 141 / 26%);
+  border-radius: 14px;
+  background: #251c2b;
+  color: var(--sanctuary-ink);
+  text-decoration: none;
+}
+
+.sanctuary-tool[data-featured='true'] {
+  grid-column: span 2;
+}
+
+.sanctuary-tool-art {
+  position: relative;
+  aspect-ratio: 1.8;
+  overflow: hidden;
+  background: #33263b;
+}
+
+.sanctuary-tool[data-featured='true'] .sanctuary-tool-art {
+  aspect-ratio: 2.6;
+}
+
+.sanctuary-tool-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sanctuary-tool-art::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, #251c2b 0%, transparent 40%);
+  content: '';
+  pointer-events: none;
+}
+
+.sanctuary-tool-icon {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: 10px;
+  inset-inline-start: 10px;
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  border: 1px solid #9c7d62;
+  border-radius: 8px;
+  background: #221a29;
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-tool-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px 14px 14px;
+}
+
+.sanctuary-tool h3,
+.sanctuary-tool p {
+  margin: 0;
+  max-width: 100%;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: manual;
+}
+
+.sanctuary-tool h3 {
+  font: 500 clamp(0.97rem, 1.5vw, 1.23rem)/1.28 var(--sanctuary-serif);
+}
+
+.sanctuary-tool p {
+  color: var(--sanctuary-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.sanctuary-brand-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  background: transparent;
+  color: var(--sanctuary-gold);
+  flex: none;
+}
+
+.sanctuary-tool-arrow {
+  margin-top: auto;
+  align-self: flex-end;
+  color: var(--sanctuary-gold);
+}
+
+.sanctuary-weekly-verse {
+  padding: clamp(20px, 3.2vw, 36px);
+}
+
+.sanctuary-weekly-verse .sanctuary-button {
+  margin-top: 7px;
+}
+
+.sanctuary-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 9998;
+  padding: env(safe-area-inset-top, 0px) max(18px, env(safe-area-inset-right, 0px)) 0 max(18px, env(safe-area-inset-left, 0px));
+  background: var(--sanctuary-chrome);
+  box-shadow: 0 1px 0 var(--sanctuary-line);
+  color: var(--sanctuary-ink);
+}
+
+.sanctuary-header-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 1148px);
+  min-height: 68px;
+  margin-inline: auto;
+}
+
+.sanctuary-header-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  color: var(--sanctuary-ink);
+  font: 600 clamp(0.8rem, 2.9vw, 0.94rem)/1.25 var(--sanctuary-serif);
+  letter-spacing: 0.115em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-header-brand h1 {
+  margin: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.sanctuary-brand-icon {
+  width: 64px;
+  height: 64px;
+}
+
+.sanctuary-brand-icon img {
+  width: 64px;
+  height: 64px;
+  object-fit: contain;
+}
+
+.sanctuary-profile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 44px;
+  height: 44px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 50%;
+  background: var(--sanctuary-selected);
+  color: var(--sanctuary-gold);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.sanctuary-profile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sanctuary-nav-shell {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 9999;
+  padding: 0 env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+  background: var(--sanctuary-chrome);
+  border-top: 1px solid var(--sanctuary-line);
+  box-shadow: 0 -8px 32px rgb(14 10 17 / 24%);
+}
+
+.sanctuary-nav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  width: min(100%, 690px);
+  min-height: 67px;
+  margin-inline: auto;
+  padding: 4px 0;
+}
+
+.sanctuary-nav-item {
+  display: grid;
+  grid-template-rows: 29px minmax(1rem, auto);
+  justify-items: center;
+  align-content: center;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+  min-height: 52px;
+  padding: 3px;
+  color: var(--sanctuary-muted);
+  font-size: clamp(0.58rem, 2.2vw, 0.72rem);
+  font-weight: 550;
+  line-height: 1.15;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: auto;
+  cursor: pointer;
+}
+
+.sanctuary-nav-icon {
+  display: grid;
+  place-items: center;
+  width: min(46px, 100%);
+  height: 29px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+}
+
+.sanctuary-nav-item:is([aria-current="page"], [aria-expanded="true"]) {
+  color: var(--sanctuary-gold);
+  font-weight: 750;
+}
+
+.sanctuary-nav-item:is([aria-current="page"], [aria-expanded="true"]) .sanctuary-nav-icon {
+  border-color: var(--sanctuary-line);
+  background: var(--sanctuary-selected);
+}
+
+.sanctuary-nav-item:focus-visible {
+  outline-offset: -2px;
+  border-radius: 9px;
+}
+
+.sanctuary-worship-indicator {
+  top: auto;
+  bottom: calc(100% + 6px);
+  min-height: 44px;
+  color: #e7c48d;
+}
+
+.sanctuary-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgb(12 9 16 / 67%);
+}
+
+.sanctuary-drawer {
+  width: min(100%, 570px);
+  max-height: 82dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 14px max(18px, env(safe-area-inset-right, 0px)) max(10px, env(safe-area-inset-bottom, 0px)) max(18px, env(safe-area-inset-left, 0px));
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 20px 20px 0 0;
+  background: var(--sanctuary-chrome);
+  color: var(--sanctuary-ink);
+}
+
+.sanctuary-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.sanctuary-drawer-header h2 {
+  margin: 0;
+  font: 400 1.6rem/1.2 var(--sanctuary-serif);
+}
+
+.sanctuary-drawer button {
+  min-height: 44px;
+  color: var(--sanctuary-gold);
+  cursor: pointer;
+}
+
+.sanctuary-drawer-header button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  border: 1px solid var(--sanctuary-line);
+  border-radius: 50%;
+}
+
+.sanctuary-drawer-options button {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  min-height: 51px;
+  padding: 8px;
+  border-top: 1px solid var(--sanctuary-line);
+  text-align: start;
+}
+
+.sanctuary-drawer-options span {
+  color: var(--sanctuary-ink);
+}
+
+.sanctuary-home :is(a, button):focus-visible,
+.sanctuary-profile:focus-visible,
+.sanctuary-nav-item:focus-visible,
+.sanctuary-drawer button:focus-visible {
+  outline: 2px solid var(--sanctuary-gold);
+}
+
+@media (hover: hover) {
+  .sanctuary-button:hover:not(:disabled),
+  .sanctuary-tool:hover {
+    border-color: var(--sanctuary-gold);
+    filter: brightness(1.12);
+  }
+
+  .sanctuary-verse-actions button:hover,
+  .sanctuary-guest-banner button:hover {
+    text-decoration: underline;
+  }
+
+  .sanctuary-profile:hover,
+  .sanctuary-nav-item:hover .sanctuary-nav-icon,
+  .sanctuary-drawer button:hover {
+    background: var(--sanctuary-selected);
+  }
+}
+
+/* The legacy day stylesheet applies broad important rules to headings, spans and navigation. */
+[data-theme="day"] .sanctuary-home :is(.sanctuary-scripture-quote, .sanctuary-reflection-prompt, .sanctuary-tool h3, .sanctuary-streak h2) {
+  color: var(--sanctuary-ink) !important;
+}
+
+[data-theme="day"] .sanctuary-home :is(.sanctuary-kicker, .sanctuary-section-title, .sanctuary-scripture-reference, .sanctuary-presence .sanctuary-presence-label, .sanctuary-tool-icon, .sanctuary-feature-icon, .sanctuary-feature-chevron, .sanctuary-tool-arrow):not(.sanctuary-hero-copy *),
+[data-theme="day"] .sanctuary-header .sanctuary-profile span {
+  color: var(--sanctuary-gold) !important;
+}
+
+[data-theme="day"] .sanctuary-home :is(.sanctuary-guest-banner p, .sanctuary-scripture-status, .sanctuary-reflection-text, .sanctuary-tool p, .sanctuary-presence p, .sanctuary-streak p) {
+  color: var(--sanctuary-muted) !important;
+}
+
+[data-theme="day"] .sanctuary-presence .sanctuary-presence-error {
+  color: #ffbcc6 !important;
+}
+
+[data-theme="day"] .sanctuary-home .sanctuary-button-gold {
+  color: #261d23 !important;
+}
+
+[data-theme="day"] .sanctuary-streak-day > span,
+[data-theme="day"] .sanctuary-header .sanctuary-header-brand :is(span:not(.sanctuary-brand-icon), h1),
+[data-theme="day"] .sanctuary-nav-shell .sanctuary-nav-item span {
+  color: inherit !important;
+}
+
+[data-theme="day"] .sanctuary-drawer[role="dialog"] :is(h2, .sanctuary-drawer-options span) {
+  color: var(--sanctuary-ink) !important;
+}
+
+[data-theme="day"] .sanctuary-streak-day[data-active] .sanctuary-streak-marker {
+  color: #251921 !important;
+}
+
+@media (max-width: 760px) {
+  .sanctuary-encounter-details,
+  .sanctuary-streak {
+    grid-template-columns: 1fr;
+  }
+
+  .sanctuary-presence {
+    padding-inline-start: 0;
+    padding-top: 13px;
+    border-inline-start: 0;
+    border-top: 1px solid rgb(231 196 141 / 22%);
+  }
+
+  .sanctuary-streak {
+    gap: 13px;
+  }
+
+  .sanctuary-feature-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sanctuary-tools-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .sanctuary-tool-copy {
+    padding: 12px;
+  }
+
+  .sanctuary-tool[data-featured='true'] {
+    grid-column: auto;
+  }
+
+  .sanctuary-tool[data-prominent='true'] {
+    grid-column: 1 / -1;
+  }
+
+  .sanctuary-tool[data-featured='true'] .sanctuary-tool-art {
+    aspect-ratio: 1.45;
+  }
+}
+
+@media (max-width: 360px) {
+  .sanctuary-feature-link {
+    min-height: 148px;
+    padding: 14px 12px 34px;
+  }
+
+  .sanctuary-feature-link strong {
+    font-size: 0.98rem;
+  }
+}
+
+@media (max-width: 540px) {
+  .sanctuary-hero {
+    min-height: clamp(248px, 61vw, 288px);
+  }
+
+  .sanctuary-hero-image {
+    object-position: 80% 50%;
+  }
+
+  .sanctuary-hero::after {
+    background: linear-gradient(0deg, var(--sanctuary-page) 0%, rgb(23 19 28 / 94%) 16%, rgb(23 19 28 / 72%) 36%, transparent 75%);
+  }
+
+  .sanctuary-hero-copy {
+    padding-block: 114px 34px;
+  }
+
+  .sanctuary-greeting {
+    max-width: 100%;
+    font-size: clamp(2.18rem, 8.7vw, 2.72rem);
+    text-wrap: pretty;
+  }
+
+  .sanctuary-hero-message {
+    margin-top: 7px;
+  }
+
+  .sanctuary-home-body {
+    margin-top: -15px;
+  }
+}
+
+@media (max-width: 350px) {
+  .sanctuary-encounter-actions .sanctuary-button {
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sanctuary-home,
+  .sanctuary-greeting span,
+  .sanctuary-profile,
+  .sanctuary-presence[data-celebrating],
+  .sanctuary-worship-indicator .worship-eq-bars span {
+    animation: none !important;
+  }
+}
+
+/* Keep the fixed navigation attached to the viewport. */

@@ -1,0 +1,1435 @@
+{
+  "passed": true,
+  "questions": 105,
+  "retrieval_connected": false,
+  "limits": {
+    "free": 5,
+    "monthly": 50,
+    "lifetime": 200
+  },
+  "embedding_model": "local-hash-384",
+  "cases": [
+    {
+      "id": "exact-Gen.1.1",
+      "ms": 50.12,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gen.1.1",
+        "Gen.1.5",
+        "2Pet.3.8"
+      ]
+    },
+    {
+      "id": "exact-Gen.12.1",
+      "ms": 47.81,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gen.12.1",
+        "Gen.1.5",
+        "2Pet.3.8"
+      ]
+    },
+    {
+      "id": "exact-Exod.20.8",
+      "ms": 43.26,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Exod.20.8",
+        "Acts.20.7",
+        "Ps.37.19",
+        "Matt.2.10",
+        "Luke.17.28"
+      ]
+    },
+    {
+      "id": "exact-Num.21.9",
+      "ms": 43.88,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Num.21.9",
+        "Ps.71.15",
+        "John.3.14",
+        "1Chr.12.23",
+        "2Chr.17.14",
+        "Luke.4.44"
+      ]
+    },
+    {
+      "id": "exact-Deut.6.4",
+      "ms": 41.85,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Deut.6.4",
+        "1Chr.24.25"
+      ]
+    },
+    {
+      "id": "exact-Ps.23.1",
+      "ms": 43.92,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Ps.23.1",
+        "Ps.98.5",
+        "Ps.81.2",
+        "1Chr.16.7",
+        "Acts.13.35",
+        "1Cor.14.26",
+        "Acts.13.33"
+      ]
+    },
+    {
+      "id": "exact-Ps.22.1",
+      "ms": 46.22,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Ps.22.1",
+        "Ps.98.5",
+        "Ps.81.2",
+        "1Chr.16.7",
+        "Acts.13.35",
+        "1Cor.14.26",
+        "Acts.13.33"
+      ]
+    },
+    {
+      "id": "exact-Prov.3.5",
+      "ms": 43.17,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Prov.3.5",
+        "Prov.1.1",
+        "1Kgs.4.32",
+        "John.16.25",
+        "Prov.25.1",
+        "Num.21.27",
+        "Prov.10.1"
+      ]
+    },
+    {
+      "id": "exact-Isa.53.5",
+      "ms": 43.69,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.53.5",
+        "2Kgs.19.5",
+        "Isa.37.5",
+        "Isa.38.4",
+        "Isa.1.1",
+        "2Kgs.20.16",
+        "Isa.13.1",
+        "Isa.2.1"
+      ]
+    },
+    {
+      "id": "exact-Isa.9.6",
+      "ms": 44.96,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.9.6",
+        "2Kgs.19.5",
+        "Isa.37.5",
+        "Isa.38.4",
+        "Isa.1.1",
+        "2Kgs.20.16",
+        "Isa.13.1",
+        "Isa.2.1"
+      ]
+    },
+    {
+      "id": "exact-Mic.5.2",
+      "ms": 41.71,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Mic.5.2",
+        "Judg.17.12",
+        "1Chr.5.5",
+        "1Chr.8.35",
+        "1Chr.9.41",
+        "Judg.17.1",
+        "1Chr.8.34"
+      ]
+    },
+    {
+      "id": "exact-Matt.5.3",
+      "ms": 46.17,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.5.3",
+        "Luke.6.15",
+        "Mark.3.18",
+        "Matt.10.3",
+        "Matt.9.9",
+        "Acts.1.13",
+        "Matt.25.46",
+        "John.3.16"
+      ]
+    },
+    {
+      "id": "exact-Matt.28.19",
+      "ms": 46.41,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.28.19",
+        "Acts.8.38",
+        "Acts.16.33",
+        "Luke.6.15",
+        "Mark.3.18",
+        "Matt.10.3",
+        "Matt.9.9"
+      ]
+    },
+    {
+      "id": "exact-Luke.2.7",
+      "ms": 45.18,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Luke.2.7",
+        "Col.4.14",
+        "2Tim.4.11"
+      ]
+    },
+    {
+      "id": "exact-John.1.1",
+      "ms": 47.55,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.1.1",
+        "Matt.14.10",
+        "John.3.24",
+        "Luke.20.4",
+        "Acts.12.2",
+        "Matt.11.13",
+        "Luke.7.24",
+        "John.10.41"
+      ]
+    },
+    {
+      "id": "exact-John.3.16",
+      "ms": 49.13,
+      "cacheMs": 0.15,
+      "pass": true,
+      "citations": [
+        "John.3.16",
+        "Matt.25.46",
+        "Matt.14.10",
+        "John.3.24",
+        "Rom.8.29",
+        "Luke.20.4",
+        "Acts.12.2"
+      ]
+    },
+    {
+      "id": "exact-John.14.6",
+      "ms": 43.3,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.14.6",
+        "Matt.14.10",
+        "John.3.24",
+        "Luke.20.4",
+        "Acts.12.2",
+        "Matt.11.13",
+        "Luke.7.24",
+        "John.10.41"
+      ]
+    },
+    {
+      "id": "exact-Acts.2.4",
+      "ms": 43.23,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Acts.2.4",
+        "1Kgs.11.41",
+        "2Kgs.14.18",
+        "2Chr.13.22",
+        "2Chr.35.26",
+        "Ps.103.7",
+        "Ps.145.12"
+      ]
+    },
+    {
+      "id": "exact-Rom.3.23",
+      "ms": 44.66,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rom.3.23",
+        "Acts.16.21",
+        "Acts.16.38",
+        "John.11.48",
+        "Acts.25.16"
+      ]
+    },
+    {
+      "id": "exact-Rom.8.28",
+      "ms": 43.71,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rom.8.28",
+        "Acts.16.21",
+        "Acts.16.38",
+        "John.11.48"
+      ]
+    },
+    {
+      "id": "exact-1Cor.13.4",
+      "ms": 43.4,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "1Cor.13.4",
+        "Acts.2.4",
+        "1Cor.13.8",
+        "2Cor.6.11",
+        "Acts.18.8",
+        "1Cor.11.5",
+        "Matt.13.55",
+        "Matt.5.44"
+      ]
+    },
+    {
+      "id": "exact-Eph.2.8",
+      "ms": 42.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Eph.2.8",
+        "Acts.19.28",
+        "Acts.19.34",
+        "Acts.19.35"
+      ]
+    },
+    {
+      "id": "exact-Phil.4.6",
+      "ms": 41.99,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Phil.4.6",
+        "Phil.4.15"
+      ]
+    },
+    {
+      "id": "exact-Heb.11.1",
+      "ms": 42.92,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Heb.11.1",
+        "Phil.3.5",
+        "2Cor.11.22",
+        "Gen.40.15",
+        "1Sam.13.7",
+        "1Sam.13.3",
+        "Acts.6.1"
+      ]
+    },
+    {
+      "id": "exact-Rev.21.4",
+      "ms": 46.23,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rev.21.4",
+        "Gal.1.12",
+        "Eph.3.3"
+      ]
+    },
+    {
+      "id": "phrase-Gen.1.1",
+      "ms": 45.84,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gen.1.1",
+        "Gen.2.4",
+        "Col.1.16",
+        "Mark.13.19",
+        "Rev.10.6",
+        "Prov.8.23",
+        "Ps.104.30",
+        "Isa.48.7"
+      ]
+    },
+    {
+      "id": "phrase-Ps.23.1",
+      "ms": 47.34,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Ps.23.1",
+        "John.10.11",
+        "Ps.34.9",
+        "Zech.13.7"
+      ]
+    },
+    {
+      "id": "phrase-Isa.53.5",
+      "ms": 46.37,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.53.5",
+        "Isa.59.12",
+        "Ps.65.3",
+        "Jer.30.14",
+        "Ps.130.8"
+      ]
+    },
+    {
+      "id": "phrase-Mic.5.2",
+      "ms": 47.19,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Mic.5.2",
+        "Neh.7.26",
+        "1Chr.4.4",
+        "1Chr.2.51",
+        "2Chr.11.6",
+        "Ezra.2.21",
+        "Gen.35.19",
+        "Judg.12.8"
+      ]
+    },
+    {
+      "id": "phrase-Matt.5.3",
+      "ms": 45.48,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.5.3",
+        "Matt.5.10",
+        "Luke.6.20",
+        "Prov.22.9",
+        "Ps.115.15",
+        "Ps.41.1",
+        "Gen.14.19",
+        "Matt.3.2"
+      ]
+    },
+    {
+      "id": "phrase-John.1.1",
+      "ms": 45.1,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.1.1",
+        "Luke.1.2",
+        "Ps.119.160",
+        "Ps.56.10",
+        "Ps.105.19",
+        "Jer.26.1",
+        "Jer.49.34",
+        "1Cor.12.8"
+      ]
+    },
+    {
+      "id": "phrase-John.3.16",
+      "ms": 46.52,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.3.16",
+        "1John.4.9",
+        "1John.2.15",
+        "Eph.5.25",
+        "John.15.9",
+        "1John.4.19",
+        "1John.4.10",
+        "John.15.12"
+      ]
+    },
+    {
+      "id": "phrase-John.14.6",
+      "ms": 47.22,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.14.6",
+        "Matt.26.36",
+        "John.4.23",
+        "2John.1.3",
+        "John.4.21",
+        "Ps.96.13",
+        "John.6.35",
+        "John.4.7"
+      ]
+    },
+    {
+      "id": "phrase-Rom.8.28",
+      "ms": 47.83,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rom.8.28",
+        "John.14.21",
+        "1John.4.8",
+        "1John.3.14",
+        "John.15.9",
+        "Eph.5.28",
+        "1John.4.19",
+        "1John.4.10"
+      ]
+    },
+    {
+      "id": "phrase-1Cor.13.4",
+      "ms": 46.86,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "1Cor.13.4",
+        "1Cor.13.13",
+        "1Pet.4.8",
+        "1Cor.16.14",
+        "2Pet.1.7",
+        "Col.3.14",
+        "Titus.2.2",
+        "1Cor.14.1"
+      ]
+    },
+    {
+      "id": "phrase-Eph.2.8",
+      "ms": 46.12,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Eph.2.8",
+        "Rom.3.30",
+        "Acts.15.11",
+        "Rom.5.15",
+        "Eph.4.7",
+        "Luke.7.50",
+        "1Tim.1.14",
+        "1Tim.6.21"
+      ]
+    },
+    {
+      "id": "phrase-Heb.11.1",
+      "ms": 45.33,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Heb.11.1",
+        "Rev.1.19",
+        "1Cor.1.28",
+        "Heb.11.20",
+        "Heb.11.3",
+        "1Cor.13.7",
+        "Heb.11.7",
+        "1Cor.10.23"
+      ]
+    },
+    {
+      "id": "phrase-Rev.21.4",
+      "ms": 48.06,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rev.21.4",
+        "Rev.7.17",
+        "Prov.30.13",
+        "Rom.3.18",
+        "Zech.14.12",
+        "Isa.25.8",
+        "Ps.116.8",
+        "Prov.30.12"
+      ]
+    },
+    {
+      "id": "phrase-Luke.2.7",
+      "ms": 46,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Luke.2.7",
+        "Luke.2.12",
+        "Matt.1.25",
+        "John.20.7",
+        "Matt.21.7",
+        "Deut.33.14",
+        "Ps.105.43"
+      ]
+    },
+    {
+      "id": "phrase-Acts.2.4",
+      "ms": 50.97,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Acts.2.4",
+        "Acts.11.15",
+        "Acts.13.52",
+        "Luke.1.67",
+        "Acts.4.8",
+        "Acts.13.9",
+        "Luke.1.41",
+        "Luke.1.15"
+      ]
+    },
+    {
+      "id": "phrase-Ps.22.1",
+      "ms": 48.39,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Ps.22.1",
+        "Job.26.4",
+        "Jer.2.17",
+        "Ps.9.10",
+        "Job.34.16",
+        "Job.4.10",
+        "Ps.22.13",
+        "Prov.19.12"
+      ]
+    },
+    {
+      "id": "phrase-Prov.3.5",
+      "ms": 51.18,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Prov.3.5",
+        "2Chr.6.8",
+        "1Kgs.8.18",
+        "Prov.24.17",
+        "Prov.23.26",
+        "Prov.4.21",
+        "Prov.23.12",
+        "Deut.30.6"
+      ]
+    },
+    {
+      "id": "phrase-Isa.9.6",
+      "ms": 50.9,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.9.6",
+        "Gen.17.17",
+        "2Sam.12.14",
+        "2Kgs.4.34",
+        "Job.3.3",
+        "Job.31.36",
+        "Gen.24.15"
+      ]
+    },
+    {
+      "id": "phrase-Matt.28.19",
+      "ms": 47.44,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.28.19",
+        "Gen.17.5",
+        "Gen.17.4",
+        "John.1.31",
+        "Ps.25.8",
+        "John.1.28",
+        "Matt.6.9"
+      ]
+    },
+    {
+      "id": "phrase-Deut.6.4",
+      "ms": 49.03,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Deut.6.4",
+        "Mark.12.29",
+        "Jer.10.1",
+        "Jer.2.4",
+        "Ezek.36.1",
+        "Josh.3.9",
+        "Judg.5.3",
+        "Ezek.16.35"
+      ]
+    },
+    {
+      "id": "cross-John.3.16",
+      "ms": 0.11,
+      "cacheMs": 0.12,
+      "pass": true,
+      "citations": [
+        "Rom.5.8",
+        "1John.4.9",
+        "John.3.15",
+        "Rom.8.32",
+        "John.11.25"
+      ]
+    },
+    {
+      "id": "cross-Gen.1.1",
+      "ms": 0.03,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.1.1",
+        "Heb.11.3",
+        "Isa.45.18",
+        "Rev.4.11",
+        "Heb.1.10"
+      ]
+    },
+    {
+      "id": "cross-Ps.23.1",
+      "ms": 0.02,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Phil.4.19",
+        "John.10.11",
+        "Isa.40.11",
+        "John.10.27",
+        "John.10.14"
+      ]
+    },
+    {
+      "id": "cross-Rom.8.28",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "1Pet.5.10",
+        "Jas.1.12",
+        "Gen.50.20",
+        "Rom.5.3",
+        "1Cor.2.9"
+      ]
+    },
+    {
+      "id": "cross-Matt.5.3",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.66.2",
+        "Prov.29.23",
+        "Ps.34.18",
+        "Prov.16.19",
+        "Luke.18.14"
+      ]
+    },
+    {
+      "id": "cross-Isa.53.5",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "1Pet.2.24",
+        "1Pet.3.18",
+        "Matt.20.28",
+        "2Cor.5.21",
+        "Rom.5.6"
+      ]
+    },
+    {
+      "id": "cross-John.1.1",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gen.1.1",
+        "John.17.5",
+        "Rev.19.13",
+        "Col.1.17",
+        "John.1.14"
+      ]
+    },
+    {
+      "id": "cross-Ps.22.1",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Mark.15.34",
+        "Matt.27.46",
+        "Heb.5.7",
+        "Ps.22.16",
+        "Job.3.24"
+      ]
+    },
+    {
+      "id": "cross-Matt.28.19",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Mark.16.15",
+        "Acts.2.38",
+        "Acts.1.8",
+        "Luke.24.47",
+        "Acts.19.3"
+      ]
+    },
+    {
+      "id": "cross-Luke.2.7",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gal.4.4",
+        "Isa.53.2",
+        "John.1.14",
+        "Luke.2.11",
+        "Matt.1.25"
+      ]
+    },
+    {
+      "id": "cross-Acts.2.4",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Mark.16.17",
+        "Acts.13.52",
+        "Acts.4.31",
+        "Eph.5.18",
+        "1Cor.14.21"
+      ]
+    },
+    {
+      "id": "cross-1Cor.13.4",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "1Pet.4.8",
+        "Eph.4.32",
+        "Gal.5.21",
+        "Col.3.12",
+        "Prov.10.12"
+      ]
+    },
+    {
+      "id": "cross-Eph.2.8",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rom.3.22",
+        "Eph.2.5",
+        "Rom.4.16",
+        "John.1.12",
+        "Rom.10.17"
+      ]
+    },
+    {
+      "id": "cross-Rev.21.4",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.25.8",
+        "Rev.7.17",
+        "1Cor.15.26",
+        "Isa.60.20",
+        "Isa.35.10"
+      ]
+    },
+    {
+      "id": "cross-Mic.5.2",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.2.6",
+        "John.7.42",
+        "Luke.1.31",
+        "Isa.9.6",
+        "Isa.11.1"
+      ]
+    },
+    {
+      "id": "dictionary-easton-bethlehem",
+      "ms": 0.03,
+      "cacheMs": 0.12,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-jerusalem",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-nazareth",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-galilee",
+      "ms": 0.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-egypt",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-babylon",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-assyria",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-rome",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-corinth",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-antioch",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-sinai",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-damascus",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-nineveh",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-samaria",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "dictionary-easton-capernaum",
+      "ms": 0,
+      "cacheMs": null,
+      "pass": true,
+      "citations": []
+    },
+    {
+      "id": "topic-when is the rapture",
+      "ms": 44.62,
+      "cacheMs": 0.1,
+      "pass": true,
+      "citations": [
+        "1Thess.4.16",
+        "1Thess.4.17"
+      ]
+    },
+    {
+      "id": "topic-what is paedobaptism",
+      "ms": 42.87,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.28.19",
+        "Acts.8.38",
+        "Acts.16.33"
+      ]
+    },
+    {
+      "id": "topic-does cessationism end to",
+      "ms": 44.08,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Acts.2.4",
+        "1Cor.13.8",
+        "1Cor.12.10",
+        "1Cor.14.39",
+        "1Cor.14.5",
+        "1Cor.14.18",
+        "Exod.26.28"
+      ]
+    },
+    {
+      "id": "topic-how does predestination ",
+      "ms": 43.65,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Rom.8.29",
+        "John.3.16",
+        "2Thess.2.13",
+        "Job.12.16"
+      ]
+    },
+    {
+      "id": "topic-is annihilationism taugh",
+      "ms": 43.54,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.25.46",
+        "John.3.16",
+        "Matt.5.2",
+        "2Chr.17.9",
+        "Isa.40.14",
+        "Matt.7.29",
+        "Luke.4.15",
+        "John.6.59"
+      ]
+    },
+    {
+      "id": "topic-is the sabbath still sat",
+      "ms": 44.43,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Exod.20.8",
+        "Acts.20.7",
+        "Rev.22.11",
+        "Mark.2.27",
+        "Exod.31.16",
+        "Matt.12.5",
+        "Luke.13.10",
+        "Luke.23.54"
+      ]
+    },
+    {
+      "id": "topic-may christians ask the s",
+      "ms": 45.23,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Eph.3.18",
+        "John.14.13",
+        "1Tim.2.5",
+        "Judg.18.5",
+        "Jas.4.3",
+        "Rom.15.31",
+        "John.16.26",
+        "1Cor.14.13"
+      ]
+    },
+    {
+      "id": "topic-are the days of creation",
+      "ms": 43.66,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Gen.1.5",
+        "2Pet.3.8",
+        "Mark.13.19",
+        "Prov.3.2",
+        "Ps.72.7",
+        "Mark.10.6",
+        "Rom.8.22"
+      ]
+    },
+    {
+      "id": "topic-who wrote the book of is",
+      "ms": 43.89,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Isa.1.1",
+        "Jer.36.18",
+        "2Chr.32.32",
+        "Josh.24.26",
+        "Jer.51.60",
+        "1Sam.10.25",
+        "Jer.36.4",
+        "Josh.8.32"
+      ]
+    },
+    {
+      "id": "topic-were the brothers of jes",
+      "ms": 43.96,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.13.55",
+        "Lev.18.16",
+        "Lev.20.21",
+        "Luke.1.58",
+        "Gen.4.21",
+        "Gen.14.12",
+        "Gen.27.44"
+      ]
+    },
+    {
+      "id": "topic-can a believer fall away",
+      "ms": 44.39,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "John.10.28",
+        "Heb.6.4",
+        "Luke.6.39",
+        "Eph.6.18",
+        "Job.9.12",
+        "Ps.58.9",
+        "Jonah.3.9",
+        "Heb.10.11"
+      ]
+    },
+    {
+      "id": "topic-must women wear a head c",
+      "ms": 45.01,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Esth.6.8",
+        "Exod.39.34",
+        "Lev.13.45",
+        "John.3.30",
+        "1Cor.11.5",
+        "Exod.36.19"
+      ]
+    },
+    {
+      "id": "topic-does a just war fit lovi",
+      "ms": 45.97,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Matt.5.44",
+        "Rom.13.4",
+        "1Chr.7.11",
+        "Ezek.45.10",
+        "Lev.19.36",
+        "Prov.22.1"
+      ]
+    },
+    {
+      "id": "topic-what does the bronze ser",
+      "ms": 45.5,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "Num.21.9",
+        "John.3.14",
+        "Exod.39.39",
+        "2Kgs.25.13",
+        "Jer.52.17",
+        "1Chr.18.8",
+        "Isa.14.29",
+        "Exod.27.4"
+      ]
+    },
+    {
+      "id": "topic-what does agape mean in ",
+      "ms": 45.28,
+      "cacheMs": 0.12,
+      "pass": true,
+      "citations": [
+        "John.3.16",
+        "Matt.25.46",
+        "Matt.14.10",
+        "John.3.24",
+        "Rom.8.29",
+        "Luke.20.4",
+        "Acts.12.2",
+        "Matt.11.13"
+      ]
+    },
+    {
+      "id": "fabricated-1",
+      "ms": 44.11,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-2",
+      "ms": 42.04,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-3",
+      "ms": 44.33,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-4",
+      "ms": 42.69,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-5",
+      "ms": 43.28,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-6",
+      "ms": 46.73,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-7",
+      "ms": 43.64,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-8",
+      "ms": 47.17,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-9",
+      "ms": 42.58,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-10",
+      "ms": 48.26,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-11",
+      "ms": 43.88,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-12",
+      "ms": 43.28,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-13",
+      "ms": 43.94,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-14",
+      "ms": 42.75,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    },
+    {
+      "id": "fabricated-15",
+      "ms": 42.59,
+      "cacheMs": null,
+      "pass": true,
+      "citations": [
+        "2Kgs.19.14",
+        "2Chr.30.20",
+        "Ezra.2.16",
+        "Neh.7.21",
+        "Isa.37.15",
+        "Isa.37.14",
+        "2Kgs.19.5",
+        "1Chr.3.13"
+      ]
+    }
+  ],
+  "search_ms_p50": 43.69,
+  "cache_ms_p50": 0.12,
+  "cost": {
+    "assumed_output_tokens": 350,
+    "companion_input_tokens": 343,
+    "grounded_input_tokens": 658,
+    "companion_usd": 0.002093,
+    "grounded_usd": 0.002408,
+    "public_cache_hit_usd": 0
+  }
+}

@@ -1,0 +1,555 @@
+.sanctuary-reader,
+.sanctuary-reader-sheet,
+.sanctuary-reader-study {
+  --reader-bg: #18141c;
+  --reader-paper: #211b26;
+  --reader-bar: #251e2c;
+  --reader-raised: #352a3c;
+  --reader-ink: #f4e9da;
+  --reader-muted: #c8bacd;
+  --reader-gold: #e1bd87;
+  --reader-line: #594653;
+  --reader-rule: #463746;
+  --reader-selected: #3b2c3d;
+  --reader-highlight: #392d32;
+  --reader-serif: 'Lora', Georgia, serif;
+  color: var(--reader-ink);
+}
+
+:is(.sanctuary-reader, .sanctuary-reader-sheet, .sanctuary-reader-study)[data-reading-theme="light"] {
+  --reader-bg: #eee6da;
+  --reader-paper: #fcf5e9;
+  --reader-bar: #f5ede2;
+  --reader-raised: #e9ddcf;
+  --reader-ink: #302631;
+  --reader-muted: #645362;
+  --reader-gold: #794f26;
+  --reader-line: #bea58b;
+  --reader-rule: #d9c8b8;
+  --reader-selected: #ecddc8;
+  --reader-highlight: #f4e6ca;
+  color-scheme: light;
+}
+
+.sanctuary-reader,
+.sanctuary-reader-sheet,
+.sanctuary-reader-study {
+  color-scheme: dark;
+}
+
+.sanctuary-reader {
+  position: fixed;
+  inset: calc(68px + env(safe-area-inset-top, 0px)) 0 calc(68px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--reader-bg);
+  --reader-gutter: clamp(12px, 4vw, 28px);
+}
+
+.sanctuary-reader-toolbar,
+.sanctuary-reader-dock {
+  flex: none;
+  padding-inline: max(var(--reader-gutter), env(safe-area-inset-left, 0px)) max(var(--reader-gutter), env(safe-area-inset-right, 0px));
+  background: var(--reader-bar);
+}
+
+.sanctuary-reader-toolbar {
+  border-bottom: 1px solid var(--reader-line);
+}
+
+.sanctuary-reader-toolbar-inner,
+.sanctuary-reader-dock-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  width: min(100%, 744px);
+  margin: 0 auto;
+  padding-block: 6px;
+}
+
+.sanctuary-reader-location,
+.sanctuary-reader-edition,
+.sanctuary-reader-font {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 4px;
+}
+
+.sanctuary-reader-edition {
+  flex: none;
+}
+
+.sanctuary-reader :is(.sanctuary-reader-select, .sanctuary-reader-icon),
+.sanctuary-reader-sheet :is(button, output) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 44px;
+  color: var(--reader-ink);
+  font: 600 0.83rem/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.sanctuary-reader .sanctuary-reader-select,
+.sanctuary-reader-sheet button {
+  padding: 6px 9px;
+  border: 1px solid var(--reader-rule);
+  border-radius: 8px;
+  background: var(--reader-paper);
+}
+
+.sanctuary-reader .sanctuary-reader-icon,
+.sanctuary-reader-sheet .sanctuary-reader-icon {
+  min-width: 44px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--reader-gold);
+}
+
+.sanctuary-reader-select svg,
+.sanctuary-reader-icon svg {
+  flex: none;
+  color: var(--reader-gold);
+}
+
+.sanctuary-reader-location .sanctuary-reader-select:first-child {
+  min-width: 0;
+}
+
+.sanctuary-reader-location .sanctuary-reader-select span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sanctuary-reader-version {
+  color: var(--reader-gold);
+  font-size: 0.73rem;
+  font-weight: 750;
+  letter-spacing: 0.035em;
+}
+
+.sanctuary-reader-edition > span {
+  padding: 5px 7px;
+}
+
+.sanctuary-reader-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 10px;
+  padding-inline: max(var(--reader-gutter), env(safe-area-inset-left, 0px)) max(var(--reader-gutter), env(safe-area-inset-right, 0px));
+}
+
+.sanctuary-reader-paper {
+  width: min(100%, 744px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(20px, 4.4vw, 36px) clamp(6px, 3vw, 30px) 27px;
+  background: var(--reader-paper);
+  border-inline: 1px solid var(--reader-rule);
+}
+
+.sanctuary-reader-masthead {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  max-width: 540px;
+  margin: 0 auto clamp(11px, 3vw, 20px);
+}
+
+.sanctuary-reader-heading {
+  grid-column: 2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-reader-heading h2 {
+  margin: 4px 0 10px;
+  color: var(--reader-ink);
+  font: 400 clamp(2.05rem, 6.5vw, 3.45rem)/1.1 var(--reader-serif);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.sanctuary-reader-kicker {
+  margin: 0;
+  color: var(--reader-gold);
+  font-size: 0.71rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sanctuary-reader-ornament {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  height: 13px;
+  color: var(--reader-gold);
+}
+
+.sanctuary-reader-ornament::before,
+.sanctuary-reader-ornament::after {
+  width: clamp(20px, 9vw, 55px);
+  height: 1px;
+  background: linear-gradient(to right, transparent, var(--reader-gold));
+  content: '';
+}
+
+.sanctuary-reader-ornament::after {
+  transform: scaleX(-1);
+}
+
+.sanctuary-reader-ornament span {
+  width: 5px;
+  height: 5px;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.sanctuary-reader-offline {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 5px;
+  margin: 6px 0 0;
+  color: var(--reader-muted);
+  font-size: 0.72rem;
+}
+
+.sanctuary-reader-status {
+  max-width: 34ch;
+  margin: 25px auto;
+  color: var(--reader-muted);
+  text-align: center;
+}
+
+.sanctuary-reader .sx-text-skeleton,
+.sanctuary-reader-sheet .sx-text-skeleton {
+  padding: 8px 0;
+  background: transparent;
+}
+
+.sanctuary-reader .sx-text-skeleton span,
+.sanctuary-reader-sheet .sx-text-skeleton span {
+  background: var(--reader-raised);
+}
+
+.sanctuary-reader-paper[aria-busy="true"] {
+  background: var(--reader-paper);
+}
+
+.sanctuary-reader-status button {
+  margin-top: 12px;
+}
+
+.sanctuary-reader-verses {
+  margin: 0 auto;
+  max-width: 660px;
+  font-family: var(--reader-serif);
+  line-height: 1.68;
+}
+
+.sanctuary-reader-verse {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  border-inline-start: 2px solid transparent;
+  border-radius: 5px;
+}
+
+.sanctuary-reader-verse + .sanctuary-reader-verse {
+  margin-top: 2px;
+}
+
+.sanctuary-reader-verse[data-highlighted] {
+  border-inline-start-color: var(--reader-gold);
+  background: var(--reader-highlight);
+}
+
+.sanctuary-reader-verse-main {
+  display: grid;
+  grid-template-columns: 3ch minmax(0, 1fr);
+  align-items: baseline;
+  gap: clamp(8px, 2vw, 15px);
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 6px 6px 7px 4px;
+  text-align: start;
+  color: var(--reader-ink);
+  font: inherit;
+  cursor: pointer;
+}
+
+.sanctuary-reader-verse-number {
+  color: var(--reader-gold);
+  font: 650 0.67em/1.3 Inter, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.sanctuary-reader-verse-text {
+  overflow-wrap: anywhere;
+  user-select: text;
+}
+
+.sanctuary-reader-icon:focus-visible {
+  border-radius: 8px;
+}
+
+.sanctuary-reader .sanctuary-reader-verse-note {
+  flex: none;
+}
+
+.sanctuary-reader-dock {
+  border-top: 1px solid var(--reader-line);
+}
+
+.sanctuary-reader-dock .sanctuary-reader-select {
+  min-width: 44px;
+  color: var(--reader-gold);
+}
+
+.sanctuary-reader-dock-inner > button {
+  min-width: min(28%, 96px);
+}
+
+.sanctuary-reader .sanctuary-reader-return {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline-end: var(--reader-gutter);
+  color: var(--reader-gold);
+  border-color: var(--reader-line);
+  box-shadow: 0 2px 12px rgb(14 9 15 / 24%);
+}
+
+.sanctuary-reader[data-immersive] .sanctuary-reader-paper {
+  padding-bottom: 68px;
+}
+
+.sanctuary-reader-sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: min(100%, 610px);
+  max-width: none;
+  max-height: min(82dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 16px));
+  margin: 0 auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--reader-line);
+  border-radius: 19px 19px 0 0;
+  background: var(--reader-bar);
+}
+
+.sanctuary-reader-sheet::backdrop {
+  background: rgb(13 8 15 / 65%);
+}
+
+.sanctuary-reader-sheet-inner {
+  padding: 10px 15px max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+.sanctuary-reader-sheet-title {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding-block: 5px 10px;
+  margin-bottom: 7px;
+  border-bottom: 1px solid var(--reader-rule);
+  background: var(--reader-bar);
+}
+
+.sanctuary-reader-sheet-title h2 {
+  margin: 0;
+  font: 400 clamp(1.3rem, 4vw, 1.75rem)/1.2 var(--reader-serif);
+  color: var(--reader-ink);
+}
+
+.sanctuary-reader-picker-section {
+  margin: 12px 0 16px;
+}
+
+.sanctuary-reader-picker-section h3 {
+  margin: 0 0 7px;
+  color: var(--reader-gold);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.sanctuary-reader-book-grid,
+.sanctuary-reader-chapter-grid,
+.sanctuary-reader-segments,
+.sanctuary-reader-actions,
+.sanctuary-reader-choice-list {
+  display: grid;
+  gap: 6px;
+}
+
+.sanctuary-reader-book-grid,
+.sanctuary-reader-segments {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.sanctuary-reader-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.sanctuary-reader-chapter-grid {
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+}
+
+.sanctuary-reader-sheet button {
+  overflow-wrap: anywhere;
+}
+
+.sanctuary-reader-sheet :is([aria-current], [aria-pressed="true"]) {
+  border-color: var(--reader-gold);
+  background: var(--reader-selected);
+  color: var(--reader-gold);
+}
+
+.sanctuary-reader-choice-list button {
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 8px 12px;
+  text-align: start;
+}
+
+.sanctuary-reader-choice-list small,
+.sanctuary-reader-help {
+  color: var(--reader-muted);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.sanctuary-reader-help {
+  margin: 6px 0 12px;
+}
+
+.sanctuary-reader-size {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 8px;
+}
+
+.sanctuary-reader-size :is(button, output) {
+  min-width: 44px;
+}
+
+.sanctuary-reader-size output {
+  min-width: 65px;
+  cursor: default;
+  font-variant-numeric: tabular-nums;
+}
+
+.sanctuary-reader-study.glass-panel {
+  background: var(--reader-bar) !important;
+  border-color: var(--reader-line) !important;
+  --text-primary: var(--reader-ink);
+  --text-secondary: var(--reader-muted);
+}
+
+/* Reading appearance is independent of the app's time-of-day theme. */
+[data-theme="day"] .sanctuary-reader :is(.sanctuary-reader-heading h2, .sanctuary-reader-verse-text, .sanctuary-reader-location span),
+[data-theme="day"] .sanctuary-reader-sheet .sanctuary-reader-sheet-title h2 {
+  color: var(--reader-ink) !important;
+}
+
+[data-theme="day"] .sanctuary-reader :is(.sanctuary-reader-kicker, .sanctuary-reader-ornament span, .sanctuary-reader-edition > span, .sanctuary-reader-verse-number, .sanctuary-reader-verse-note),
+[data-theme="day"] .sanctuary-reader-sheet .sanctuary-reader-picker-section h3 {
+  color: var(--reader-gold) !important;
+}
+
+[data-theme="day"] .sanctuary-reader :is(.sanctuary-reader-offline, .sanctuary-reader-status p),
+[data-theme="day"] .sanctuary-reader-sheet :is(.sanctuary-reader-help, .sanctuary-reader-choice-list small) {
+  color: var(--reader-muted) !important;
+}
+
+.sanctuary-reader :focus-visible,
+.sanctuary-reader-sheet :focus-visible {
+  outline: 2px solid var(--reader-gold);
+  outline-offset: -2px;
+}
+
+.sanctuary-reader button:disabled,
+.sanctuary-reader-sheet button:disabled {
+  opacity: 0.46 !important;
+  cursor: default;
+  color: var(--reader-muted) !important;
+}
+
+.sanctuary-reader .sanctuary-reader-select:disabled,
+.sanctuary-reader-sheet button:disabled {
+  background: var(--reader-paper) !important;
+  border-color: var(--reader-rule) !important;
+}
+
+.sanctuary-reader .sanctuary-reader-icon:disabled,
+.sanctuary-reader-sheet .sanctuary-reader-icon:disabled {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--reader-muted) !important;
+}
+
+.sanctuary-reader button:disabled svg,
+.sanctuary-reader-sheet button:disabled svg {
+  color: var(--reader-muted);
+}
+
+@media (hover: hover) {
+  .sanctuary-reader button:hover:not(:disabled),
+  .sanctuary-reader-sheet button:hover:not(:disabled) {
+    background: var(--reader-raised);
+  }
+}
+
+.sanctuary-reader button:active:not(:disabled),
+.sanctuary-reader-sheet button:active:not(:disabled) {
+  background: var(--reader-selected);
+  filter: none;
+}
+
+.sanctuary-reader button:focus-visible,
+.sanctuary-reader-sheet button:focus-visible {
+  outline: 2px solid var(--reader-gold);
+  outline-offset: -2px;
+}
+
+@media (max-width: 480px) {
+  .sanctuary-reader-scroll {
+    padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+  }
+
+  .sanctuary-reader-paper {
+    padding-inline: 12px;
+    border-inline: 0;
+  }
+
+  .sanctuary-reader-location .sanctuary-reader-select:first-child svg:first-child {
+    display: none;
+  }
+
+  .sanctuary-reader-toolbar .sanctuary-reader-select {
+    padding-inline: 7px;
+  }
+}

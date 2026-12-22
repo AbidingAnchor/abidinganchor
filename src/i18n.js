@@ -40,7 +40,7 @@ function migrateLanguageStorage() {
 
 migrateLanguageStorage()
 
-const esMerged = deepMerge(es, { journeyMap: { stops: journeyStopsEs } })
+const esMerged = deepMerge(en, deepMerge(es, { journeyMap: { stops: journeyStopsEs } }))
 const enMerged = en
 const ptMerged = deepMerge(enMerged, deepMerge(pt, { journeyMap: { stops: journeyStopsPt } }))
 const frMerged = deepMerge(enMerged, deepMerge(fr, { journeyMap: { stops: journeyStopsFr } }))

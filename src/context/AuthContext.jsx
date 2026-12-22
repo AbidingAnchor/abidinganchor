@@ -3,9 +3,8 @@ import { clearCachedSession, getCachedSession, supabase } from '../lib/supabase'
 import { clearAbidingAnchorUserStorage, setActiveStorageUserId, userStorageKey } from '../utils/userStorage'
 import { clearGuestBrowse } from '../utils/guestBrowse'
 import { profileFullNameFromUser } from '../utils/profileDisplay'
+import { profileBootstrapDecision } from '../lib/profileBootstrap'
 import {
-  clearThemePreferenceStorage,
-  clearManualThemePreference,
   emitThemePreferenceChanged,
   readThemePreferenceFromStorage,
   readManualThemePreference,
@@ -22,12 +21,7 @@ function isValidUUID(str) {
 }
 
 function applyThemeStorageForProfile(profile) {
-  if (typeof window === 'undefined') return
-  if (!profile) {
-    clearThemePreferenceStorage()
-    emitThemePreferenceChanged()
-    return
-  }
+  if (typeof window === 'undefined' || !profile) return
   syncThemePreferenceFromProfileRow(profile)
 }
 
@@ -73,6 +67,11 @@ async function syncSessionFromAuthRedirectUrl() {
  * timeout on this SELECT; fetchProfileWithTimeout still caps total wait time.
  */
 async function loadProfileRow(user) {
+  const own = await supabase.rpc('get_own_profile')
+  if (!own.error && own.data && typeof own.data === 'object') {
+    const row = Array.isArray(own.data) ? own.data[0] : own.data
+    if (row?.id) return { row, failed: false }
+  }
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
@@ -81,9 +80,10 @@ async function loadProfileRow(user) {
 
   if (error) {
     console.error('Profile fetch error:', error)
-    return null
+    return { row: null, failed: true }
   }
-  return data ?? null
+  const rpcFailed = Boolean(own.error && !/get_own_profile|schema cache|could not find the function/i.test(own.error.message || ''))
+  return { row: data ?? null, failed: rpcFailed && !data }
 }
 
 /**
@@ -112,12 +112,12 @@ async function fetchProfileWithTimeout(user) {
         return loadProfileRow(user)
       })(),
       new Promise((resolve) => {
-        setTimeout(() => resolve(null), PROFILE_FETCH_TIMEOUT_MS)
+        setTimeout(() => resolve({ row: null, failed: true }), PROFILE_FETCH_TIMEOUT_MS)
       }),
     ])
   } catch (err) {
     console.error('fetchProfileWithTimeout:', err)
-    return null
+    return { row: null, failed: true }
   }
 }
 
@@ -134,28 +134,44 @@ async function ensureProfile(user) {
     (e.message.includes('lock') || e.message.includes('stole it'))
 
   try {
-    let selectResult = await supabase
-      .from('profiles')
-      .select('onboarding_complete, onboarding_completed')
-      .eq('id', user.id)
-      .maybeSingle()
+    const own = await supabase.rpc('get_own_profile')
+    const rpcMissing = Boolean(own.error && /get_own_profile|schema cache|could not find the function/i.test(own.error.message || ''))
+    const rpcRow = !own.error && own.data && typeof own.data === 'object'
+      ? (Array.isArray(own.data) ? own.data[0] : own.data)
+      : null
 
-    if (selectResult.error && isLockError(selectResult.error)) {
-      console.warn('ensureProfile select lock conflict — retrying in 1s')
-      await new Promise((r) => setTimeout(r, 1000))
+    let selectResult = { data: null, error: null }
+    if (!rpcRow?.id) {
       selectResult = await supabase
         .from('profiles')
-        .select('onboarding_complete, onboarding_completed')
+        .select('id, onboarding_complete, onboarding_completed')
         .eq('id', user.id)
         .maybeSingle()
+
+      if (selectResult.error && isLockError(selectResult.error)) {
+        console.warn('ensureProfile select lock conflict — retrying in 1s')
+        await new Promise((r) => setTimeout(r, 1000))
+        selectResult = await supabase
+          .from('profiles')
+          .select('id, onboarding_complete, onboarding_completed')
+          .eq('id', user.id)
+          .maybeSingle()
+      }
     }
 
-    if (selectResult.error) {
-      console.warn('ensureProfile select error (will attempt upsert anyway):', selectResult.error)
-    }
+    const selectDenied = Boolean(selectResult.error && /permission denied/i.test(selectResult.error.message || ''))
+    const requestFailed = Boolean((own.error && !rpcMissing) || (selectResult.error && !selectDenied))
+    const decision = profileBootstrapDecision({
+      rpcRow: rpcRow?.id ? rpcRow : null,
+      rpcMissing,
+      selectRow: selectResult.data,
+      selectDenied,
+      requestFailed,
+    })
+    if (decision.action === 'leave-unchanged') return
 
-    const existingProfile = selectResult.data ?? null
-    const isNewProfile = !existingProfile
+    const existingProfile = decision.action === 'existing' ? decision.row : null
+    const isNewProfile = decision.action === 'create'
     const googleAvatarUrl =
       isNewProfile && user.app_metadata?.provider === 'google'
         ? (user.user_metadata?.avatar_url ?? user.user_metadata?.picture ?? null)
@@ -226,6 +242,7 @@ export function AuthProvider({ children }) {
   const [profile, setProfile] = useState(null)
   const [suspendedInfo, setSuspendedInfo] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [profileUnavailable, setProfileUnavailable] = useState(false)
   /** After first boot finishes, auth events must not flip global loading (tab focus / token refresh). */
   const initialBootCompleteRef = useRef(false)
   const userRef = useRef(null)
@@ -276,13 +293,18 @@ export function AuthProvider({ children }) {
         if (nextUser) {
           clearGuestBrowse()
           let nextProfile = null
+          let profileFailed = false
           try {
-            nextProfile = await fetchProfileWithTimeout(nextUser)
+            const loaded = await fetchProfileWithTimeout(nextUser)
+            nextProfile = loaded?.row ?? null
+            profileFailed = Boolean(loaded?.failed && !nextProfile)
           } catch (err) {
             console.error('Boot profile fetch:', err)
             nextProfile = null
+            profileFailed = true
           }
           if (!active) return
+          setProfileUnavailable(profileFailed)
           if (nextProfile?.is_banned) {
             setSuspendedInfo({ bannedAt: nextProfile?.banned_at || null })
             setUser(null)
@@ -299,6 +321,7 @@ export function AuthProvider({ children }) {
           syncLocalOnboardingCompletion(nextProfile)
         } else {
           setProfile(null)
+          setProfileUnavailable(false)
           applyThemeStorageForProfile(null)
         }
       } catch (err) {
@@ -306,6 +329,7 @@ export function AuthProvider({ children }) {
         if (active) {
           setUser(null)
           setProfile(null)
+          setProfileUnavailable(false)
           applyThemeStorageForProfile(null)
         }
       } finally {
@@ -334,12 +358,21 @@ export function AuthProvider({ children }) {
           }
           // Never show the global loading screen here — only the first boot() may block the app.
           let nextProfile = null
+          let profileFailed = false
           try {
-            nextProfile = await fetchProfileWithTimeout(nextUser)
+            const loaded = await fetchProfileWithTimeout(nextUser)
+            nextProfile = loaded?.row ?? null
+            profileFailed = Boolean(loaded?.failed && !nextProfile)
           } catch (err) {
             console.error('onAuthStateChange profile fetch:', err)
             nextProfile = null
+            profileFailed = true
           }
+          if (profileFailed && !nextProfile) {
+            setProfileUnavailable(true)
+            return
+          }
+          setProfileUnavailable(false)
           if (nextProfile?.is_banned) {
             setSuspendedInfo({ bannedAt: nextProfile?.banned_at || null })
             setUser(null)
@@ -405,10 +438,12 @@ export function AuthProvider({ children }) {
         // One lightweight SELECT — no ensureProfile upsert, no global loading.
         let nextProfile = null
         try {
-          nextProfile = await loadProfileRow(nextUser)
+          const loaded = await loadProfileRow(nextUser)
+          if (loaded?.failed) return
+          nextProfile = loaded?.row ?? null
         } catch (err) {
           console.error('Silent visibility profile fetch:', err)
-          nextProfile = null
+          return
         }
         if (nextProfile?.is_banned) {
           setSuspendedInfo({ bannedAt: nextProfile?.banned_at || null })
@@ -499,8 +534,6 @@ export function AuthProvider({ children }) {
     profileSyncedUserIds.clear()
     setSuspendedInfo(null)
     clearAbidingAnchorUserStorage()
-    clearThemePreferenceStorage()
-    clearManualThemePreference()
     emitThemePreferenceChanged()
     clearCachedSession()
     await supabase.auth.signOut()
@@ -514,19 +547,17 @@ export function AuthProvider({ children }) {
     }
     if (!user?.id) return null
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle()
-      if (error) {
-        console.error('Profile refresh error:', error)
+      const loaded = await loadProfileRow(user)
+      if (loaded?.failed) {
+        setProfileUnavailable(true)
         return null
       }
-      setProfile(data ?? null)
+      const data = loaded?.row ?? null
+      setProfileUnavailable(false)
+      setProfile(data)
       if (data) applyThemeStorageForProfile(data)
       if (data) syncLocalOnboardingCompletion(data)
-      return data ?? null
+      return data
     } catch (error) {
       console.error('Profile refresh error:', error)
       return null
@@ -539,12 +570,13 @@ export function AuthProvider({ children }) {
       profile,
       suspendedInfo,
       loading,
+      profileUnavailable,
       signUp,
       signIn,
       signOut,
       refreshProfile,
     }),
-    [user, profile, suspendedInfo, loading, refreshProfile],
+    [user, profile, suspendedInfo, loading, profileUnavailable, refreshProfile],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

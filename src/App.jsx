@@ -21,19 +21,23 @@ import CommunityPrayer from './pages/CommunityPrayer'
 import TestimonyWall from './pages/TestimonyWall'
 import Friends from './pages/Friends'
 import Fellowship from './pages/Fellowship'
+import CommunityHub from './pages/CommunityHub'
 import JoinFellowship from './pages/JoinFellowship'
 import PublicProfile from './pages/PublicProfile'
 import PrivacyPolicy from './pages/PrivacyPolicy'
 import TermsOfService from './pages/TermsOfService'
 import Legal from './pages/Legal'
 import Settings from './pages/Settings'
-import NotificationsSettings from './pages/NotificationsSettings'
+import DeleteAccount from './pages/DeleteAccount'
+import { loadAccountPreferences } from './lib/accountPreferences'
 import EditProfile from './pages/EditProfile'
 import WorshipMode from './pages/WorshipMode'
 import BibleVideos from './pages/BibleVideos'
 import About from './pages/About'
 import SupporterUpgrade from './pages/SupporterUpgrade'
+import StudyStudio from './pages/StudyStudio'
 import HallOfFaith from './pages/HallOfFaith'
+import FellowshipProposal from './pages/FellowshipProposal'
 import SermonLibrary from './components/SermonLibrary'
 import BottomNav from './components/BottomNav'
 import Header from './components/Header'
@@ -47,15 +51,17 @@ import ResetPassword from './pages/ResetPassword'
 import { useAuth } from './context/AuthContext'
 import LoadingScreen from './components/LoadingScreen'
 import BackgroundManager from './components/BackgroundManager'
-import { useThemeBackgroundType } from './hooks/useThemeBackgroundType'
+import SanctuaryAtmosphere from './components/SanctuaryAtmosphere'
 import { useWorshipPlaybackState } from './lib/worshipGlobalAudio'
 import { applyDailyStreakOnAppOpen } from './lib/dailyAppStreak'
 import { syncWeeklyActiveDays } from './hooks/useStreakTracker'
 import { getGuestBrowse } from './utils/guestBrowse'
+import { readLegalAccepted } from './utils/legalConsent'
 import { GuestSignupModalProvider } from './context/GuestSignupModalContext'
 import GuestAccountRequiredGate from './components/GuestAccountRequiredGate'
+import { installNativeBackButton } from './utils/nativeBack'
+import { ensureApiBase } from './utils/apiUrl'
 
-const LEGAL_ACCEPTED_KEY = 'legalAccepted'
 const ONBOARDING_COMPLETED_KEY = 'onboarding_completed'
 const GA_MEASUREMENT_ID = 'G-1VXQ7114R7'
 const APP_STAGGER_DELAY_MS = 300
@@ -95,10 +101,30 @@ function CatchAllRedirect() {
   return <Navigate to="/auth" replace />
 }
 
+function profileNeedsOnboarding(profile) {
+  return Boolean(profile) && profile.onboarding_completed === false && profile.onboarding_complete === false
+}
+
+function ProfileHold() {
+  const { refreshProfile } = useAuth()
+  return (
+    <div className="content-scroll sanctuary-account sx-profile-hold" role="status">
+      <h1>Account</h1>
+      <p>You are signed in, but this profile could not be loaded. Your reading progress and onboarding stay as they are.</p>
+      <button type="button" className="sx-btn sx-btn-primary" onClick={() => refreshProfile()}>Try again</button>
+    </div>
+  )
+}
+
 function OnboardingRoute() {
-  const { user, loading, profile, suspendedInfo } = useAuth()
+  const { user, loading, profile, suspendedInfo, profileUnavailable } = useAuth()
   const navigate = useNavigate()
   const handleOnboardingComplete = useCallback(() => navigate('/faith-journey', { replace: true }), [navigate])
+
+  useEffect(() => {
+    if (!profileNeedsOnboarding(profile)) return
+    try { localStorage.removeItem(ONBOARDING_COMPLETED_KEY) } catch { /* ignore */ }
+  }, [profile])
 
   if (suspendedInfo) return null
   if (!user) {
@@ -106,21 +132,30 @@ function OnboardingRoute() {
     if (getGuestBrowse()) return <GuestAccountRequiredGate />
     return <Navigate to="/auth" replace />
   }
-  if (readOnboardingCompletedLocal()) return <Navigate to="/" replace />
+  if (loading && !profile) return null
+  if (profileUnavailable && !profile) return <ProfileHold />
   if (isOnboardingComplete(profile)) return <Navigate to="/" replace />
-  if (loading && !profile) return <LoadingScreen />
+  if (profileNeedsOnboarding(profile)) return <Onboarding onComplete={handleOnboardingComplete} />
+  if (readOnboardingCompletedLocal()) return <Navigate to="/" replace />
   return <Onboarding onComplete={handleOnboardingComplete} />
 }
 
 /** Signed-in users only reach Home when onboarding is complete (DB is source of truth). */
 function HomeOnboardingGate({ children }) {
-  const { user, profile, loading } = useAuth()
+  const { user, profile, loading, profileUnavailable } = useAuth()
+
+  useEffect(() => {
+    if (!profileNeedsOnboarding(profile)) return
+    try { localStorage.removeItem(ONBOARDING_COMPLETED_KEY) } catch { /* ignore */ }
+  }, [profile])
+
   if (!user?.id) return children
+  if (loading && !profile) return null
+  if (profileUnavailable && !profile) return <ProfileHold />
+  if (isOnboardingComplete(profile)) return children
+  if (profileNeedsOnboarding(profile)) return <Navigate to="/onboarding" replace />
   if (readOnboardingCompletedLocal()) return children
-  if (loading && !profile) return <LoadingScreen />
-  if (!profile || (profile.onboarding_completed === false && profile.onboarding_complete === false)) {
-    return <Navigate to="/onboarding" replace />
-  }
+  if (!profile) return <Navigate to="/onboarding" replace />
   return children
 }
 
@@ -169,14 +204,12 @@ function SuspendedScreen({ bannedAt }) {
 }
 
 function AppShell() {
-  const { user, refreshProfile, suspendedInfo, loading } = useAuth()
+  const { user, profile, refreshProfile, suspendedInfo, loading } = useAuth()
   const location = useLocation()
   const navigate = useNavigate()
   const [worshipVisible, setWorshipVisible] = useState(false)
   const [worshipAutoPlayToken, setWorshipAutoPlayToken] = useState(0)
-  const [hasAcceptedLegal, setHasAcceptedLegal] = useState(
-    () => localStorage.getItem(LEGAL_ACCEPTED_KEY) === 'true',
-  )
+  const [hasAcceptedLegal, setHasAcceptedLegal] = useState(() => readLegalAccepted())
   const gaInitializedRef = useRef(false)
   const lastTrackedPathRef = useRef('')
   const worshipPlayback = useWorshipPlaybackState()
@@ -189,8 +222,44 @@ function AppShell() {
     [worshipPlayback.isPlaying, worshipPlayback.trackName, worshipVisible],
   )
   const onboardingBlocking = location.pathname === '/onboarding'
-  const themeType = useThemeBackgroundType()
-  const isDaytime = themeType === 'day'
+  const isSanctuaryHome = location.pathname === '/' && !loading && (user || getGuestBrowse())
+  const authSurface = location.pathname === '/auth'
+    || location.pathname === '/auth/callback'
+    || location.pathname === '/reset-password'
+  const sanctuarySkySurface = authSurface || location.pathname === '/onboarding'
+
+  useEffect(() => {
+    void ensureApiBase()
+  }, [])
+
+  useEffect(() => {
+    installNativeBackButton({
+      getPath: () => location.pathname,
+      goBack: () => navigate(-1),
+      goHome: () => navigate('/', { replace: true }),
+    })
+  }, [location.pathname, navigate])
+
+  useEffect(() => {
+    if (!user?.id) return
+    loadAccountPreferences(user.id)
+  }, [user?.id])
+
+  useEffect(() => {
+    const quiet = location.pathname === '/read' || location.pathname === '/prayer' || location.pathname === '/community-prayer'
+    const authSurface = location.pathname === '/auth'
+      || location.pathname === '/auth/callback'
+      || location.pathname === '/reset-password'
+    const sanctuarySkySurface = authSurface || location.pathname === '/onboarding'
+    document.documentElement.classList.toggle('sky-quiet', quiet)
+    document.documentElement.classList.toggle('sanctuary-internal', !sanctuarySkySurface)
+    document.documentElement.classList.toggle('sanctuary-auth-route', sanctuarySkySurface)
+    return () => {
+      document.documentElement.classList.remove('sky-quiet')
+      document.documentElement.classList.remove('sanctuary-internal')
+      document.documentElement.classList.remove('sanctuary-auth-route')
+    }
+  }, [location.pathname])
 
   const showNav =
     !loading &&
@@ -227,6 +296,11 @@ function AppShell() {
     }
     configurePurchases()
   }, [])
+
+  useEffect(() => {
+    if (!user?.id || Capacitor.getPlatform() !== 'android') return
+    Purchases.logIn({ appUserID: user.id }).catch(() => {})
+  }, [user?.id])
 
   useEffect(() => {
     if (!user?.id) return
@@ -267,7 +341,7 @@ function AppShell() {
 
   useEffect(() => {
     const syncLegalAccepted = () => {
-      setHasAcceptedLegal(localStorage.getItem(LEGAL_ACCEPTED_KEY) === 'true')
+      setHasAcceptedLegal(readLegalAccepted())
     }
     window.addEventListener('storage', syncLegalAccepted)
     return () => window.removeEventListener('storage', syncLegalAccepted)
@@ -289,19 +363,13 @@ function AppShell() {
   }
 
   return (
-    <div className="relative min-h-[100dvh]" style={{ background: 'transparent', color: 'var(--text-primary)' }}>
+    <div className="relative min-h-full" style={{ color: 'var(--text-primary)', minHeight: '100%' }}>
       <BackgroundManager />
-      <div style={{ position: 'relative', zIndex: 10, background: 'transparent' }}>
-        <div
-          style={{
-            minHeight: '100vh',
-            position: 'relative',
-            display: 'flex',
-            flexDirection: 'column',
-            background: 'transparent',
-          }}
-        >
+      {sanctuarySkySurface ? <SanctuaryAtmosphere /> : null}
+      <div className={authSurface ? 'sanctuary-auth-shell' : 'sanctuary-app-content'} style={{ position: 'relative', zIndex: 10 }}>
+        <div className={authSurface ? undefined : 'sanctuary-frame'}>
           <div
+            className={authSurface ? undefined : 'sanctuary-stage'}
             style={{
               position: 'relative',
               zIndex: 10,
@@ -310,8 +378,7 @@ function AppShell() {
               display: 'flex',
               flexDirection: 'column',
               paddingTop: showHeader ? '56px' : '0px',
-              paddingBottom: showNav ? 'calc(80px + env(safe-area-inset-bottom, 0px))' : '0px',
-              background: 'transparent',
+              paddingBottom: '0px',
               pointerEvents: onboardingBlocking ? 'none' : 'auto',
             }}
           >
@@ -335,6 +402,7 @@ function AppShell() {
               <Route path="/prayer" element={<ProtectedRoute guestOk><Prayer /></ProtectedRoute>} />
               <Route path="/my-prayers" element={<Navigate to="/prayer" replace />} />
               <Route path="/fellowship" element={<ProtectedRoute guestOk><Fellowship /></ProtectedRoute>} />
+              <Route path="/community" element={<ProtectedRoute guestOk><CommunityHub /></ProtectedRoute>} />
               <Route path="/join/:invite_code" element={<JoinFellowship />} />
               <Route path="/share-card" element={<ProtectedRoute><ShareCard /></ProtectedRoute>} />
               <Route path="/journal" element={<ProtectedRoute guestOk><Journal /></ProtectedRoute>} />
@@ -344,14 +412,17 @@ function AppShell() {
               <Route path="/reading-plans" element={<ProtectedRoute><ReadingPlans /></ProtectedRoute>} />
               <Route path="/fasting" element={<ProtectedRoute><FastingTracker /></ProtectedRoute>} />
               <Route path="/ai-companion" element={<ProtectedRoute><AICompanion /></ProtectedRoute>} />
+              <Route path="/study-studio" element={<ProtectedRoute><StudyStudio /></ProtectedRoute>} />
               <Route path="/faith-journey" element={<ProtectedRoute><FaithJourney /></ProtectedRoute>} />
               <Route path="/community-prayer" element={<ProtectedRoute><CommunityPrayer /></ProtectedRoute>} />
               <Route path="/testimony-wall" element={<ProtectedRoute><TestimonyWall /></ProtectedRoute>} />
               <Route path="/profile/:userId" element={<ProtectedRoute><PublicProfile /></ProtectedRoute>} />
               <Route path="/friends" element={<ProtectedRoute><Friends /></ProtectedRoute>} />
-              <Route path="/support" element={<ProtectedRoute><Support /></ProtectedRoute>} />
+              <Route path="/support" element={<Support />} />
+              <Route path="/settings/*" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
-              <Route path="/notifications-settings" element={<ProtectedRoute><NotificationsSettings /></ProtectedRoute>} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
+              <Route path="/notifications-settings" element={<Navigate to="/settings/notifications" replace />} />
               <Route path="/edit-profile" element={<ProtectedRoute><EditProfile /></ProtectedRoute>} />
               <Route path="/worship" element={<ProtectedRoute><WorshipMode /></ProtectedRoute>} />
               <Route path="/bible-videos" element={<ProtectedRoute><BibleVideos /></ProtectedRoute>} />
@@ -364,7 +435,9 @@ function AppShell() {
               <Route path="/about" element={<About />} />
               <Route path="/supporter-upgrade" element={<ProtectedRoute><SupporterUpgrade /></ProtectedRoute>} />
               <Route path="/hall-of-faith" element={<ProtectedRoute><HallOfFaith /></ProtectedRoute>} />
-              {/* <Route path="/sermons" element={<ProtectedRoute guestOk><SermonLibrary /></ProtectedRoute>} /> */}
+              <Route path="/anchored-together" element={<ProtectedRoute><HallOfFaith /></ProtectedRoute>} />
+              <Route path="/fellowship-proposal" element={<ProtectedRoute guestOk><FellowshipProposal /></ProtectedRoute>} />
+              <Route path="/sermons" element={<ProtectedRoute guestOk><SermonLibrary /></ProtectedRoute>} />
               <Route path="*" element={<CatchAllRedirect />} />
             </Routes>
             {showFooter ? <Footer /> : null}
@@ -374,9 +447,13 @@ function AppShell() {
       {showFooter && !hasAcceptedLegal ? (
         <LegalModal
           onAgreed={() => {
-            // Route first so /onboarding mounts immediately; never show LoadingScreen in that transition.
-            navigate('/onboarding', { replace: true })
             setHasAcceptedLegal(true)
+            const needsOnboarding = Boolean(user)
+              && !isOnboardingComplete(profile)
+              && !readOnboardingCompletedLocal()
+            if (location.pathname === '/auth' && needsOnboarding) {
+              navigate('/onboarding', { replace: true })
+            }
           }}
         />
       ) : null}
@@ -386,7 +463,7 @@ function AppShell() {
         autoPlayToken={worshipAutoPlayToken}
       />
       {showHeader ? <Header /> : null}
-      {showNav ? <BottomNav isDaytime={isDaytime} /> : null}
+      {showNav ? <BottomNav /> : null}
     </div>
   )
 }

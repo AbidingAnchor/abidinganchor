@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { membershipNameStyle } from '../utils/membership'
 
 const SHIMMER_KEYFRAMES = `
   @keyframes shimmer-gold {
@@ -7,46 +8,20 @@ const SHIMMER_KEYFRAMES = `
   }
 `
 
-export function useNameStyle(supporterTier, nameColor) {
+export function useNameStyle(supporterTier, nameColor, { onDark = false, legacyCosmetics = false, isFoundingMember = false } = {}) {
   return useMemo(() => {
-    const isDayTheme = document.documentElement.getAttribute('data-theme') === 'day' ||
+    const isDayTheme = !onDark && (document.documentElement.getAttribute('data-theme') === 'day' ||
                        document.body.classList.contains('theme-day') ||
                        document.body.classList.contains('theme-morning') ||
-                       document.body.classList.contains('theme-afternoon');
+                       document.body.classList.contains('theme-afternoon'));
 
-    const colorToken = String(nameColor || '').trim().toLowerCase()
-    if (colorToken === 'shimmer-gold') {
-      return {
-        background: 'linear-gradient(90deg, #8B6200, #D4A843, #FFE08A, #D4A843, #8B6200)',
-        backgroundSize: '200% auto',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        animation: 'shimmer-gold 1.5s linear infinite',
-      }
-    }
-    if (nameColor && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(nameColor)) {
-      return { color: nameColor }
-    }
-    if (supporterTier === 'lifetime') {
-      return {
-        background: 'linear-gradient(90deg, #8B6200, #D4A843, #FFE08A, #D4A843, #8B6200)',
-        backgroundSize: '200% auto',
-        WebkitBackgroundClip: 'text',
-        WebkitTextFillColor: 'transparent',
-        backgroundClip: 'text',
-        animation: 'shimmer-gold 1.5s linear infinite',
-      }
-    } else if (supporterTier === 'monthly') {
-      return {
-        color: isDayTheme ? '#4A4A6A' : '#93c5fd',
-      }
-    } else {
-      return {
-        color: isDayTheme ? '#B8860B' : 'rgba(255,255,255,0.9)',
-      }
-    }
-  }, [supporterTier, nameColor])
+    return membershipNameStyle({
+      supporter_tier: supporterTier,
+      name_color: nameColor,
+      legacy_cosmetics: legacyCosmetics,
+      is_founding_member: isFoundingMember,
+    }, { onDark, isDayTheme })
+  }, [supporterTier, nameColor, onDark, legacyCosmetics, isFoundingMember])
 }
 
 export { SHIMMER_KEYFRAMES }

@@ -1,421 +1,350 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import SanctuaryBackButton from './SanctuaryBackButton'
 import {
-  searchSermons,
-  getSermonsByTopic,
-  getSermonsByBook,
-  getFeaturedSermons,
-} from '../services/sermonAudioApi'
+  TONY_EVANS_SERMONS,
+  sermonCollections,
+  sermonTopics,
+} from '../data/tonyEvansSermons'
+import '../styles/sanctuary-sermons.css'
 
-export default function SermonLibrary() {
-  const [activeTab, setActiveTab] = useState('featured')
-  const [searchQuery, setSearchQuery] = useState('')
-  const [sermons, setSermons] = useState([])
-  const [loading, setLoading] = useState(false)
-  const [error, setError] = useState(null)
-  const [selectedSermon, setSelectedSermon] = useState(null)
-  const [isPlaying, setIsPlaying] = useState(false)
-  const [currentTime, setCurrentTime] = useState(0)
-  const [duration, setDuration] = useState(0)
-  const [topicInput, setTopicInput] = useState('')
-  const [bookInput, setBookInput] = useState('')
-  const [page, setPage] = useState(1)
+const IFRAME_API = 'https://www.youtube.com/iframe_api'
+const PLAYER_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; fullscreen; gyroscope; picture-in-picture; web-share'
 
-  const audioRef = useRef(null)
-
-  const loadSermons = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-    try {
-      let data
-      switch (activeTab) {
-        case 'featured':
-          data = await getFeaturedSermons(page)
-          break
-        case 'topic':
-          if (topicInput) {
-            data = await getSermonsByTopic(topicInput, page)
-          } else {
-            data = []
-          }
-          break
-        case 'book':
-          if (bookInput) {
-            data = await getSermonsByBook(bookInput, page)
-          } else {
-            data = []
-          }
-          break
-        default:
-          data = []
-      }
-      setSermons(data)
-    } catch (err) {
-      setError('Failed to load sermons. Please try again.')
-      console.error(err)
-    } finally {
-      setLoading(false)
+function loadYoutubeApi() {
+  if (window.YT?.Player) return Promise.resolve(window.YT)
+  return new Promise((resolve, reject) => {
+    const previous = window.onYouTubeIframeAPIReady
+    window.onYouTubeIframeAPIReady = () => {
+      previous?.()
+      resolve(window.YT)
     }
-  }, [activeTab, page, topicInput, bookInput])
+    const existing = document.querySelector(`script[src="${IFRAME_API}"]`)
+    if (existing) {
+      existing.addEventListener('error', () => reject(new Error('youtube-api')), { once: true })
+      return
+    }
+    const script = document.createElement('script')
+    script.src = IFRAME_API
+    script.async = true
+    script.onerror = () => reject(new Error('youtube-api'))
+    document.body.appendChild(script)
+  })
+}
+
+function playbackProblem(code) {
+  if (!navigator.onLine) return 'offline'
+  if (code === 100 || code === 101 || code === 150) return 'unavailable'
+  return 'failed'
+}
+
+function playerOrigin() {
+  const origin = window.location.origin
+  return origin && origin !== 'null' ? origin : undefined
+}
+
+function fitSermonPlayer(player, frame) {
+  if (!frame) return
+  const iframe = player?.getIframe?.() || frame.querySelector('iframe')
+  if (iframe) {
+    iframe.setAttribute('allow', PLAYER_ALLOW)
+    iframe.setAttribute('allowfullscreen', '')
+    iframe.setAttribute('webkitallowfullscreen', '')
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin')
+    iframe.setAttribute('title', iframe.getAttribute('title') || 'YouTube sermon player')
+    iframe.style.position = 'absolute'
+    iframe.style.inset = '0'
+    iframe.style.width = '100%'
+    iframe.style.height = '100%'
+    iframe.style.border = '0'
+  }
+  if (!player?.setSize) return
+  const width = Math.max(1, Math.round(frame.clientWidth))
+  const height = Math.max(1, Math.round(frame.clientHeight))
+  const last = frame.dataset.playerSize
+  const next = `${width}x${height}`
+  if (last === next) return
+  frame.dataset.playerSize = next
+  try {
+    player.setSize(width, height)
+  } catch {
+    /* The iframe may already be gone. */
+  }
+  if (iframe) {
+    iframe.style.width = '100%'
+    iframe.style.height = '100%'
+  }
+}
+
+function clearSermonMount(mount) {
+  if (!mount) return
+  mount.replaceChildren()
+}
+
+function SermonPlayer({ sermon, onClose }) {
+  const { t } = useTranslation()
+  const mountRef = useRef(null)
+  const frameRef = useRef(null)
+  const playerRef = useRef(null)
+  const [attempt, setAttempt] = useState(0)
+  const [phase, setPhase] = useState(() => (navigator.onLine ? 'loading' : 'offline'))
 
   useEffect(() => {
-    loadSermons()
-  }, [activeTab, page, loadSermons])
+    const onOffline = () => setPhase('offline')
+    const onOnline = () => {
+      if (playerRef.current) {
+        setPhase('ready')
+        return
+      }
+      setPhase('loading')
+      setAttempt((value) => value + 1)
+    }
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
+    return () => {
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [])
 
   useEffect(() => {
-    const audio = audioRef.current
-    if (audio) {
-      const handleTimeUpdate = () => setCurrentTime(audio.currentTime)
-      const handleLoadedMetadata = () => setDuration(audio.duration)
-      const handleEnded = () => {
-        setIsPlaying(false)
-        setCurrentTime(0)
+    if (!navigator.onLine) return undefined
+    let cancelled = false
+    const timeout = window.setTimeout(() => {
+      if (!cancelled) {
+        setPhase((current) => (current === 'loading' ? 'failed' : current))
       }
-      audio.addEventListener('timeupdate', handleTimeUpdate)
-      audio.addEventListener('loadedmetadata', handleLoadedMetadata)
-      audio.addEventListener('ended', handleEnded)
-      return () => {
-        audio.removeEventListener('timeupdate', handleTimeUpdate)
-        audio.removeEventListener('loadedmetadata', handleLoadedMetadata)
-        audio.removeEventListener('ended', handleEnded)
+    }, 12000)
+
+    loadYoutubeApi()
+      .then(() => {
+        if (cancelled || !mountRef.current || !window.YT?.Player) return
+        const origin = playerOrigin()
+        const frame = frameRef.current
+        clearSermonMount(mountRef.current)
+        const host = document.createElement('div')
+        host.className = 'sanctuary-sermons-stage'
+        mountRef.current.appendChild(host)
+        playerRef.current = new window.YT.Player(host, {
+          videoId: sermon.id,
+          width: frame?.clientWidth || '100%',
+          height: frame?.clientHeight || '100%',
+          playerVars: {
+            playsinline: 1,
+            rel: 0,
+            fs: 1,
+            ...(origin ? { origin } : {}),
+          },
+          events: {
+            onReady: (event) => {
+              if (cancelled) return
+              fitSermonPlayer(event?.target || playerRef.current, frameRef.current)
+              setPhase('ready')
+            },
+            onError: (event) => {
+              if (cancelled) return
+              console.warn('YouTube sermon player error', {
+                videoId: sermon.id,
+                code: event?.data ?? null,
+                origin: window.location.origin,
+              })
+              setPhase(playbackProblem(event?.data))
+            },
+          },
+        })
+        fitSermonPlayer(playerRef.current, frameRef.current)
+      })
+      .catch((error) => {
+        console.warn('YouTube sermon player failed to start', {
+          videoId: sermon.id,
+          origin: window.location.origin,
+          error: error?.message || String(error),
+        })
+        if (!cancelled) {
+          setPhase(navigator.onLine ? 'failed' : 'offline')
+        }
+      })
+
+    const frame = frameRef.current
+    const resize = () => fitSermonPlayer(playerRef.current, frameRef.current)
+    const observer = typeof ResizeObserver === 'function' && frame
+      ? new ResizeObserver(resize)
+      : null
+    observer?.observe(frame)
+    window.addEventListener('resize', resize)
+
+    return () => {
+      cancelled = true
+      window.clearTimeout(timeout)
+      observer?.disconnect()
+      window.removeEventListener('resize', resize)
+      try {
+        playerRef.current?.destroy?.()
+      } catch {
+        /* The player node may already be gone. */
       }
+      playerRef.current = null
+      clearSermonMount(mountRef.current)
+      if (frameRef.current) delete frameRef.current.dataset.playerSize
     }
-  }, [selectedSermon])
-
-
-  const handleSearch = async (e) => {
-    e.preventDefault()
-    if (!searchQuery.trim()) return
-    setLoading(true)
-    setError(null)
-    try {
-      const data = await searchSermons(searchQuery, 1)
-      setSermons(data)
-      setActiveTab('search')
-    } catch (err) {
-      setError('Search failed. Please try again.')
-      console.error(err)
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const handleSermonClick = (sermon) => {
-    setSelectedSermon(sermon)
-    setIsPlaying(false)
-    setCurrentTime(0)
-  }
-
-  const togglePlayPause = () => {
-    if (audioRef.current) {
-      if (isPlaying) {
-        audioRef.current.pause()
-      } else {
-        audioRef.current.play()
-      }
-      setIsPlaying(!isPlaying)
-    }
-  }
-
-  const handleSeek = (e) => {
-    const time = parseFloat(e.target.value)
-    if (audioRef.current) {
-      audioRef.current.currentTime = time
-      setCurrentTime(time)
-    }
-  }
-
-  const formatTime = (seconds) => {
-    if (!seconds || isNaN(seconds)) return '0:00'
-    const mins = Math.floor(seconds / 60)
-    const secs = Math.floor(seconds % 60)
-    return `${mins}:${secs.toString().padStart(2, '0')}`
-  }
-
-  const formatDuration = (durationStr) => {
-    if (!durationStr) return 'Unknown'
-    return durationStr
-  }
-
-  const formatDate = (dateString) => {
-    if (!dateString) return ''
-    const date = new Date(dateString)
-    return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' })
-  }
+  }, [sermon.id, attempt])
 
   return (
-    <div className="min-h-screen p-4 pb-32" style={{ background: 'var(--app-bg)' }}>
-      <style>
-        {`
-          @keyframes sermon-pulse {
-            0%, 100% { box-shadow: 0 0 8px var(--accent-gold); }
-            50% { box-shadow: 0 0 20px var(--accent-gold), 0 0 40px var(--accent-gold60); }
-          }
-        `}
-      </style>
-
-      <h1 className="mb-4 text-2xl font-bold" style={{ color: 'var(--text-primary)' }}>Sermon Library</h1>
-
-      {/* Search Bar */}
-      <form onSubmit={handleSearch} className="mb-4">
-        <div className="relative">
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search sermons by keyword..."
-            className="w-full rounded-xl border px-4 py-3 backdrop-blur-sm focus:outline-none"
-            style={{
-              borderColor: 'var(--card-border)',
-              background: 'var(--card-bg)',
-              color: 'var(--text-primary)',
-            }}
-          />
-          <button
-            type="submit"
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg px-4 py-1.5 text-sm font-semibold"
-            style={{
-              background: 'var(--accent-gold)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Search
-          </button>
-        </div>
-      </form>
-
-      {/* Category Tabs */}
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-2">
-        {['Featured', 'By Topic', 'By Bible Book'].map((tab) => {
-          const tabKey = tab.toLowerCase().replace(' ', '')
-          return (
-            <button
-              key={tab}
-              onClick={() => {
-                setActiveTab(tabKey)
-                setPage(1)
-                setSermons([])
-              }}
-              className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-colors ${
-                activeTab === tabKey
-                  ? ''
-                  : ''
-              }`}
-              style={{
-                background: activeTab === tabKey ? 'var(--accent-gold)' : 'var(--card-bg)',
-                color: activeTab === tabKey ? 'var(--text-primary)' : 'var(--text-secondary)',
-              }}
-            >
-              {tab}
-            </button>
-          )
-        })}
-      </div>
-
-      {/* Topic Input */}
-      {activeTab === 'topic' && (
-        <div className="mb-4">
-          <input
-            type="text"
-            value={topicInput}
-            onChange={(e) => setTopicInput(e.target.value)}
-            placeholder="Enter topic (e.g., Grace, Faith, Love)"
-            className="w-full rounded-xl border px-4 py-3 backdrop-blur-sm focus:outline-none"
-            style={{
-              borderColor: 'var(--card-border)',
-              background: 'var(--card-bg)',
-              color: 'var(--text-primary)',
-            }}
-          />
-          <button
-            onClick={loadSermons}
-            className="mt-2 w-full rounded-xl px-4 py-2 font-semibold"
-            style={{
-              background: 'var(--accent-gold)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Load Sermons
-          </button>
-        </div>
-      )}
-
-      {/* Book Input */}
-      {activeTab === 'book' && (
-        <div className="mb-4">
-          <input
-            type="text"
-            value={bookInput}
-            onChange={(e) => setBookInput(e.target.value)}
-            placeholder="Enter Bible book (e.g., John, Genesis, Romans)"
-            className="w-full rounded-xl border px-4 py-3 backdrop-blur-sm focus:outline-none"
-            style={{
-              borderColor: 'var(--card-border)',
-              background: 'var(--card-bg)',
-              color: 'var(--text-primary)',
-            }}
-          />
-          <button
-            onClick={loadSermons}
-            className="mt-2 w-full rounded-xl px-4 py-2 font-semibold"
-            style={{
-              background: 'var(--accent-gold)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Load Sermons
-          </button>
-        </div>
-      )}
-
-      {/* Loading State */}
-      {loading && (
-        <div className="flex items-center justify-center py-12">
-          <div className="h-8 w-8 animate-spin rounded-full border-4 border-t-transparent" style={{ borderColor: 'var(--accent-gold)', borderTopColor: 'transparent' }}></div>
-        </div>
-      )}
-
-      {/* Error State */}
-      {error && (
-        <div className="rounded-xl border p-4 text-center" style={{ borderColor: 'var(--card-border)', background: 'var(--card-bg)' }}>
-          <p style={{ color: 'var(--text-primary)' }}>{error}</p>
-          <button
-            onClick={loadSermons}
-            className="mt-2 rounded-lg px-4 py-2 text-sm"
-            style={{
-              background: 'var(--accent-gold)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            Retry
-          </button>
-        </div>
-      )}
-
-      {/* Sermon Cards */}
-      {!loading && !error && sermons.length > 0 && (
-        <div className="space-y-3">
-          {sermons.map((sermon) => (
-            <article
-              key={sermon.id}
-              onClick={() => handleSermonClick(sermon)}
-              className="cursor-pointer rounded-xl border p-4 backdrop-blur-sm transition-all"
-              style={{
-                borderColor: 'var(--card-border)',
-                background: 'var(--card-bg)',
-              }}
-            >
-              <div className="mb-3 flex gap-3">
-                {sermon.thumbnailUrl && (
-                  <img
-                    src={sermon.thumbnailUrl}
-                    alt={sermon.title}
-                    className="h-24 w-32 rounded-lg object-cover"
-                  />
-                )}
-                <div className="flex-1">
-                  <h3 className="mb-2 text-lg font-semibold line-clamp-2" style={{ color: 'var(--text-primary)' }}>{sermon.title}</h3>
-                  <p className="mb-1 text-sm" style={{ color: 'var(--accent-gold)' }}>{sermon.speaker}</p>
-                  <p className="mb-1 text-xs" style={{ color: 'var(--text-secondary)' }}>{sermon.church}</p>
-                  <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                    {sermon.date && <span>{formatDate(sermon.date)}</span>}
-                    {sermon.duration && <span>• {formatDuration(sermon.duration)}</span>}
-                  </div>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-      )}
-
-      {!loading && !error && sermons.length === 0 && (
-        <div className="py-12 text-center" style={{ color: 'var(--text-secondary)' }}>
-          <p>No sermons found. Try a different search or category.</p>
-        </div>
-      )}
-
-      {/* Audio Player Modal */}
-      {selectedSermon && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: 'rgba(0,0,0,0.9)' }}>
-          <div className="relative w-full max-w-4xl">
-            <button
-              onClick={() => {
-                setSelectedSermon(null)
-                setIsPlaying(false)
-                if (audioRef.current) {
-                  audioRef.current.pause()
-                }
-              }}
-              className="absolute -top-12 right-0 text-2xl"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              ✕
-            </button>
-            <div className="rounded-xl p-6" style={{ background: 'var(--card-bg)', border: '1px solid var(--card-border)' }}>
-              <audio
-                ref={audioRef}
-                src={selectedSermon.audioUrl}
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-              />
-              <div className="mb-4">
-                <h3 className="text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>{selectedSermon.title}</h3>
-                <p style={{ color: 'var(--accent-gold)' }}>{selectedSermon.speaker}</p>
-                <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>{selectedSermon.church}</p>
-                <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  {selectedSermon.date && <span>{formatDate(selectedSermon.date)}</span>}
-                  {selectedSermon.duration && <span>• {formatDuration(selectedSermon.duration)}</span>}
-                </div>
-              </div>
-              <div className="mb-4">
-                <input
-                  type="range"
-                  min="0"
-                  max={duration || 0}
-                  value={currentTime}
-                  onChange={handleSeek}
-                  className="w-full accent-[#D4A843]"
-                />
-                <div className="mt-1 flex justify-between text-xs" style={{ color: 'var(--text-secondary)' }}>
-                  <span>{formatTime(currentTime)}</span>
-                  <span>{formatTime(duration)}</span>
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-4">
-                <button
-                  onClick={() => {
-                    if (audioRef.current) {
-                      audioRef.current.currentTime = Math.max(0, currentTime - 30)
-                    }
-                  }}
-                  className="rounded-full p-2" style={{ color: 'var(--text-secondary)' }}
-                >
-                  ⏪
-                </button>
-                <button
-                  onClick={togglePlayPause}
-                  className="flex h-12 w-12 items-center justify-center rounded-full text-xl font-bold"
-                  style={{
-                    background: 'var(--accent-gold)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {isPlaying ? '⏸' : '▶'}
-                </button>
-                <button
-                  onClick={() => {
-                    if (audioRef.current) {
-                      audioRef.current.currentTime = Math.min(duration, currentTime + 30)
-                    }
-                  }}
-                  className="rounded-full p-2" style={{ color: 'var(--text-secondary)' }}
-                >
-                  ⏩
-                </button>
-              </div>
-            </div>
+    <section className="sanctuary-sermons-player sanctuary-sermon-player" aria-labelledby="sermon-player-title">
+      <SanctuaryBackButton onClick={onClose} label={t('sermons.back')} />
+      <div className="sanctuary-sermons-frame" ref={frameRef}>
+        <div ref={mountRef} className="sanctuary-sermons-mount" />
+        {phase === 'loading' ? (
+          <div className="sanctuary-sermons-poster sx-sermon-hold" role="status" aria-live="polite" aria-label={t('sermons.loading')}>
+            <img src={sermon.thumbnailUrl} alt="" />
+            <span className="sanctuary-sermons-loading">
+              <span className="sanctuary-sermons-spinner" aria-hidden="true" />
+              {t('sermons.loading')}
+            </span>
           </div>
-        </div>
+        ) : null}
+        {phase === 'offline' || phase === 'unavailable' || phase === 'failed' ? (
+          <div className="sanctuary-sermons-error" role="alert">
+            <p>{t(`sermons.${phase}Title`)}</p>
+            <p>{t(`sermons.${phase}Body`)}</p>
+            <button type="button" onClick={() => { setPhase(navigator.onLine ? 'loading' : 'offline'); setAttempt((value) => value + 1) }}>
+              {t('sermons.retry')}
+            </button>
+            <a href={sermon.watchUrl} target="_blank" rel="noopener noreferrer">
+              {t('sermons.watchOnYouTube')}
+            </a>
+          </div>
+        ) : null}
+      </div>
+      <h1 id="sermon-player-title">{sermon.title}</h1>
+      <cite>
+        {sermon.speaker} · {sermon.ministry} ·{' '}
+        <a href={sermon.channelUrl} target="_blank" rel="noreferrer">{sermon.channel}</a>
+        {' · '}{sermon.provider}
+      </cite>
+      <p className="sanctuary-sermons-note">{t('sermons.attribution')}</p>
+      <p className="sanctuary-sermons-note">
+        {t('sermons.privacy')}{' '}
+        <a href="https://www.youtube.com/t/terms" target="_blank" rel="noreferrer">YouTube Terms</a>
+        {' · '}
+        <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer">Google Privacy Policy</a>
+        {' · '}
+        <a href="/privacy">Privacy Policy</a>
+      </p>
+    </section>
+  )
+}
+
+function SermonCard({ sermon, onOpen }) {
+  return (
+    <button type="button" className="sanctuary-sermon-card" onClick={() => onOpen(sermon)}>
+      <img src={sermon.thumbnailUrl} alt="" />
+      <div>
+        <h3>{sermon.title}</h3>
+        <p>{sermon.speaker}</p>
+        <p>{sermon.ministry} · {sermon.channel}</p>
+      </div>
+    </button>
+  )
+}
+
+export default function SermonLibrary() {
+  const { t } = useTranslation()
+  const [query, setQuery] = useState('')
+  const [topic, setTopic] = useState('all')
+  const [selected, setSelected] = useState(null)
+  const topics = useMemo(() => sermonTopics(), [])
+
+  const visible = useMemo(() => {
+    const needle = query.trim().toLowerCase()
+    return TONY_EVANS_SERMONS.filter((sermon) => {
+      const topicMatch = topic === 'all' || sermon.topics.includes(topic)
+      if (!topicMatch) return false
+      if (!needle) return true
+      return [sermon.title, sermon.speaker, sermon.ministry, sermon.channel, sermon.collection, ...sermon.topics]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase()
+        .includes(needle)
+    })
+  }, [query, topic])
+
+  const featured = visible.filter((sermon) => sermon.featured)
+  const collections = sermonCollections()
+    .map((name) => ({ name, sermons: visible.filter((sermon) => sermon.collection === name) }))
+    .filter((group) => group.sermons.length > 0)
+
+  return (
+    <main className="content-scroll sanctuary-sermons">
+      {selected ? (
+        <SermonPlayer sermon={selected} onClose={() => setSelected(null)} />
+      ) : (
+        <>
+          <section className="sanctuary-sermons-hero" aria-labelledby="sermon-library-title">
+            <img
+              src={`${import.meta.env.BASE_URL}images/sanctuary-sermons.webp`}
+              alt=""
+              fetchPriority="high"
+              width="1600"
+              height="900"
+            />
+            <div className="sanctuary-sermons-hero-copy">
+              <p className="sanctuary-hero-kicker">{t('sermons.kicker')}</p>
+              <h1 id="sermon-library-title">{t('sermons.heading')}</h1>
+              <p>{t('sermons.lede')}</p>
+            </div>
+          </section>
+          <div className="sanctuary-sermons-body">
+            <form className="sanctuary-sermons-search" onSubmit={(event) => event.preventDefault()} role="search">
+              <input
+                type="search"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder={t('sermons.search')}
+                aria-label={t('sermons.search')}
+              />
+            </form>
+            <div className="sanctuary-sermons-topics" role="group" aria-label={t('sermons.allTopics')}>
+              <button type="button" aria-pressed={topic === 'all'} onClick={() => setTopic('all')}>
+                {t('sermons.allTopics')}
+              </button>
+              {topics.map((name) => (
+                <button key={name} type="button" aria-pressed={topic === name} onClick={() => setTopic(name)}>
+                  {name}
+                </button>
+              ))}
+            </div>
+            {featured.length > 0 ? (
+              <section className="sanctuary-sermons-block" aria-labelledby="sermon-featured">
+                <h2 id="sermon-featured">{t('sermons.featured')}</h2>
+                <div className="sanctuary-sermons-grid">
+                  {featured.map((sermon) => (
+                    <SermonCard key={sermon.id} sermon={sermon} onOpen={setSelected} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
+            {collections.map((group) => (
+              <section key={group.name} className="sanctuary-sermons-block" aria-labelledby={`sermon-${group.name}`}>
+                <h2 id={`sermon-${group.name}`}>{group.name}</h2>
+                <div className="sanctuary-sermons-grid">
+                  {group.sermons.map((sermon) => (
+                    <SermonCard key={sermon.id} sermon={sermon} onOpen={setSelected} />
+                  ))}
+                </div>
+              </section>
+            ))}
+            {visible.length === 0 ? (
+              <p className="sanctuary-sermons-note" role="status">{t('sermons.empty')}</p>
+            ) : (
+              <>
+                <p className="sanctuary-sermons-note">{t('sermons.attribution')} {t('sermons.free')}</p>
+                <p className="sanctuary-sermons-note">{t('sermons.privacy')}</p>
+              </>
+            )}
+          </div>
+        </>
       )}
-    </div>
+    </main>
   )
 }

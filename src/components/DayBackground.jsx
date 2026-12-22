@@ -1,3 +1,4 @@
+import SkyArtwork from './SkyArtwork'
 
 /**
  * Resolves sky/background type from the device clock: "day" | "sunset" | "night".
@@ -16,29 +17,5 @@ export function getBackgroundTypeForTime(date = new Date(), _themePreferenceLega
 }
 
 export default function DayBackground() {
-  return (
-    <div
-      className="pointer-events-none absolute inset-0 h-full w-full"
-      aria-hidden
-      style={{
-        background: `
-          linear-gradient(
-            to bottom,
-            #B8D9F0 0%,
-            #87CEEB 30%,
-            #D4EEFF 60%,
-            #FFF5E6 100%
-          )
-        `,
-      }}
-    >
-      <div
-        style={{
-          position: 'absolute',
-          inset: 0,
-          background: 'radial-gradient(ellipse at 75% 8%, rgba(255, 240, 150, 0.55) 0%, transparent 45%)',
-        }}
-      />
-    </div>
-  )
+  return <SkyArtwork variant="day" />
 }

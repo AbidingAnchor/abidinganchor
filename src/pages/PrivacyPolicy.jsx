@@ -1,8 +1,8 @@
 import { useEffect } from 'react'
-import { useNavigate } from 'react-router-dom'
+import '../styles/sanctuary-account.css'
+import SanctuaryBackButton from '../components/SanctuaryBackButton'
 
 export default function PrivacyPolicy() {
-  const navigate = useNavigate()
   useEffect(() => {
     document.title = 'Privacy Policy — AbidingAnchor'
   }, [])
@@ -12,7 +12,7 @@ export default function PrivacyPolicy() {
   return (
     <div style={{ position: 'relative', minHeight: '100vh', overflow: 'hidden' }}>
       <div
-        className="content-scroll"
+        className="content-scroll sanctuary-account sanctuary-legal"
         style={{
           padding: '0 16px',
           paddingTop: '20px',
@@ -27,31 +27,7 @@ export default function PrivacyPolicy() {
           alignItems: 'center',
           padding: '16px 16px 8px 16px',
         }}>
-          <button
-            type="button"
-            onClick={() => navigate(-1)}
-            style={{
-              width: '40px',
-              height: '40px',
-              background: 'rgba(255,255,255,0.08)',
-              border: '1px solid rgba(212,168,67,0.3)',
-              borderRadius: '50%',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              cursor: 'pointer',
-              color: '#D4A843',
-              fontSize: '20px',
-            }}
-          >
-            ←
-          </button>
-          <div style={{ flex: 1, textAlign: 'center' }}>
-            <span style={{ fontSize: '18px', fontWeight: 700, color: '#ffffff' }}>
-              Privacy Policy
-            </span>
-          </div>
-          <div style={{ width: '40px' }} />
+          <SanctuaryBackButton />
         </div>
         <section className="space-y-3">
           <header className="space-y-1 text-center">
@@ -69,8 +45,10 @@ export default function PrivacyPolicy() {
                 approach, meaning we aim to collect the absolute minimum data necessary to function.
               </p>
               <p>
-                This application does not embed third-party advertising or analytics trackers (such as Google Analytics or Meta Pixel)
-                in the client. Features that call external APIs (for example YouTube for video content) are described below.
+                Abiding Anchor records page views with Google Analytics. It does not use an advertising pixel such as Meta Pixel.
+                YouTube&apos;s embedded player, used for Bible videos and the Sermon Library, is provided by
+                YouTube. That player keeps YouTube&apos;s controls and may show advertisements that YouTube serves. Those
+                features are described below.
               </p>
             </section>
 
@@ -78,7 +56,7 @@ export default function PrivacyPolicy() {
               <h2 className="text-base font-semibold" style={{ color: '#D4A843' }}>
                 II. Third-Party Services &amp; YouTube API
               </h2>
-              <p>Our app uses YouTube API Services to provide video content (e.g., BibleProject videos).</p>
+              <p>Our app uses YouTube API Services for some video content (for example, BibleProject videos). The Sermon Library plays approved sermons in YouTube&apos;s own embedded player. Abiding Anchor does not download, re-upload, or charge for those sermons.</p>
               <ul className="list-disc pl-5 space-y-2">
                 <li>
                   <strong className="text-white/95">Agreement to Terms:</strong> By using this app, you agree to be bound by the
@@ -107,6 +85,7 @@ export default function PrivacyPolicy() {
                 <li>
                   <strong className="text-white/95">Data Access:</strong> We access YouTube video metadata (titles, thumbnails, and
                   IDs) to display videos. We do not store personal YouTube account information or share it with third parties.
+                  When a sermon plays, YouTube may set cookies and collect device and playback data under its own terms.
                 </li>
               </ul>
             </section>
@@ -159,8 +138,7 @@ export default function PrivacyPolicy() {
                 VI. Content &amp; Intellectual Property
               </h2>
               <p>
-                The App contains a link to Buy Me a Coffee. If you click this link, you are subject to the Buy Me a Coffee Privacy
-                Policy. We do not receive your credit card or financial details. You retain full ownership of any notes, prayers, or
+                You retain full ownership of any notes, prayers, or
                 journal entries you create in AbidingAnchor. By using the account sync feature, you grant AbidingAnchor a limited,
                 non-exclusive license to host and store this content on secure servers solely for the purpose of providing the
                 Service to you. We will never read, analyze, share, or use your personal journal or prayer content for any purpose

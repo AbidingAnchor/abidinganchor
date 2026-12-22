@@ -1,0 +1,4 @@
+# Copy to android/key.properties. The local file contains only the path and alias.
+# Set ABIDING_UPLOAD_STORE_PASSWORD and, if different, ABIDING_UPLOAD_KEY_PASSWORD in the invoking process.
+storeFile=D:/AbidingAnchor-Keys/upload-keystore.jks
+keyAlias=upload
