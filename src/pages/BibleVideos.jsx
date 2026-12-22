@@ -348,6 +348,23 @@ export default function BibleVideos() {
               </button>
             </div>
             <YouTubeEmbed videoId={selected.id} title={selected.title} edgeToEdge />
+            <div style={{ padding: '10px 16px 0' }}>
+              <a
+                href={`https://www.youtube.com/watch?v=${encodeURIComponent(selected.id)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{
+                  display: 'inline-block',
+                  fontSize: '12px',
+                  fontWeight: 600,
+                  color: 'var(--gold, #D4A843)',
+                  textDecoration: 'none',
+                  borderBottom: '1px solid rgba(212, 168, 67, 0.45)',
+                }}
+              >
+                Watch on YouTube
+              </a>
+            </div>
             <BibleProjectCredit onDark style={{ marginTop: '8px', padding: '0 16px' }} />
             <p
               style={{

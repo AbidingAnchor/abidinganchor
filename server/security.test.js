@@ -14,7 +14,6 @@ import {
   tierFromRevenueCatSubscriber,
 } from './billing.js'
 import { scripturePath } from './scriptureProxy.js'
-import { discordWebhook } from './notify.js'
 import { STRIPE_MONTHLY_LINK, STRIPE_LIFETIME_LINK } from '../src/utils/stripeCheckout.js'
 import { profileBootstrapDecision } from '../src/lib/profileBootstrap.js'
 
@@ -317,12 +316,10 @@ test('sandbox store purchases grant on staging and never on production', () => {
   }, revenueCatState(sandboxLifetime, now, { ignoreSandbox: true })).reason, 'no-store-entitlement')
 })
 
-test('scripture proxy and discord notices reject unsafe targets', () => {
+test('scripture proxy rejects unsafe targets', () => {
   assert.equal(scripturePath('/bibles/abc/chapters/GEN.1'), '/bibles/abc/chapters/GEN.1')
   assert.equal(scripturePath('https://evil.example'), '')
   assert.equal(scripturePath('/bibles/../secret'), '')
-  assert.equal(discordWebhook({ DISCORD_FEEDBACK_WEBHOOK_URL: 'https://discord.com/api/webhooks/1/token' }, 'feedback').includes('discord.com'), true)
-  assert.equal(discordWebhook({ DISCORD_FEEDBACK_WEBHOOK_URL: 'https://evil.example/api/webhooks/1/token' }, 'feedback'), '')
 })
 
 test('published payment links stay recorded and are not opened by the app', () => {

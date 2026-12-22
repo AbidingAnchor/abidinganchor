@@ -14,7 +14,7 @@ The following environment variables are required for the application to function
 - `STRIPE_WEBHOOK_SECRET`: Server only. Verifies Stripe webhook signatures.
 - `SUPABASE_SERVICE_ROLE_KEY`: Server only. Also accepted as `SUPABASE_SERVICE_KEY`.
 - `ANTHROPIC_API_KEY`: Server only. AI Companion provider key.
-- `API_BIBLE_KEY`, `YOUTUBE_API_KEY`, `DISCORD_FEEDBACK_WEBHOOK_URL`, `DISCORD_REPORT_WEBHOOK_URL`, `REVENUECAT_SECRET_API_KEY`: Server only. Do not prefix these with `VITE_`.
+- `API_BIBLE_KEY`, `YOUTUBE_API_KEY`, `REVENUECAT_SECRET_API_KEY`: Server only. Do not prefix these with `VITE_`.
 
 ### Required for Local Development:
 

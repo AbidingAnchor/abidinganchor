@@ -12,7 +12,7 @@
     "build:internal": "node scripts/build-internal-play.mjs",
     "icons:sync": "node scripts/syncAppIcons.mjs",
     "lint": "eslint .",
-    "test:security": "node --test server/security.test.js server/billing.test.js server/isolated-db.test.js server/signed-in-flow.test.js server/community-hub.test.js server/legal-consent.test.js server/native-api.test.js",
+    "test:security": "node --test server/security.test.js server/billing.test.js server/isolated-db.test.js server/signed-in-flow.test.js server/community-hub.test.js server/legal-consent.test.js server/native-api.test.js server/accountCenter.test.js server/membership.test.js server/studyStudio.test.js server/studySync.test.js",
     "knowledge:sources": "node scripts/knowledge/import-public-domain.mjs",
     "knowledge:ingest": "node scripts/knowledge/ingest.mjs",
     "knowledge:benchmark": "node scripts/knowledge/benchmark.mjs",
