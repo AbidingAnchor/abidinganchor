@@ -278,7 +278,19 @@ function Home() {
         if (last === today) {
           rs = Math.max(rs, 1)
         }
-        const merged = { ...row, reading_streak: rs }
+        // row comes from a raw profiles.select('*'), which no longer carries
+        // role/is_banned/muted_until/banned_at (moved to profile_moderation).
+        // Preserve whatever AuthContext already has for them (from
+        // get_own_profile()) so this periodic streak sync doesn't wipe them
+        // back to undefined on every app open.
+        const merged = {
+          ...row,
+          reading_streak: rs,
+          role: profile?.role ?? null,
+          is_banned: profile?.is_banned ?? false,
+          muted_until: profile?.muted_until ?? null,
+          banned_at: profile?.banned_at ?? null,
+        }
 
         console.log('[presence-check-in] step 4: refreshProfile(merged) — updating React state without second network round-trip', {
           reading_streak: merged.reading_streak,
