@@ -71,8 +71,23 @@ async function syncSessionFromAuthRedirectUrl() {
  * After ensureProfile (which never writes avatar_url), loads the full profile
  * row from the DB — including avatar_url — via SELECT only. No per-step
  * timeout on this SELECT; fetchProfileWithTimeout still caps total wait time.
+ *
+ * Moderation fields (role, is_banned, muted_until, banned_at) live in
+ * profile_moderation as of 20261219050000_restrict_moderation_fields.sql, not
+ * on profiles anymore. get_own_profile() returns the caller's own profile row
+ * merged with their own moderation row (nobody else's — it's keyed to
+ * auth.uid() server-side), so this keeps every existing consumer of
+ * profile.role / profile.is_banned / profile.banned_at / profile.muted_until
+ * working unchanged. Falls back to the plain select if the RPC errors for any
+ * reason — same behavior as before this fix, just without those four fields.
  */
 async function loadProfileRow(user) {
+  const own = await supabase.rpc('get_own_profile')
+  if (!own.error) {
+    const row = Array.isArray(own.data) ? own.data[0] : own.data
+    if (row && (!row.id || row.id === user.id)) return row
+  }
+
   const { data, error } = await supabase
     .from('profiles')
     .select('*')
@@ -221,7 +236,7 @@ async function ensureProfile(user) {
 
 export function AuthProvider({ children }) {
   console.log('AuthProvider rendering')
-  
+
   const [user, setUser] = useState(null)
   const [profile, setProfile] = useState(null)
   const [suspendedInfo, setSuspendedInfo] = useState(null)
@@ -378,7 +393,7 @@ export function AuthProvider({ children }) {
     let debounceId = null
     const runSilent = async () => {
       if (!initialBootCompleteRef.current) return
-      
+
       // Check for manual theme preference FIRST - before ANY other code runs
       const manualThemePref = readManualThemePreference()
       if (manualThemePref && manualThemePref !== 'auto') {
@@ -386,7 +401,7 @@ export function AuthProvider({ children }) {
         emitThemePreferenceChanged()
         return
       }
-      
+
       try {
         const { data: { session }, error } = await supabase.auth.getSession()
         if (error) return
@@ -438,7 +453,7 @@ export function AuthProvider({ children }) {
         emitThemePreferenceChanged()
         return
       }
-      
+
       if (debounceId) clearTimeout(debounceId)
       debounceId = window.setTimeout(() => {
         debounceId = null
@@ -514,15 +529,7 @@ export function AuthProvider({ children }) {
     }
     if (!user?.id) return null
     try {
-      const { data, error } = await supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle()
-      if (error) {
-        console.error('Profile refresh error:', error)
-        return null
-      }
+      const data = await loadProfileRow(user)
       setProfile(data ?? null)
       if (data) applyThemeStorageForProfile(data)
       if (data) syncLocalOnboardingCompletion(data)

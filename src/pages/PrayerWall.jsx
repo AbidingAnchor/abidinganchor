@@ -52,6 +52,19 @@ const ROLE_STYLES = {
   },
 }
 
+// role/is_banned/muted_until/banned_at moved off profiles into profile_moderation
+// (see 20261219050000_restrict_moderation_fields.sql). role is private per-user and
+// no longer readable cross-user at all, so the poster badge below is rebuilt from
+// the fields that are still public (supporter_tier, is_founding_member) instead.
+const RECOGNITION_BADGE_STYLE = ROLE_STYLES.founder.badgeStyle
+
+function publicRecognition(profile) {
+  if (profile?.is_founding_member) return 'Founder'
+  if (profile?.supporter_tier === 'lifetime') return 'Lifetime'
+  if (profile?.supporter_tier === 'monthly') return 'Supporter'
+  return ''
+}
+
 export default function PrayerWall() {
   const { t } = useTranslation()
   const reportReasons = [
@@ -150,7 +163,7 @@ export default function PrayerWall() {
       if (userIds.length > 0) {
         const { data: profileRows, error: profileError } = await supabase
           .from('profiles')
-          .select('id, username, role, avatar_url, supporter_tier')
+          .select('id, username, avatar_url, supporter_tier, is_founding_member')
           .in('id', userIds)
         if (profileError) throw profileError
         profilesById = (profileRows || []).reduce((acc, row) => {
@@ -164,15 +177,15 @@ export default function PrayerWall() {
         profiles: profilesById[row.user_id]
           ? {
               username: profilesById[row.user_id].username || t('prayerWall.anonymous'),
-              role: profilesById[row.user_id].role || 'user',
               avatar_url: profilesById[row.user_id].avatar_url || null,
               supporter_tier: profilesById[row.user_id].supporter_tier || 'free',
+              is_founding_member: profilesById[row.user_id].is_founding_member === true,
             }
           : {
               username: t('prayerWall.anonymous'),
-              role: 'user',
               avatar_url: null,
               supporter_tier: 'free',
+              is_founding_member: false,
             },
       }))
 
@@ -204,31 +217,31 @@ export default function PrayerWall() {
   const handlePraying = async (prayerId) => {
     // Check if already prayed for this prayer
     if (prayedPrayers.has(prayerId)) return
-    
+
     try {
       // Trigger animation
       setAnimatingPrayer(prayerId)
       setTimeout(() => setAnimatingPrayer(null), 600)
-      
+
       // Increment count locally immediately for responsive feel
-      setPrayers(prev => prev.map(p => 
-        p.id === prayerId 
+      setPrayers(prev => prev.map(p =>
+        p.id === prayerId
           ? { ...p, praying_count: (p.praying_count || 0) + 1 }
           : p
       ))
-      
+
       // Save to localStorage
       savePrayedPrayers(prayerId)
-      
+
       const { error } = await supabase.rpc('increment_prayer_wall_praying_count', {
         p_prayer_id: prayerId,
       })
-      
+
       if (error) {
         console.error('Error updating praying count:', error)
         // Revert local change if Supabase fails
-        setPrayers(prev => prev.map(p => 
-          p.id === prayerId 
+        setPrayers(prev => prev.map(p =>
+          p.id === prayerId
             ? { ...p, praying_count: Math.max(0, (p.praying_count || 0) - 1) }
             : p
         ))
@@ -240,15 +253,12 @@ export default function PrayerWall() {
 
   const handleSubmitPrayer = async () => {
     if (!newPrayer.trim() || !user?.id) return
-    
+
     try {
       setSubmitError('')
-      const { data: statusProfile, error: statusError } = await supabase
-        .from('profiles')
-        .select('is_banned, muted_until')
-        .eq('id', user.id)
-        .maybeSingle()
+      const { data: ownRpc, error: statusError } = await supabase.rpc('get_own_profile')
       if (statusError) throw statusError
+      const statusProfile = Array.isArray(ownRpc) ? ownRpc[0] : ownRpc
 
       const isBanned = Boolean(statusProfile?.is_banned)
       const mutedUntilRaw = statusProfile?.muted_until
@@ -276,21 +286,23 @@ export default function PrayerWall() {
         })
         .select()
         .single()
-      
+
       if (error) throw error
-      
+
       // Add new prayer to top of list without page reload
       const prayerWithProfile = {
         ...data,
         profiles: {
           username: profile?.username || profile?.full_name || user?.user_metadata?.full_name || t('prayerWall.anonymous'),
-          role: profile?.role || 'user',
+          avatar_url: profile?.avatar_url || null,
+          supporter_tier: profile?.supporter_tier || 'free',
+          is_founding_member: profile?.is_founding_member === true,
         },
       }
       setPrayers(prev => [prayerWithProfile, ...prev])
       setNewPrayer('')
       setShowShareModal(false)
-      
+
       // Show toast notification
       setShowToast(true)
       setTimeout(() => setShowToast(false), 3000)
@@ -339,9 +351,9 @@ export default function PrayerWall() {
       setModerating(true)
       setModerationError('')
       const { error } = await supabase
-        .from('profiles')
+        .from('profile_moderation')
         .update({ muted_until: mutedUntilIso })
-        .eq('id', targetUserId)
+        .eq('user_id', targetUserId)
       if (error) throw error
       closeModerationModal()
     } catch (error) {
@@ -359,9 +371,9 @@ export default function PrayerWall() {
       setModerating(true)
       setModerationError('')
       const { error } = await supabase
-        .from('profiles')
+        .from('profile_moderation')
         .update({ is_banned: true, banned_at: new Date().toISOString() })
-        .eq('id', targetUserId)
+        .eq('user_id', targetUserId)
       if (error) throw error
       if (targetUserId === user?.id) {
         await signOut()
@@ -437,11 +449,10 @@ export default function PrayerWall() {
   }
 
   const getPosterMeta = (prayer) => {
-    const roleKey = (prayer?.profiles?.role || 'user').toLowerCase()
-    const roleStyle = ROLE_STYLES[roleKey] || ROLE_STYLES.user
     const supporterTier = prayer?.profiles?.supporter_tier || 'free'
-    
-    let nameStyle = { color: roleStyle.nameColor }
+    const recognition = publicRecognition(prayer?.profiles)
+
+    let nameStyle = { color: ROLE_STYLES.user.nameColor }
     if (supporterTier === 'lifetime') {
       nameStyle = {
         background: 'linear-gradient(90deg, #b8860b, #ffd700, #ffec8b, #ffd700, #b8860b)',
@@ -454,13 +465,13 @@ export default function PrayerWall() {
     } else if (supporterTier === 'monthly') {
       nameStyle = { color: '#93c5fd' }
     }
-    
+
     return {
       name: prayer?.profiles?.username || t('prayerWall.anonymous'),
-      nameColor: roleStyle.nameColor,
+      nameColor: ROLE_STYLES.user.nameColor,
       nameStyle,
-      badgeLabel: roleStyle.badgeLabelKey ? t(roleStyle.badgeLabelKey) : '',
-      badgeStyle: roleStyle.badgeStyle,
+      badgeLabel: recognition,
+      badgeStyle: recognition ? RECOGNITION_BADGE_STYLE : null,
       avatarUrl: prayer?.profiles?.avatar_url || null,
       userId: prayer?.user_id || null,
       supporterTier,
