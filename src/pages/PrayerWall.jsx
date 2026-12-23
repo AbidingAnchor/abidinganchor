@@ -350,10 +350,10 @@ export default function PrayerWall() {
     try {
       setModerating(true)
       setModerationError('')
-      const { error } = await supabase
-        .from('profile_moderation')
-        .update({ muted_until: mutedUntilIso })
-        .eq('user_id', targetUserId)
+      const { error } = await supabase.rpc('moderate_mute_user', {
+        target: targetUserId,
+        until_at: mutedUntilIso,
+      })
       if (error) throw error
       closeModerationModal()
     } catch (error) {
@@ -370,10 +370,9 @@ export default function PrayerWall() {
     try {
       setModerating(true)
       setModerationError('')
-      const { error } = await supabase
-        .from('profile_moderation')
-        .update({ is_banned: true, banned_at: new Date().toISOString() })
-        .eq('user_id', targetUserId)
+      const { error } = await supabase.rpc('moderate_ban_user', {
+        target: targetUserId,
+      })
       if (error) throw error
       if (targetUserId === user?.id) {
         await signOut()
