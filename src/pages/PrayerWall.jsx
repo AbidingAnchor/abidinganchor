@@ -56,6 +56,19 @@ const ROLE_STYLES = {
   },
 }
 
+// role/is_banned/muted_until/banned_at moved off profiles into profile_moderation
+// (see 20261219050000_restrict_moderation_fields.sql). role is private per-user and
+// no longer readable cross-user at all, so another poster's badge is built from the
+// fields that are still public (supporter_tier, is_founding_member) instead.
+const RECOGNITION_BADGE_STYLE = ROLE_STYLES.founder.badgeStyle
+
+function publicRecognition(profile) {
+  if (profile?.is_founding_member) return 'Founder'
+  if (profile?.supporter_tier === 'lifetime') return 'Lifetime'
+  if (profile?.supporter_tier === 'monthly') return 'Supporter'
+  return ''
+}
+
 export default function PrayerWall() {
   const { t } = useTranslation()
   const reportReasons = [
@@ -171,9 +184,6 @@ export default function PrayerWall() {
         profiles: profilesById[row.user_id]
           ? {
               username: profilesById[row.user_id].username || t('prayerWall.anonymous'),
-              // Other posters' real role isn't available here anymore (private
-              // moderation info); the badge correctly falls back to default.
-              role: 'user',
               avatar_url: profilesById[row.user_id].avatar_url || null,
               supporter_tier: profilesById[row.user_id].supporter_tier || 'free',
               name_color: profilesById[row.user_id].name_color || null,
@@ -183,9 +193,9 @@ export default function PrayerWall() {
             }
           : {
               username: t('prayerWall.anonymous'),
-              role: 'user',
               avatar_url: null,
               supporter_tier: 'free',
+              is_founding_member: false,
             },
       }))
 
@@ -296,7 +306,12 @@ export default function PrayerWall() {
         ...data,
         profiles: {
           username: profile?.username || profile?.full_name || user?.user_metadata?.full_name || t('prayerWall.anonymous'),
-          role: profile?.role || 'user',
+          avatar_url: profile?.avatar_url || null,
+          supporter_tier: profile?.supporter_tier || 'free',
+          name_color: profile?.name_color || null,
+          profile_border: profile?.profile_border || 'none',
+          legacy_cosmetics: profile?.legacy_cosmetics === true,
+          is_founding_member: profile?.is_founding_member === true,
         },
       }
       setPrayers(prev => [prayerWithProfile, ...prev])
@@ -435,19 +450,20 @@ export default function PrayerWall() {
   }
 
   const getPosterMeta = (prayer) => {
-    const roleKey = (prayer?.profiles?.role || 'user').toLowerCase()
-    const roleStyle = ROLE_STYLES[roleKey] || ROLE_STYLES.user
-    let nameStyle = { color: roleStyle.nameColor }
+    // No role here — another poster's role is private moderation info and isn't
+    // selected above. Recognition is built from public supporter/founder fields.
+    const recognition = publicRecognition(prayer?.profiles)
+    let nameStyle = { color: ROLE_STYLES.user.nameColor }
     if (prayer?.profiles?.legacy_cosmetics) {
-      nameStyle = membershipNameStyle(prayer.profiles, { fallback: roleStyle.nameColor })
+      nameStyle = membershipNameStyle(prayer.profiles, { fallback: ROLE_STYLES.user.nameColor })
     }
-    
+
     return {
       name: prayer?.profiles?.username || t('prayerWall.anonymous'),
-      nameColor: roleStyle.nameColor,
+      nameColor: ROLE_STYLES.user.nameColor,
       nameStyle,
-      badgeLabel: roleStyle.badgeLabelKey ? t(roleStyle.badgeLabelKey) : '',
-      badgeStyle: roleStyle.badgeStyle,
+      badgeLabel: recognition,
+      badgeStyle: recognition ? RECOGNITION_BADGE_STYLE : null,
       avatarUrl: prayer?.profiles?.avatar_url || null,
       userId: prayer?.user_id || null,
     }
