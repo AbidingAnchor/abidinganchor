@@ -154,7 +154,10 @@ export default function PrayerWall() {
       if (userIds.length > 0) {
         const { data: profileRows, error: profileError } = await supabase
           .from('profiles')
-          .select('id, username, role, avatar_url, supporter_tier, name_color, profile_border, legacy_cosmetics, is_founding_member')
+          // role no longer lives on profiles (see 20261219050000_restrict_moderation_fields.sql)
+          // -- it's private moderation info now, not readable cross-user, so other
+          // posters' role badges correctly fall back to the default below.
+          .select('id, username, avatar_url, supporter_tier, name_color, profile_border, legacy_cosmetics, is_founding_member')
           .in('id', userIds)
         if (profileError) throw profileError
         profilesById = (profileRows || []).reduce((acc, row) => {
@@ -168,7 +171,9 @@ export default function PrayerWall() {
         profiles: profilesById[row.user_id]
           ? {
               username: profilesById[row.user_id].username || t('prayerWall.anonymous'),
-              role: profilesById[row.user_id].role || 'user',
+              // Other posters' real role isn't available here anymore (private
+              // moderation info); the badge correctly falls back to default.
+              role: 'user',
               avatar_url: profilesById[row.user_id].avatar_url || null,
               supporter_tier: profilesById[row.user_id].supporter_tier || 'free',
               name_color: profilesById[row.user_id].name_color || null,

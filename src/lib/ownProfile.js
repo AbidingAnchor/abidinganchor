@@ -1,5 +1,11 @@
 import { supabase } from './supabase'
 
+// These columns moved off profiles into profile_moderation (see
+// 20261219050000_restrict_moderation_fields.sql). The RPC fallback below has
+// to fetch them from there, not from profiles, or Postgres rejects the query
+// outright (the column no longer exists on that table).
+const MODERATION_COLUMNS = new Set(['role', 'is_banned', 'muted_until', 'banned_at'])
+
 function ownRow(payload) {
   if (!payload || typeof payload !== 'object') return null
   return Array.isArray(payload) ? payload[0] : payload
@@ -15,6 +21,24 @@ export async function readOwnProfile(userId, columns) {
     for (const column of columns) data[column] = row[column]
     return { data, error: null }
   }
-  const selected = columns ? columns.join(',') : '*'
-  return supabase.from('profiles').select(selected).eq('id', userId).maybeSingle()
+
+  // Fallback path (only reached if the RPC call itself failed/errored).
+  const profileColumns = (columns || []).filter((c) => !MODERATION_COLUMNS.has(c))
+  const moderationColumns = (columns || []).filter((c) => MODERATION_COLUMNS.has(c))
+
+  const profileSelect = columns ? (profileColumns.length ? profileColumns.join(',') : 'id') : '*'
+  const profileResult = await supabase.from('profiles').select(profileSelect).eq('id', userId).maybeSingle()
+  if (profileResult.error || !moderationColumns.length) return profileResult
+
+  const modResult = await supabase
+    .from('profile_moderation')
+    .select(moderationColumns.join(','))
+    .eq('user_id', userId)
+    .maybeSingle()
+  if (modResult.error) return modResult
+
+  return {
+    data: { ...(profileResult.data || {}), ...(modResult.data || {}) },
+    error: null,
+  }
 }

@@ -5,6 +5,7 @@ import DevotionalReader from '../components/DevotionalReader'
 import { devotionalTopics, devotionals } from '../data/devotionals'
 import { useAuth } from '../context/AuthContext'
 import { userStorageKey } from '../utils/userStorage'
+import '../styles/sanctuary-tools.css'
 
 function readJson(key, fallback) {
   try {
@@ -157,110 +158,99 @@ export default function Devotional() {
   }
 
   return (
-    <div style={{ position: 'relative', zIndex: 10, minHeight: '100vh', overflow: 'hidden' }}>
-      <div className="content-scroll" style={{ padding: '0 16px', paddingTop: '220px', paddingBottom: '110px', maxWidth: '680px', margin: '0 auto', width: '100%' }}>
-        <section className="space-y-4">
-          <div className="glass-panel rounded-3xl p-5 text-white" style={{ boxShadow: '0 0 24px rgba(212,168,67,0.15)' }}>
-            <p className="text-xs uppercase tracking-[0.2em] text-white/80">{t('devotional.todayTitle')}</p>
-            <h1 className="mt-2 text-3xl font-bold" style={{ color: '#D4A843' }}>{today.title}</h1>
-            <p className="mt-1 text-xs uppercase tracking-[0.14em] text-white/75">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
-            <p className="mt-3 text-sm text-white/85">{today.scripture}</p>
-            <p className="mt-3 text-sm italic leading-relaxed [font-family:'Lora',serif] text-white/92">
-              "{today.verse}"
-            </p>
-            <div className="mt-4 flex gap-2">
-              <button type="button" onClick={() => openReader(today)} className="rounded-xl px-4 py-2 text-sm font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>
-                {isTodayStarted ? t('devotional.continueReading') : t('devotional.startToday')}
+    <div className="content-scroll sanctuary-tool">
+      <header className="sanctuary-tool-hero">
+        <img src="/images/sanctuary-tools/sermons.webp" alt="" />
+        <div className="sanctuary-tool-hero-copy">
+          <p className="sanctuary-tool-kicker">{t('devotional.todayTitle')}</p>
+          <h1>{today.title}</h1>
+          <p className="sanctuary-tool-note">{new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}</p>
+        </div>
+      </header>
+      <section className="sanctuary-tool-stack">
+        <article className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">{today.scripture}</p>
+          <p className="sanctuary-tool-lede">"{today.verse}"</p>
+          <div className="sanctuary-tool-actions" style={{ marginTop: 12 }}>
+            <button type="button" data-primary="true" onClick={() => openReader(today)}>
+              {isTodayStarted ? t('devotional.continueReading') : t('devotional.startToday')}
+            </button>
+            <Link to="/faith-journey">{t('devotional.journey')}</Link>
+          </div>
+        </article>
+
+        <div className="sanctuary-tool-grid">
+          <div className="sanctuary-tool-card">
+            <p className="sanctuary-tool-kicker">{t('devotional.streak')}</p>
+            <p className={streak.count ? 'streak-shimmer' : ''} style={{ color: 'var(--sx-gold)', fontSize: '1.3rem', fontWeight: 700 }}>🔥 {streak.count || 0}</p>
+          </div>
+          <div className="sanctuary-tool-card">
+            <p className="sanctuary-tool-kicker">{t('devotional.completed')}</p>
+            <p style={{ color: 'var(--sx-gold)', fontSize: '1.3rem', fontWeight: 700 }}>{totalCompleted}</p>
+          </div>
+        </div>
+
+        {streak.missedRecently ? (
+          <p className="sanctuary-tool-note">{t('devotional.graceNote')}</p>
+        ) : null}
+
+        <div className="sanctuary-tool-chips">
+          {devotionalTopics.map((topic) => (
+            <button key={topic} type="button" aria-pressed={activeTopic === topic} onClick={() => setActiveTopic(topic)}>
+              {topic}
+            </button>
+          ))}
+        </div>
+
+        <div className="sanctuary-tool-grid">
+          {filtered.map((d) => (
+            <article key={d.id} className="sanctuary-tool-card">
+              <p className="sanctuary-tool-kicker">{d.topic}</p>
+              <h2>{d.title}</h2>
+              <p className="sanctuary-tool-note">{d.scripture}</p>
+              <button type="button" style={{ marginTop: 10 }} onClick={() => openReader(d)}>
+                {t('devotional.read')}
               </button>
-              <Link to="/faith-journey" className="rounded-xl border border-white/35 px-4 py-2 text-sm text-white/90">{t('devotional.journey')}</Link>
+            </article>
+          ))}
+        </div>
+
+        <article className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">{t('devotional.tomorrow')}</p>
+          {isTodayCompleted ? (
+            <>
+              <p style={{ color: 'var(--sx-gold)' }}>{t('devotional.unlockedPreview')}</p>
+              <p>{nextDay.title}</p>
+              <p className="sanctuary-tool-note">{nextDay.scripture}</p>
+            </>
+          ) : (
+            <p className="sanctuary-tool-note">{t('devotional.unlockTomorrow')}</p>
+          )}
+        </article>
+
+        <article className="sanctuary-tool-card">
+          <p className="sanctuary-tool-kicker">{t('devotional.favorites')}</p>
+          {loading ? (
+            <div className="sanctuary-tool-stack" style={{ marginTop: 8 }}>
+              <div className="gold-skeleton" />
+              <div className="gold-skeleton" style={{ width: '70%' }} />
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-2">
-            <div className="glass-panel rounded-xl p-3 text-white">
-              <p className="text-xs uppercase tracking-[0.12em] text-white/75">{t('devotional.streak')}</p>
-              <p className={`mt-1 text-xl font-bold ${streak.count ? 'streak-shimmer' : ''}`} style={{ color: '#D4A843' }}>🔥 {streak.count || 0}</p>
+          ) : favorites.length ? (
+            <div className="sanctuary-tool-stack" style={{ marginTop: 8 }}>
+              {(devotionals || [])
+                .filter((d) => favorites.includes(d.id))
+                .slice(0, 8)
+                .map((d) => (
+                  <button key={d.id} type="button" onClick={() => openReader(d)} style={{ textAlign: 'start' }}>
+                    {d.title} <span className="sanctuary-tool-note">- {d.scripture}</span>
+                  </button>
+                ))}
             </div>
-            <div className="glass-panel rounded-xl p-3 text-white">
-              <p className="text-xs uppercase tracking-[0.12em] text-white/75">{t('devotional.completed')}</p>
-              <p className="mt-1 text-xl font-bold" style={{ color: '#D4A843' }}>{totalCompleted}</p>
-            </div>
-          </div>
-
-          {streak.missedRecently ? (
-            <p className="glass-panel rounded-xl p-3 text-sm text-white/85">
-              {t('devotional.graceNote')}
-            </p>
-          ) : null}
-
-          <div className="flex gap-2 overflow-x-auto pb-1">
-            {devotionalTopics.map((topic) => (
-              <button
-                key={topic}
-                type="button"
-                onClick={() => setActiveTopic(topic)}
-                className={`whitespace-nowrap rounded-full border px-3 py-1.5 text-xs font-semibold ${activeTopic === topic ? '' : 'glass-panel'}`}
-                style={{
-                  borderColor: activeTopic === topic ? 'var(--sx-gold)' : 'var(--sx-line)',
-                  color: activeTopic === topic ? 'var(--sx-gold)' : 'var(--sx-ivory)',
-                  background: activeTopic === topic ? 'var(--sx-surface-2)' : undefined,
-                }}
-              >
-                {topic}
-              </button>
-            ))}
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            {filtered.map((d) => (
-              <article key={d.id} className="glass-panel rounded-2xl p-4 text-white">
-                <span className="rounded-full border px-2 py-1 text-[10px] uppercase tracking-[0.1em]" style={{ borderColor: 'var(--sx-line)', color: 'var(--sx-gold)' }}>{d.topic}</span>
-                <h2 className="mt-2 text-lg font-semibold">{d.title}</h2>
-                <p className="mt-1 text-xs uppercase tracking-[0.14em] text-white/70">{d.scripture}</p>
-                <button type="button" onClick={() => openReader(d)} className="mt-3 rounded-lg px-3 py-1.5 text-xs font-semibold text-[#1a1a1a]" style={{ background: '#D4A843' }}>
-                  {t('devotional.read')}
-                </button>
-              </article>
-            ))}
-          </div>
-
-          <div className="glass-panel rounded-2xl p-4 text-white">
-            <p className="text-xs uppercase tracking-[0.14em] text-white/75">{t('devotional.tomorrow')}</p>
-            {isTodayCompleted ? (
-              <>
-                <p className="mt-2 text-sm text-[#D4A843]">{t('devotional.unlockedPreview')}</p>
-                <p className="mt-1 font-semibold">{nextDay.title}</p>
-                <p className="text-xs text-white/70">{nextDay.scripture}</p>
-              </>
-            ) : (
-              <p className="mt-2 text-sm text-white/85">{t('devotional.unlockTomorrow')}</p>
-            )}
-          </div>
-
-          <div className="glass-panel rounded-2xl p-4 text-white">
-            <p className="text-sm font-semibold" style={{ color: '#D4A843' }}>{t('devotional.favorites')}</p>
-            {loading ? (
-              <div className="mt-2 space-y-2">
-                <div className="gold-skeleton" />
-                <div className="gold-skeleton" style={{ width: '70%' }} />
-              </div>
-            ) : favorites.length ? (
-              <div className="mt-2 grid gap-2">
-                {(devotionals || [])
-                  .filter((d) => favorites.includes(d.id))
-                  .slice(0, 8)
-                  .map((d) => (
-                    <button key={d.id} type="button" onClick={() => openReader(d)} className="glass-panel rounded-xl p-3 text-left text-sm text-white/90">
-                      {d.title} <span className="text-white/65">- {d.scripture}</span>
-                    </button>
-                  ))}
-              </div>
-            ) : (
-              <p className="mt-2 text-sm text-white/75">💛 {t('devotional.nothingSaved')}</p>
-            )}
-          </div>
-        </section>
-      </div>
+          ) : (
+            <p className="sanctuary-tool-note">💛 {t('devotional.nothingSaved')}</p>
+          )}
+        </article>
+      </section>
     </div>
   )
 }

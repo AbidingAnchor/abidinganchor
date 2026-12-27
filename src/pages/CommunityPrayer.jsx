@@ -283,23 +283,34 @@ export default function CommunityPrayer() {
       ) : null}
 
         {!loading && tab === 'wall' && (
-          <ul className="space-y-3">
+          <div className="sanctuary-tool-stack">
             {prayers.map((p) => {
               const prayed = myPrayedIds.has(p.id)
               const cnt = Math.max(0, Number(p.pray_count) || 0)
               return (
-                <li key={p.id} className="sanctuary-tool-card">
-                  <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="gold-badge">
+                <article key={p.id} className="sanctuary-tool-card">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        padding: '3px 10px',
+                        border: '1px solid var(--sx-line)',
+                        borderRadius: '999px',
+                        color: 'var(--sx-champagne)',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.08em',
+                        textTransform: 'uppercase',
+                      }}
+                    >
                       {p.category || 'General'}
                     </span>
-                    <span className="text-xs text-secondary">{timeAgo(p.created_at)}</span>
+                    <span className="sanctuary-tool-note">{timeAgo(p.created_at)}</span>
                   </div>
-                  <p className="text-body leading-relaxed text-primary">{p.content}</p>
+                  <p>{p.content}</p>
                   <button
                     type="button"
-                    className="mt-2 flex items-center gap-2 rounded-lg border border-transparent p-0 text-xs font-medium text-gold-accent transition hover:border-white/10"
-                    style={{ background: 'transparent' }}
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', marginTop: '8px', padding: 0, border: 0, background: 'transparent', minHeight: 'auto', borderRadius: 0 }}
                     onClick={() => !p.is_anonymous && p.user_id && navigate(`/profile/${p.user_id}`)}
                     disabled={p.is_anonymous || !p.user_id}
                     aria-label={p.is_anonymous ? 'Anonymous profile hidden' : `Open ${displayAuthor(p)} profile`}
@@ -320,8 +331,8 @@ export default function CommunityPrayer() {
                           borderRadius: '50%',
                           display: 'grid',
                           placeItems: 'center',
-                          background: 'rgba(212,168,67,0.18)',
-                          color: '#D4A843',
+                          background: 'color-mix(in srgb, var(--sx-gold) 18%, transparent)',
+                          color: 'var(--sx-gold)',
                           fontSize: '10px',
                           fontWeight: 700,
                         }}
@@ -331,7 +342,7 @@ export default function CommunityPrayer() {
                     )}
                     <span style={getNameStyle(p.author_profile)}>{displayAuthor(p)}</span>
                   </button>
-                  <p className="mt-2 text-xs text-secondary">
+                  <p className="sanctuary-tool-note" style={{ marginTop: '8px' }}>
                     {cnt === 0 ? t('refresh.noPrayersYet') : t(cnt === 1 ? 'refresh.personPrayed' : 'refresh.peoplePrayed', { count: cnt })}
                   </p>
                   <button
@@ -339,112 +350,118 @@ export default function CommunityPrayer() {
                     onClick={() => !prayed && handlePray(p)}
                     disabled={prayingId === p.id}
                     aria-pressed={prayed}
-                    className={`mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition sm:w-auto sm:px-6 ${
-                      prayed ? 'btn-primary pointer-events-none' : 'btn-secondary text-gold-accent'
-                    }`}
                     style={{
-                      transform: animatingPrayId === p.id ? 'scale(1.06)' : 'scale(1)',
-                      transition: animatingPrayId === p.id ? 'transform 0.15s ease-out, background-color 0.15s ease-out' : 'transform 0.2s ease',
-                      backgroundColor: animatingPrayId === p.id ? '#D4A843' : undefined,
+                      width: '100%',
+                      marginTop: '8px',
+                      transform: animatingPrayId === p.id ? 'scale(1.04)' : 'scale(1)',
+                      transition: 'transform 0.15s ease-out',
                       opacity: prayingId === p.id ? 0.75 : 1,
                     }}
                   >
                     {prayed ? t('refresh.prayed') : prayingId === p.id ? t('refresh.praying') : t('refresh.pray')}
                   </button>
-                </li>
+                </article>
               )
             })}
-          </ul>
+          </div>
         )}
 
         {!loading && tab === 'mine' && (
-            <ul className="space-y-3">
-              {prayers.map((p) => {
-                const minePrayCount = Math.max(0, Number(p.pray_count) || 0)
-                return (
-                <li key={p.id} className="sanctuary-tool-card">
-                  <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <span className="gold-badge">
+          <div className="sanctuary-tool-stack">
+            {prayers.map((p) => {
+              const minePrayCount = Math.max(0, Number(p.pray_count) || 0)
+              return (
+                <article key={p.id} className="sanctuary-tool-card">
+                  <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px', marginBottom: '8px' }}>
+                    <span
+                      style={{
+                        display: 'inline-flex',
+                        padding: '3px 10px',
+                        border: '1px solid var(--sx-line)',
+                        borderRadius: '999px',
+                        color: 'var(--sx-champagne)',
+                        fontSize: '0.72rem',
+                        fontWeight: 700,
+                        letterSpacing: '0.08em',
+                        textTransform: 'uppercase',
+                      }}
+                    >
                       {p.category || 'General'}
                     </span>
-                    <span className="text-xs text-secondary">{timeAgo(p.created_at)}</span>
+                    <span className="sanctuary-tool-note">{timeAgo(p.created_at)}</span>
                   </div>
-                  <p className="text-body leading-relaxed text-primary">{p.content}</p>
-                  <p className="mt-2 text-xs text-gold-accent">{displayAuthor(p)}</p>
-                  <p className="mt-2 text-xs text-secondary">
+                  <p>{p.content}</p>
+                  <p className="sanctuary-tool-kicker" style={{ marginTop: '8px', marginBottom: 0 }}>{displayAuthor(p)}</p>
+                  <p className="sanctuary-tool-note" style={{ marginTop: '8px' }}>
                     {minePrayCount === 0
                       ? t('refresh.noPrayersYet')
                       : t(minePrayCount === 1 ? 'refresh.personPrayed' : 'refresh.peoplePrayed', { count: minePrayCount })}
                   </p>
-                <button
-                  type="button"
-                  onClick={() => deleteMine(p.id)}
-                  className="mt-3 rounded-xl border border-red-400/50 bg-red-500/15 px-4 py-2 text-sm font-semibold text-red-200"
-                >
-                  {t('refresh.delete')}
-                </button>
-              </li>
-                )
-              })}
-          </ul>
+                  <button
+                    type="button"
+                    onClick={() => deleteMine(p.id)}
+                    style={{ marginTop: '10px', borderColor: 'rgba(240,199,194,0.45)', color: '#f0c7c2' }}
+                  >
+                    {t('refresh.delete')}
+                  </button>
+                </article>
+              )
+            })}
+          </div>
         )}
 
       {modalOpen ? (
         <div
-          className="fixed inset-0 z-[10000] flex items-end justify-center p-4 sm:items-center"
-          style={{ background: 'rgba(5, 12, 35, 0.75)' }}
+          className="sanctuary-video-dialog"
           role="presentation"
           onClick={() => !submitting && setModalOpen(false)}
         >
-          <div
-            className="w-full max-w-md rounded-2xl p-5 text-stone-900 shadow-xl app-card"
-            style={{ maxHeight: '90vh', overflow: 'auto' }}
+          <article
+            style={{ width: 'min(100%, 480px)', maxHeight: '90dvh', overflow: 'auto', padding: '20px' }}
             role="dialog"
             aria-modal="true"
             aria-labelledby="community-prayer-modal-title"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="community-prayer-modal-title" className="text-lg font-bold text-gold-accent">
-              Share a prayer request
-            </h2>
-            <label className="mt-4 block text-xs font-semibold uppercase tracking-wide text-secondary">Your prayer</label>
+            <h2 id="community-prayer-modal-title">Share a prayer request</h2>
+            <p className="sanctuary-tool-kicker" style={{ marginTop: '16px' }}>Your prayer</p>
             <textarea
               value={formContent}
               onChange={(e) => setFormContent(e.target.value)}
               rows={5}
               placeholder="Share your heart…"
-              className="bg-dark mt-1 w-full rounded-xl p-3 text-primary placeholder:text-text-muted focus:outline-none focus:border-gold"
+              className="sanctuary-tool-input"
             />
-            <label className="mt-3 block text-xs font-semibold uppercase tracking-wide text-secondary">{t('refresh.category')}</label>
+            <p className="sanctuary-tool-kicker" style={{ marginTop: '12px' }}>{t('refresh.category')}</p>
             <select
               value={formCategory}
               onChange={(e) => setFormCategory(e.target.value)}
-              className="bg-dark mt-1 w-full rounded-xl p-3 text-primary focus:outline-none focus:border-gold"
+              className="sanctuary-tool-input"
             >
               {FORM_CATEGORIES.map((c) => (
-                <option key={c} value={c} className="bg-card">
+                <option key={c} value={c}>
                   {t(`refresh.cat${c}`)}
                 </option>
               ))}
             </select>
-            <label className="mt-4 flex cursor-pointer items-center gap-3">
+            <label style={{ display: 'flex', alignItems: 'center', gap: '10px', marginTop: '16px', cursor: 'pointer' }}>
               <input
                 type="checkbox"
                 checked={formAnonymous}
                 onChange={(e) => setFormAnonymous(e.target.checked)}
-                className="h-4 w-4 accent-gold"
+                style={{ width: '18px', height: '18px', accentColor: 'var(--sx-gold)' }}
               />
-              <span className="text-sm text-primary">{t('refresh.postAnonymous')}{!formAnonymous && firstName ? ` (${firstName})` : ''}</span>
+              <span className="sanctuary-tool-note">{t('refresh.postAnonymous')}{!formAnonymous && firstName ? ` (${firstName})` : ''}</span>
             </label>
-            <div className="mt-5 flex justify-end gap-3">
-              <button type="button" className="btn-secondary flex-1 py-3" onClick={() => !submitting && setModalOpen(false)}>
+            <div className="sanctuary-tool-actions" style={{ marginTop: '18px' }}>
+              <button type="button" style={{ flex: 1 }} onClick={() => !submitting && setModalOpen(false)}>
                 {t('refresh.cancel')}
               </button>
-              <button type="submit" className="btn-primary flex-1 py-3" disabled={submitting} onClick={submitPrayer}>
+              <button type="submit" data-primary="true" style={{ flex: 1 }} disabled={submitting} onClick={submitPrayer}>
                 {submitting ? t('refresh.posting') : t('refresh.post')}
               </button>
             </div>
-          </div>
+          </article>
         </div>
       ) : null}
     </div>

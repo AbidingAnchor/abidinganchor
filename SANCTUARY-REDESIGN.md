@@ -16,18 +16,18 @@ Status: **Approved** means visually signed off. **Review** means implemented and
 | `/join/:invite_code` | Join a fellowship | Review |
 | `/search` | Search, book overview | Review |
 | `/faith-journey` | Faith Journey, trivia, flashcards, map, achievements | Review |
-| `/community-prayer` | Community prayer | Not started |
+| `/community-prayer` | Community prayer | Review |
 | `/testimony-wall` | Testimony Wall | Review |
-| `/memorize` | Memorize | Not started |
-| `/devotional` | Devotional | Not started |
+| `/memorize` | Memorize | Review |
+| `/devotional` | Devotional | Review |
 | `/scripture-art` | Scripture Art, verse picker, gallery | Review |
 | `/reading-plans` | Reading Plans and day list | Review |
 | `/fasting` | Fasting reflection | Review |
 | `/ai-companion` | AI Companion | Review |
 | `/worship` | Worship Mode and floating player | Review |
 | `/bible-videos` | Bible Videos and player | Review |
-| `/audio` | Audio Bible (if linked from reader) | Not started |
-| `/friends` | Friends | Not started |
+| `/audio` | Audio Bible (if linked from reader) | Out of scope — not mounted on any route; no code imports or links to this screen, ElevenLabs key is blank. Left untouched. |
+| `/friends` | Friends | Review |
 | `/profile/:userId` | Public profile | Review |
 | `/support` | Support | Review |
 | `/supporter-upgrade` | Supporter subscriptions and restore | Review |
@@ -82,8 +82,20 @@ Outstanding:
 - Offline Bible download was not started.
 - Some settings and supporter controls still carry older inline type styles under the Sanctuary surfaces.
 
+## Dec 26 pass
+
+Closed out the three routes this doc had marked Not started, plus confirmed two were already done:
+
+- `src/pages/CommunityPrayer.jsx` — hero and tab chips were already Sanctuary from an earlier pass; the prayer-card list items (both the wall and "mine" tabs) and the submit-prayer modal were still on old Tailwind/glass classes. Rewrote both onto `.sanctuary-tool-card` / `.sanctuary-tool-input` / `.sanctuary-tool button` patterns, preserved every handler and the existing pray/prayed/praying animation exactly.
+- `src/pages/Devotional.jsx` — was fully on the old `glass-panel` system with hardcoded `#D4A843`. Rebuilt onto `.sanctuary-tool-hero` / `.sanctuary-tool-card` / `.sanctuary-tool-grid`, preserving all streak, favorites, topic-filter, and completion logic unchanged.
+- `src/pages/Memorize.jsx` and `src/pages/Friends.jsx` — found already fully on the Sanctuary system from a prior session; no changes needed. This doc had both marked Not started, which was wrong.
+- `src/pages/AudioBible.jsx` — confirmed via `grep` that nothing in the app imports or routes to this file, and its own code comment says it isn't routed (speech key intentionally blank, server-only). Left untouched and marked out of scope above rather than redesigned, per Drew's call.
+
+Verification done tonight: `npx eslint` on both changed files (zero new errors — the one Devotional.jsx warning is in an untouched effect, same pattern as elsewhere in the codebase), both files parse clean under `esbuild`, and the full `npm run test:security` suite (54/54 passing, server-side only, unaffected by these two files). **Not done:** neither screen has been opened on a device or emulator. Marking them Review, not Approved, until that happens.
+
+Broader audit while in there: grepped all of `src/pages` for old markers (`glass-panel`, hardcoded `#D4A843`, `btn-primary`/`btn-secondary`, `app-card`/`app-input`). Two "Approved" screens (`Home.jsx`, `PrayerWall.jsx`) each have one or two harmless hits (a canvas gradient color stop, two Tailwind arbitrary-value classes using the same gold by hex instead of the token) — cosmetically fine, not a regression, just not using the token syntax. Several "Review" screens still carry real amounts of old styling consistent with their status: `Journal.jsx` (16 hits), `EditProfile.jsx` (15), `ScriptureArt.jsx` (12), `JoinFellowship.jsx` (10), `PublicProfile.jsx` (9), `ShareCard.jsx` (7), `ScriptureGallery.jsx` (6). Settings pages are down to 1-2 incidental hits each. None of this was touched tonight — flagged for whenever the next design pass happens, not treated as a release blocker.
+
 ## Next groups
 
 1. Authentication, onboarding, and the loading screen.
-2. Settings, profile, friends, and notifications.
-3. Memorize, devotional, and community prayer.
+2. Settings, profile, friends, and notifications — plus the legacy-marker cleanup above (Journal, EditProfile, ScriptureArt, JoinFellowship, PublicProfile, ShareCard, ScriptureGallery).
